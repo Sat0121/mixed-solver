@@ -6,6 +6,8 @@
     draw: "draw/",
     ofc: "ofc/",
     super: "super-holdem/",
+    sd27: "sd27/",
+    a5td: "a5td/",
   };
 
   // ---- 自作アイコン（24×24の細い線） ----
@@ -59,6 +61,7 @@
           deal("7c", bx[3], -0.55, 0, 0.66), deal("3s", bx[4], -0.55, 0, 0.84)];
       } },
     { id: "draw", name: "ドロー", en: "2-7 Triple Draw / Badugi", icon: "draw", url: URL.draw, solver: "2-7 / Badugi",
+      more: [{ id: "sd27", icon: "draw", url: URL.sd27, solver: "NL 2-7 Single Draw" }, { id: "a5td", icon: "draw", url: URL.a5td, solver: "A-5 Triple Draw" }],
       desc: "5枚から要らないカードを捨てて引き直す。7人卓のリミット戦で、AI 6人と打つか、場面を入れて最善を調べる。",
       fit: [5.6, 4.8],
       cards: () => {

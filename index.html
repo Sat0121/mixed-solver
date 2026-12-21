@@ -132,7 +132,7 @@ body.in-cat .home{display:none}
   const CATS = [
     { id: "holdem", name: "Hold'em", icon: "holdem", items: [{ e: "holdem", label: "NLH" }, { e: "super", label: "NL Super Hold'em" }] },
     { id: "omaha", name: "Omaha", icon: "omaha", items: [] },
-    { id: "draw", name: "Draw", icon: "draw", items: [{ e: "draw", label: "2-7 / Badugi" }] },
+    { id: "draw", name: "Draw", icon: "draw", items: [{ e: "draw", label: "2-7 / Badugi" }, { e: "sd27", label: "NL 2-7 Single Draw", a: "draw" }, { e: "a5td", label: "A-5 Triple Draw", a: "draw" }] },
     { id: "stud", name: "Stud", icon: "stud", items: [] },
     { id: "chinese", name: "OFC", icon: "ofc", anim: "ofc", items: [{ e: "ofc", label: "Pineapple OFC" }] },
   ];
@@ -173,7 +173,7 @@ body.in-cat .home{display:none}
         return `<a class="tile glass" href="${e.url}" data-open="${e.key}"><div class="stage"></div><div class="lab"><span class="t">${svg(e.icon)}</span><b>${it.label}</b><span class="ar">${svg("chevron")}</span></div></a>`;
       }).join("")}</div>`;
     cat.append(el);
-    [...el.querySelectorAll(".cgrid .tile")].forEach((t, i) => loopOne(t.querySelector(".stage"), A(c.items[i].e), { offset: i * 1.4 }));
+    [...el.querySelectorAll(".cgrid .tile")].forEach((t, i) => loopOne(t.querySelector(".stage"), A(c.items[i].a || c.items[i].e), { offset: i * 1.4 }));
     return el;
   }
   function showCat(id) {
