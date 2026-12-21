@@ -215,11 +215,14 @@ body.in-cat .home{display:none}
   const place = (el) => { const ms = el.querySelector(".ms"); el.querySelectorAll(".c").forEach((t, i) => { try { t.setAttribute("x", ms.getStartPositionOfChar(i).x.toFixed(2)); } catch (e) {} }); };
   const l1 = mk(document.querySelector(".l1"), "MIXED", 2.72), l2 = mk(document.querySelector(".l2"), "Solver", 2.7);
   place(l1); place(l2);
-  if (document.fonts) document.fonts.ready.then(() => { place(l1); place(l2); });
+  // 文字の位置は、フォントが読み込まれたあとに測り直す
+  const again = () => { place(l1); place(l2); };
+  if (document.fonts) { const f = getComputedStyle(l1.querySelector(".ms")).fontFamily; document.fonts.load("700 100px " + f).then(again, again); document.fonts.ready.then(again); document.fonts.addEventListener("loadingdone", again); }
+  addEventListener("load", again); setTimeout(again, 800); setTimeout(again, 2500);
   const before = (m) => { if (m === "m4") document.querySelectorAll(".l1 .c,.l2 .c").forEach((s) => s.style.setProperty("--r", (Math.random() * .9).toFixed(2) + "s")); };
   const ALL = ["m0", "m1", "m2", "m3", "m4", "m5"];
   let k = 0;
-  const go = () => { const m = ALL[k++ % ALL.length]; before(m); [l1, l2].forEach((l) => { l.classList.remove(...ALL); void l.offsetWidth; l.classList.add(m); }); };
+  const go = () => { const m = ALL[k++ % ALL.length]; again(); before(m); [l1, l2].forEach((l) => { l.classList.remove(...ALL); void l.offsetWidth; l.classList.add(m); }); };
   go();
   new MutationObserver(go).observe(document.getElementById("name"), { childList: true, characterData: true, subtree: true });
 })();
