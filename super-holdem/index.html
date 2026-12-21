@@ -22,7 +22,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:linear-gradient(165deg,var(--bg2),var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{background:linear-gradient(165deg,var(--bg2),var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
 button,select{font:inherit;color:inherit}
 .app{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 48px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px;position:relative;padding-right:52px}
@@ -48,7 +48,7 @@ h1{font:700 clamp(30px,6vw,44px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;
 .backb{border:0;border-radius:999px;width:44px;height:44px;background:var(--empty);font:700 20px/1 "Space Grotesk",sans-serif;cursor:pointer;align-self:center;flex:none}
 .chip{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--lime);color:#14180a;font:700 16px "Space Grotesk",sans-serif;cursor:pointer;align-self:center}
 .gear{position:absolute;right:0;top:0;width:44px;height:44px;border:0;border-radius:999px;background:var(--empty);display:grid;place-items:center;cursor:pointer}
-.land{min-height:92vh;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
+.land{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
 .land h1{font-size:clamp(40px,10vw,64px)}
 .lead{font-size:17px;margin:0}
 .lnote{font-size:13px;color:var(--mut);margin:0}
@@ -644,5 +644,7 @@ else if (m0 && STACKS.includes(Number(m0[1]))) { showViewer(); setStack(Number(m
 else $('lstacks').innerHTML = stackBtns();
 }
 </script>
+<!-- 背景のアニメーション（MIXED Solver と同じ部品） -->
+<script>window.SCN_BASE="../"</script><script src="../shared.js"></script><script src="../bg.js" data-game="super" data-show="#landing"></script>
 </body>
 </html>

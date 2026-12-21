@@ -80,7 +80,11 @@ function route() {
   view = ['play', 'spot'].includes(h) ? h : 'home';
   for (const v of ['home', 'play', 'spot']) $('view-' + v).hidden = v !== view;
   $('back').hidden = view === 'home';
-  $('title').textContent = view === 'play' ? '対戦形式（7人卓）' : view === 'spot' ? '場面判断（7人卓）' : '2-7 / バドゥーギ ソルバー';
+  // トップ（最初の画面）は MIXED Solver のほかのソルバーと同じ形: 上のバーを隠し、種目の切り替えを画面の中に出す
+  document.body.classList.toggle('at-home', view === 'home');
+  if (view === 'home') $('homeSeg').append($('gameSeg'));
+  else if ($('gameSeg').parentElement !== document.querySelector('.top')) $('settingsBtn').before($('gameSeg'));
+  $('title').textContent = view === 'play' ? '対戦形式（7人卓）' : view === 'spot' ? '場面判断（7人卓）' : '2-7 / Badugi ソルバー';
   if (view === 'home') renderHome();
   if (view === 'play') startPlay();
   if (view === 'spot') initSpot();

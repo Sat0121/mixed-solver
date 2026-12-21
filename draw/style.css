@@ -5,7 +5,7 @@
   --lime:#c6f432;--a-fold:light-dark(#cfd3d9,#4a505b);--a-pass:light-dark(#7d8696,#8f98a7);--a-g2:#93b822;--a-g3:#5f7d12;--a-g4:#3e520a;--lime-ink:#1b2400;--warn:light-dark(#c0392b,#ff7a6b);--good:light-dark(#2f7d32,#7fd987)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,var(--bg2),var(--bg));color:var(--ink);
+body{margin:0;min-height:100svh;background:radial-gradient(1200px 600px at 20% -10%,var(--bg2),var(--bg));color:var(--ink);
   font:15px/1.5 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 button,select{font:inherit;color:inherit}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -181,3 +181,14 @@ table.sim tr.best td{font-weight:700}
 .sd-cards img{width:clamp(44px,15vw,60px);aspect-ratio:5/7;border-radius:9%;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .sd-desc{color:var(--mute);font-size:12px}
 @media(max-width:520px){.sd-row{grid-template-columns:auto minmax(0,1fr)}.sd-cards{grid-column:1/-1;order:3;gap:4px}.sd-cards img{width:min(17vw,64px)}}
+
+/* ---- 最初の画面を MIXED Solver のほかのソルバー（NLH など）とそろえる ---- */
+.at-home .top{display:none}
+.land{min-height:calc(100svh - 48px);display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
+.ltitle{margin:0;font:700 clamp(40px,10vw,64px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;letter-spacing:-.01em}
+.land .lead{margin:0;font-size:17px;color:var(--ink)}
+.land .stats{margin-top:0}
+.land .fine{margin:0}
+.home-seg .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:0;padding:0;border-radius:0}
+.home-seg .seg button{min-height:56px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font:700 20px "Space Grotesk","Noto Sans JP",sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.home-seg .seg button.on{background:var(--lime);color:var(--lime-ink);border-color:transparent}

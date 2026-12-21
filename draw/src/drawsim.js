@@ -98,6 +98,6 @@ export function analyzeDraw(V, hand, drawsLeft, { oppLast = null, dead = [], sim
     options.push({ discard, keep, k: discard.length, equity: pct(win), made: { a: pct(made.a), b: pct(made.b), c: pct(made.c), d: pct(made.d) } });
   }
   options.sort((x, y) => y.equity - x.equity);
-  const labels = V.id === 'td27' ? ['7以下', '8以下', '9以下', 'T以下'] : ['6以下のバドゥーギ', '8以下', 'T以下', 'バドゥーギ'];
+  const labels = V.id === 'td27' ? ['7以下', '8以下', '9以下', 'T以下'] : ['6以下のBadugi', '8以下', 'T以下', 'Badugi'];
   return { options, labels };
 }

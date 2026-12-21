@@ -328,3 +328,11 @@ main{overflow:auto;max-width:1200px;width:100%;margin:0 auto;padding:0 12px calc
 @media (prefers-reduced-motion:no-preference){.card,.pc,.res{transition:transform .08s}.pc:active,.card:active{transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.card.fly{animation:none}}
 #results-sheet{max-height:60dvh}
+
+/* ---- 最初の画面を MIXED Solver のほかのソルバー（NLH など）とそろえる ---- */
+.at-home .brand{visibility:hidden}
+.at-home main{justify-content:center;align-content:center}
+.at-home #view-home{max-width:720px;width:100%;margin:0 auto;gap:18px;padding-bottom:24px}
+.home .hero{padding:0;display:grid;gap:18px}
+.hero .ltitle,.ltitle{margin:0;font:700 clamp(40px,10vw,64px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;letter-spacing:-.01em}
+.home .lead{margin:0;font-size:17px;line-height:1.55}

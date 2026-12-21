@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e6e6e3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,8 +25,8 @@
   <!-- トップページ -->
   <section id="view-home" class="view home">
     <div class="hero">
-      <p class="eyebrow">Progressive Pineapple OFC</p>
-      <h2>今日はどっちで<br>練習する？</h2>
+      <h2 class="ltitle">チャイポ</h2>
+      <p class="lead">プログレッシブ・パイナップルのオープンフェイス・チャイニーズポーカーです。AIと実戦するか、盤面を入れて置き方を計算するかを選んでください。</p>
     </div>
     <div class="mode-grid">
       <button class="mode-card" type="button" data-go="practice">
@@ -171,5 +171,7 @@
 </main>
 
 <script type="module" src="app.js"></script>
+<!-- 背景のアニメーション（MIXED Solver と同じ部品） -->
+<script>window.SCN_BASE="../"</script><script src="../shared.js"></script><script src="../bg.js" data-game="ofc" data-show="#view-home"></script>
 </body>
 </html>

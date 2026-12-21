@@ -91,6 +91,18 @@
       } },
   ];
 
+  // トップページには出さない種目（ソルバーのページの背景だけで使う）
+  const EXTRA = {
+    super: { id: "super", name: "スーパーホールデム", en: "NL Super Hold'em", icon: "holdem",
+      fit: [6.0, 5.2],
+      cards: () => {
+        const xs = row(3, 0.78), bx = row(5, 1.08);
+        return [...["As", "Kh", "Qd"].map((c, i) => deal(c, xs[i], 1.45 + Math.abs(i - 1) * 0.08, (i - 1) * 9, i * 0.08)),
+          ...["Jc", "Ts", "9s"].map((c, i) => deal(c, bx[i], -0.55, 0, 0.32 + i * 0.07)),
+          deal("2c", bx[3], -0.55, 0, 0.64), deal("7d", bx[4], -0.55, 0, 0.82)];
+      } },
+  };
+
   // ---- 3Dのカード ----
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const KEYS = ["x", "y", "z", "rx", "ry", "rz", "o"];
@@ -108,7 +120,9 @@
     }
     return k[k.length - 1][1];
   }
-  const img = (n) => `<img class="lt" src="cards/${n}.svg" alt="" draggable="false"><img class="dk" src="cards/dark/${n}.svg" alt="" draggable="false">`;
+  // ソルバーのページ（1つ下のフォルダ）から使うときは window.SCN_BASE = "../" にする
+  const BASE = window.SCN_BASE || "";
+  const img = (n) => `<img class="lt" src="${BASE}cards/${n}.svg" alt="" draggable="false"><img class="dk" src="${BASE}cards/dark/${n}.svg" alt="" draggable="false">`;
 
   /** stage（大きさの基準）に scene（3Dの入れ物）を作り、その種目のカードを置く。戻り値の set(p) で 0〜1 の進み具合を描く */
   function mount(stage, game, { scene: sceneCls = "" } = {}) {
@@ -142,5 +156,5 @@
   }
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  window.SCN = { GAMES, URL, ICON, svg, mount, reduce };
+  window.SCN = { GAMES, EXTRA, URL, ICON, svg, mount, reduce };
 })();

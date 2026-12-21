@@ -183,6 +183,7 @@ import { createPractice } from "./practice.js";
     for (const v of ["turn", "fl"]) $(`tab-${v}`).setAttribute("aria-selected", String(m === v));
     $("spot-tabs").hidden = !spot(m);
     $("nav-back").hidden = m === "home";
+    document.body.classList.toggle("at-home", m === "home"); // 最初の画面はほかのソルバーと同じ形にする
     $("page-title").textContent = TITLE[m];
     document.title = m === "home" ? "チャイポ ソルバー" : `${TITLE[m]}｜チャイポ ソルバー`;
     $("input-tools").hidden = !spot(m);

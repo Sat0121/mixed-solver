@@ -265,8 +265,8 @@ function drawBucketBadugi(h, drawsLeft, ver = 1) {
 }
 
 export const BUCKET_LABELS_BADUGI = {
-  B4: 'A-2-3-4', B5: '5バドゥーギ', B6: '6バドゥーギ', B7: '7バドゥーギ', B8: '8バドゥーギ', B9: '9バドゥーギ',
-  BT: 'Tバドゥーギ', BJ: 'J以上のバドゥーギ', BQ: 'Qバドゥーギ', BK: 'Kバドゥーギ',
+  B4: 'A-2-3-4', B5: '5 Badugi', B6: '6 Badugi', B7: '7 Badugi', B8: '8 Badugi', B9: '9 Badugi',
+  BT: 'T Badugi', BJ: 'J以上のBadugi', BQ: 'Q Badugi', BK: 'K Badugi',
   T4: '4以下の3枚（1枚引き）', T5: '5の3枚（1枚引き）', T6: '6の3枚（1枚引き）', T7: '7の3枚（1枚引き）', T8: '8以上の3枚（1枚引き）',
   'T+': '8以上の3枚', W3: '3以下の2枚（2枚引き）', W5: '4〜5の2枚（2枚引き）', 'W+': '6以上の2枚（2枚引き）', O: '1枚（3枚引き）',
   X: '2枚以下（ブラフ用）'
@@ -276,7 +276,7 @@ function describeBadugi(h) {
   const { cards, size } = bestBadugi(h);
   const lr = 'A23456789TJQK';
   const rs = cards.map(lowRank).sort((a, b) => b - a).map((r) => lr[r]);
-  return size === 4 ? `${rs[0]}バドゥーギ（${rs.join('-')}）` : `${size}枚（${rs.join('-')}）`;
+  return size === 4 ? `${rs[0]} Badugi（${rs.join('-')}）` : `${size}枚（${rs.join('-')}）`;
 }
 
 // Japanese name of a class, including the v2 suffixes (s = smooth, m = middle, r = rough).
@@ -332,7 +332,7 @@ export const VARIANTS = {
     describe: describe27, labels: BUCKET_LABELS_27, label: (b) => labelFor(BUCKET_LABELS_27, b), aceHigh: true
   },
   badugi: {
-    id: 'badugi', name: 'バドゥーギ', nCards: 4, drawOptions: [0, 1, 2, 3],
+    id: 'badugi', name: 'Badugi', nCards: 4, drawOptions: [0, 1, 2, 3],
     evaluate: evalBadugiC, bestKeep: bestKeepBadugi,
     bucket: cached((h, dl, ver) => (ver === 2 ? bucketBadugiV2(h, dl) : bucketBadugi(h, dl)), 4),
     drawBucket: cached(drawBucketBadugi, 4),

@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2-7 / バドゥーギ ソルバー</title>
-<meta name="description" content="フィックスドリミットの2-7トリプルドローとバドゥーギを練習・検討するソルバー。7人卓（7Max）でAI 6人と対戦しながら毎回のベットとドローをソルバーの頻度と比べたり、手札と状況を入れて最善の判断を調べたりできる。明るいグレーのすりガラス調にライム色のアクセント。ローボール、ドローポーカー、トレーニングツール。">
+<title>2-7 / Badugi ソルバー</title>
+<meta name="description" content="フィックスドリミットの2-7トリプルドローとBadugiを練習・検討するソルバー。7人卓（7Max）でAI 6人と対戦しながら毎回のベットとドローをソルバーの頻度と比べたり、手札と状況を入れて最善の判断を調べたりできる。明るいグレーのすりガラス調にライム色のアクセント。ローボール、ドローポーカー、トレーニングツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
   <button class="icon-btn" id="back" aria-label="トップに戻る" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <h1 id="title">2-7 / バドゥーギ ソルバー</h1>
+  <h1 id="title">2-7 / Badugi ソルバー</h1>
   <div class="seg" id="gameSeg" role="tablist" aria-label="ゲーム">
-    <button data-g="td27">2-7 TD</button><button data-g="badugi">バドゥーギ</button>
+    <button data-g="td27">2-7 TD</button><button data-g="badugi">Badugi</button>
   </div>
   <button class="icon-btn" id="settingsBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
 </header>
@@ -25,7 +28,9 @@
 </div>
 
 <main>
-  <section id="view-home" class="view">
+  <section id="view-home" class="view land">
+    <h2 class="ltitle">2-7 / Badugi</h2>
+    <div class="home-seg" id="homeSeg"></div>
     <p class="lead" id="homeLead">ゲームを選んで、練習か検討かを選んでください。</p>
     <div class="choices">
       <a class="choice glass" href="#play">
@@ -114,5 +119,7 @@
 </main>
 
 <script type="module" src="app.js"></script>
+<!-- 背景のアニメーション（MIXED Solver と同じ部品） -->
+<script>window.SCN_BASE="../"</script><script src="../shared.js"></script><script src="../bg.js" data-game="draw" data-show="#view-home"></script>
 </body>
 </html>
