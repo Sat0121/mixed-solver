@@ -126,13 +126,13 @@ body.in-cat .home{display:none}
   const { ENTRIES, slideshow, loopOne, svg, ANIMS } = HUB;
   const $ = (id) => document.getElementById(id);
   const E = Object.fromEntries(ENTRIES.map((e) => [e.key, e]));
-  const A = (id) => ANIMS.find((g) => g.id === id);
+  const A = (id) => ANIMS.find((g) => g.id === id) || (id === "a5td" ? SCN.A5 : undefined);
 
   // 大きな種目と、その中の詳しい種目
   const CATS = [
     { id: "holdem", name: "Hold'em", icon: "holdem", items: [{ e: "holdem", label: "NLH" }, { e: "super", label: "NL Super Hold'em" }] },
     { id: "omaha", name: "Omaha", icon: "omaha", items: [] },
-    { id: "draw", name: "Draw", icon: "draw", items: [{ e: "draw", label: "2-7 / Badugi" }, { e: "sd27", label: "NL 2-7 Single Draw", a: "draw" }, { e: "a5td", label: "A-5 Triple Draw", a: "draw" }] },
+    { id: "draw", name: "Draw", icon: "draw", items: [{ e: "draw", label: "2-7 / Badugi" }, { e: "sd27", label: "NL 2-7 Single Draw", a: "draw" }, { e: "a5td", label: "A-5 Triple Draw", a: "a5td" }] },
     { id: "stud", name: "Stud", icon: "stud", items: [] },
     { id: "chinese", name: "OFC", icon: "ofc", anim: "ofc", items: [{ e: "ofc", label: "Pineapple OFC" }] },
   ];

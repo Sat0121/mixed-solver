@@ -160,6 +160,17 @@
       } },
   };
 
+  // A-5 トリプルドローの配り。Aがいちばん低く、ストレートとフラッシュは関係ない。K と Q を捨てて 3 と A を引き、5-4-3-2-A（いちばん強いロー）に
+  const A5 = { id: "a5td", name: "A-5", en: "A-5 Triple Draw", icon: "draw",
+    fit: [5.6, 4.8],
+    cards: () => {
+      const xs = row(5, 0.98), pos = (i) => [xs[i], 0.55 + (i - 2) ** 2 * 0.06, (i - 2) * 5];
+      const first = ["5d", "4h", "Kh", "2d", "Qc"].map((c, i) => deal(c, ...pos(i), i * 0.07));
+      discard(first[2], 0.44, 0.62); discard(first[4], 0.48, 0.66);
+      return [...first, deal("3s", ...pos(2), 0.7, 0.13), deal("Ac", ...pos(4), 0.8, 0.13)];
+    } };
+  EXTRA.a5td = A5;
+
   const SUPER = { id: "super", name: "Super Hold'em", en: "NL Super Hold'em", icon: "holdem", url: URL.super, solver: "NL Super Hold'em",
     fit: [6.0, 5.2],
     cards: () => {
@@ -168,5 +179,5 @@
         ...["Jc", "Ts", "9s"].map((c, i) => deal(c, xs[i], -0.45, 0, 0.36 + i * 0.07)),
         deal("2c", xs[3], -0.45, 0, 0.66), deal("7d", xs[4], -0.45, 0, 0.84)];
     } };
-  window.SCN = { GAMES, EXTRA, URL, ICON, svg, mount, reduce, SUPER };
+  window.SCN = { GAMES, EXTRA, URL, ICON, svg, mount, reduce, SUPER, A5 };
 })();
