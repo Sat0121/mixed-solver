@@ -39,7 +39,7 @@
   const row = (n, gap) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap);
 
   const GAMES = [
-    { id: "holdem", name: "ホールデム", en: "No Limit Hold'em", icon: "holdem", url: URL.nlh, solver: "NLH レンジ表",
+    { id: "holdem", name: "ホールデム", en: "No Limit Hold'em", icon: "holdem", url: URL.nlh, solver: "NLH",
       more: [{ id: "super", icon: "holdem", url: URL.super, solver: "NL Super Hold'em" }],
       desc: "手札2枚と場の5枚。トーナメント9maxのプリフロップと、代表的なフロップの戦略をソルバーで解いた表を見る。",
       fit: [6.0, 5.2],
@@ -58,7 +58,7 @@
           ...["9s", "8s", "2d"].map((c, i) => deal(c, bx[i], -0.55, 0, 0.36 + i * 0.07)),
           deal("7c", bx[3], -0.55, 0, 0.66), deal("3s", bx[4], -0.55, 0, 0.84)];
       } },
-    { id: "draw", name: "ドロー", en: "2-7 Triple Draw / Badugi", icon: "draw", url: URL.draw, solver: "2-7 / バドゥーギ",
+    { id: "draw", name: "ドロー", en: "2-7 Triple Draw / Badugi", icon: "draw", url: URL.draw, solver: "2-7 / Badugi",
       desc: "5枚から要らないカードを捨てて引き直す。7人卓のリミット戦で、AI 6人と打つか、場面を入れて最善を調べる。",
       fit: [5.6, 4.8],
       cards: () => {
