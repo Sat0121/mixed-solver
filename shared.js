@@ -5,6 +5,7 @@
     nlh: "nlh/",
     draw: "draw/",
     ofc: "ofc/",
+    super: "super-holdem/",
   };
 
   // ---- 自作アイコン（24×24の細い線） ----
@@ -38,7 +39,8 @@
   const row = (n, gap) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap);
 
   const GAMES = [
-    { id: "holdem", name: "ホールデム", en: "Texas Hold'em", icon: "holdem", url: URL.nlh, solver: "NLH レンジ表",
+    { id: "holdem", name: "ホールデム", en: "No Limit Hold'em", icon: "holdem", url: URL.nlh, solver: "NLH レンジ表",
+      more: [{ id: "super", icon: "holdem", url: URL.super, solver: "NL Super Hold'em" }],
       desc: "手札2枚と場の5枚。トーナメント9maxのプリフロップと、代表的なフロップの戦略をソルバーで解いた表を見る。",
       fit: [6.0, 5.2],
       cards: () => {

@@ -88,7 +88,7 @@ body.run-on .bar{background:color-mix(in srgb,var(--bg1) 78%,transparent);-webki
   $("games").innerHTML = GAMES.map((g) => `
     <article class="game glass" id="${g.id}">
       <div class="ghead"><span class="gic">${svg(g.icon)}</span><span class="gname"><b>${g.name}</b><small>${g.en}</small></span></div>
-      <div class="row">${cta(g)}</div>
+      <div class="row">${[g, ...(g.more || [])].map(cta).join("")}</div>
     </article>`).join("");
   const cards = [...document.querySelectorAll(".game")];
 
@@ -173,7 +173,7 @@ body.run-on .bar{background:color-mix(in srgb,var(--bg1) 78%,transparent);-webki
   // ---- ソルバーをこのページの中で開く（埋め込み）。使えないときはリンクで別画面に開く ----
   let embedApi = null;
   const ready = (async () => { try { embedApi = await window.claude?.use?.("embed"); } catch { embedApi = null; } return !!embedApi?.render; })();
-  const byId = Object.fromEntries(GAMES.filter((g) => g.url).map((g) => [g.id, g]));
+  const byId = Object.fromEntries(GAMES.flatMap((g) => [g, ...(g.more || [])]).filter((g) => g.url).map((g) => [g.id, g]));
   const frames = {};
   let homeY = 0;
   function frameFor(g) {
