@@ -27,6 +27,21 @@
 :root[data-theme=dark] .msbg .lt{display:none}`;
   document.head.append(css);
 
+  // 最初の画面の左上に、MIXED Solver のトップへ戻るボタンを出す
+  const home = document.createElement("a");
+  home.className = "mshome";
+  home.href = window.SCN_BASE || "../";
+  home.setAttribute("aria-label", "MIXED Solverのトップに戻る");
+  home.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>MIXED Solver</span>';
+  const hcss = document.createElement("style");
+  hcss.textContent = `
+.mshome{position:fixed;z-index:60;top:max(14px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));display:none;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;border-radius:999px;background:var(--empty,rgba(127,127,127,.16));color:var(--ink,inherit);text-decoration:none;font:700 15px/1 "Space Grotesk",system-ui,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mshome svg{width:18px;height:18px}
+.mshome.on{display:inline-flex}
+.mshome:active{transform:scale(.96)}`;
+  document.head.append(hcss);
+  document.body.append(home);
+
   const bg = document.createElement("div");
   bg.className = "msbg";
   bg.setAttribute("aria-hidden", "true");
@@ -60,6 +75,7 @@
   function check() {
     const on = visible();
     bg.classList.toggle("on", on);
+    home.classList.toggle("on", !!target && target.getClientRects().length > 0);
     if (on && !running) { running = true; prev = performance.now(); requestAnimationFrame(frame); }
     else if (!on) running = false;
   }
