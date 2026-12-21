@@ -113,7 +113,7 @@ main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .pop .act{min-height:38px;padding:5px 6px}
 .popx{position:absolute;right:8px;top:8px;border:0;border-radius:999px;width:34px;height:34px;background:var(--empty);font-size:17px;cursor:pointer}
 @media(max-width:600px){.ov{padding:8px}.ot{grid-template-columns:3.9em repeat(13,minmax(0,1fr));gap:1.5px}.ot .rl{font-size:11px}.oc em{display:none}}
-.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--empty);border-radius:999px;padding:4px;width:100%;max-width:360px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--empty);border-radius:999px;padding:4px;width:100%;max-width:480px}
 .views button{border:0;border-radius:999px;min-height:40px;background:transparent;font-weight:700;font-size:15px;cursor:pointer}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
 .boards{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
@@ -156,6 +156,28 @@ main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outline-offset:2px}
 @media(max-width:600px){.app{padding-top:12px}.board{padding:5px;border-radius:14px}.grid{gap:1.5px}.c{border-radius:3px}.c span{padding:2px 0 0 2px}.c em{display:none}.pane{padding:14px}}
 @media(prefers-reduced-motion:no-preference){.c .f{transition:height .18s}.c{transition:opacity .15s}}
+.eqv{padding:16px;display:grid;gap:12px}
+.eqh h2{font:700 22px/1.2 "Space Grotesk","Noto Sans JP",sans-serif;margin:0 0 4px}
+.eqps{display:grid;gap:8px}
+.eqrow{display:grid;grid-template-columns:4.2em auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--empty)}
+.eqb{grid-template-columns:4.2em minmax(0,1fr)}
+.eql{font:700 15px "Space Grotesk","Noto Sans JP",sans-serif}
+.slots{display:flex;gap:4px;flex-wrap:wrap}
+.slot{width:38px;height:50px;border-radius:7px;border:1.5px dashed var(--mut);background:transparent;font:700 17px/1 "Space Grotesk",sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.slot.on{border:1.5px solid var(--ink);background:light-dark(#fff,#2a2e33);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.slot.act{outline:2.5px solid var(--lime);outline-offset:1px}
+.slot em{font-style:normal;font-size:14px;display:block}
+.eqres{display:grid;gap:3px}
+.eqres .bar{margin:0;height:12px}
+.eqres b{font:700 20px "Space Grotesk",sans-serif}
+.eqres small{color:var(--mut);font-size:13px}
+.eqx{border:0;border-radius:999px;width:36px;height:36px;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
+.eqbtns{display:flex;gap:8px;flex-wrap:wrap}
+.deck{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;max-width:620px}
+.deck button{border:0;border-radius:6px;background:light-dark(#fff,#2a2e33);min-height:40px;font:700 15px/1 "Space Grotesk",sans-serif;cursor:pointer;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.deck button em{font-style:normal;font-size:13px;display:block}
+.deck button:disabled{opacity:.18;cursor:default}
+@media(max-width:600px){.eqrow{grid-template-columns:3.2em auto minmax(0,1fr) auto;gap:6px;padding:6px}.eqb{grid-template-columns:3.2em minmax(0,1fr)}.slot{width:32px;height:44px;font-size:15px}.deck button{min-height:36px;font-size:13px}.eqv{padding:12px}}
 /* hidden 属性は必ず隠す（.land などの display 指定より強く、最後に置く） */
 [hidden],.land[hidden],.app [hidden]{display:none!important}
 </style>
@@ -166,6 +188,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outli
     <h1>Super Hold'em レンジ表</h1>
     <p class="lead">ハンドが3枚で、ボードと合わせて好きな枚数（0〜3枚）を使えるホールデムです。トーナメント向け・6maxのプリフロップをソルバーで解いた結果を、上位2枚の13×13で見られます。全員同じスタック、BBアンティ1bb、オープンは3bb。スタックを選ぶと、UTGの番から始まります。</p>
     <div class="sgrid" id="lstacks" role="group" aria-label="スタック（BB）"></div>
+    <button class="btn" id="leq" style="justify-self:start;align-self:flex-start">勝率計算機を開く</button>
     <p class="lnote">あとから右上の設定でいつでも変えられます。左上の ← でこの画面に戻れます。マスをタップすると、3枚目のカードとスートの型ごとの小さな表がグリッドの上に出ます。上の「フロップ」に切り替えると、代表的なフロップの戦略も見られます。</p>
   </section>
 
@@ -176,16 +199,16 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outli
     <button class="chip" id="stackchip" aria-label="スタックを変える">30BB</button>
     <button class="gear" id="gear" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
     <div class="tag" id="fmt">6max · トーナメント · BBアンティ · <b>ソルバー</b></div>
-    <div class="views" id="views" role="group" aria-label="画面"><button data-v="pre" aria-pressed="true">プリフロップ</button><button data-v="flop" aria-pressed="false">フロップ</button></div>
+    <div class="views" id="views" role="group" aria-label="画面"><button data-v="pre" aria-pressed="true">プリフロップ</button><button data-v="flop" aria-pressed="false">フロップ</button><button data-v="eq" aria-pressed="false">勝率計算</button></div>
   </header>
 
-  <section class="glass top" aria-label="アクション">
+  <section class="glass top" id="topsec" aria-label="アクション">
     <div class="boards" id="boards" hidden></div>
     <div class="abar" id="abar" aria-label="アクションバー"></div>
     <div class="info"><strong id="stitle"></strong><span id="spot-pot"></span></div>
   </section>
 
-  <main>
+  <main id="mainsec">
     <section class="glass board" aria-label="上位2枚の13×13グリッド">
       <div class="modes" role="group" aria-label="表示">
         <button data-m="strat" aria-pressed="true">戦略</button>
@@ -207,6 +230,15 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outli
       </section>
     </aside>
   </main>
+
+  <section class="glass eqv" id="eqv" hidden aria-label="勝率計算">
+    <div class="eqh"><h2>勝率計算</h2><p class="note">Super Hold'em のルール（ハンド3枚＋ボード5枚の8枚から最良の5枚。ハンドは0〜3枚どれだけ使ってもよい）で、各プレーヤーの勝率を出します。枠をタップして選び、下のカードを押すと入ります。空いた枠はランダムなカードとして計算します。</p></div>
+    <div id="eqplayers" class="eqps"></div>
+    <div class="eqrow eqb"><span class="eql">ボード</span><div class="slots" id="eqboard"></div></div>
+    <div class="eqbtns"><button class="btn" id="eqadd">＋ プレーヤー</button><button class="btn" id="eqclear">クリア</button><button class="btn pri" id="eqgo">計算する</button></div>
+    <p class="note" id="eqstat"></p>
+    <div class="deck" id="eqdeck" aria-label="カードを選ぶ"></div>
+  </section>
   </div>
 </div>
 
@@ -557,10 +589,177 @@ function openFlop(st, b, id) {
   }).catch(() => { $('grid').innerHTML = '<div class="loading">フロップのデータを読み込めませんでした。</div>'; });
 }
 function setStack(st, id) {
+  if (view === 'eq') { view = 'pre'; $('topsec').hidden = false; $('mainsec').hidden = false; $('eqv').hidden = true; }
   if (view === 'flop') return openFlop(st, board, null);
   stack = st;
   return load(st).then((d) => { D = d; index(d); go(id && BY[id] ? id : (spot && BY[spot.id] ? spot.id : d.root)); })
     .catch(() => { $('grid').innerHTML = '<div class="loading">このスタックのデータを読み込めませんでした。</div>'; });
+}
+
+
+// ---------- 勝率計算 ----------
+// 役の強さ（8枚から最良の5枚）。cards: 0..51（rank=c>>2: 0=2 … 12=A、suit=c&3）
+function topBits(m, n) { let out = 0; for (let k = 0; k < n; k++) { if (!m) { out <<= 4; continue; } const b = 31 - Math.clz32(m); out = (out << 4) | b; m &= ~(1 << b); } return out; }
+function straightHigh(m) { const x = (m << 1) | ((m >> 12) & 1); const s = x & (x << 1) & (x << 2) & (x << 3) & (x << 4); return s ? 31 - Math.clz32(s) - 1 : -1; }
+const EV_CNT = new Uint8Array(13);
+function madeHand(all) {
+  let quad = 0, trips = 0, pairs = 0;
+  for (let r = 0; r < 13; r++) { const c = EV_CNT[r]; if (c === 4) quad |= 1 << r; else if (c === 3) trips |= 1 << r; else if (c === 2) pairs |= 1 << r; }
+  if (quad) { const q = 31 - Math.clz32(quad); return (7 << 20) | (q << 16) | (topBits(all & ~(1 << q), 1) << 12); }
+  if (trips) { const t = 31 - Math.clz32(trips); const rest = (trips & ~(1 << t)) | pairs; if (rest) return (6 << 20) | (t << 16) | ((31 - Math.clz32(rest)) << 12); }
+  const sh = straightHigh(all); if (sh >= 0) return (4 << 20) | sh;
+  if (trips) { const t = 31 - Math.clz32(trips); return (3 << 20) | (t << 16) | (topBits(all & ~(1 << t), 2) << 8); }
+  if (pairs && (pairs & (pairs - 1))) { const p1 = 31 - Math.clz32(pairs), p2 = 31 - Math.clz32(pairs & ~(1 << p1)); return (2 << 20) | (p1 << 16) | (p2 << 12) | (topBits(all & ~(1 << p1) & ~(1 << p2), 1) << 8); }
+  if (pairs) { const p = 31 - Math.clz32(pairs); return (1 << 20) | (p << 16) | (topBits(all & ~(1 << p), 3) << 4); }
+  return topBits(all, 5);
+}
+function evalCards(cs) {
+  const su = [0, 0, 0, 0]; EV_CNT.fill(0); let all = 0;
+  for (const c of cs) { const r = c >> 2; su[c & 3] |= 1 << r; EV_CNT[r]++; all |= 1 << r; }
+  for (const m of su) {
+    let n = m, k = 0; while (n) { n &= n - 1; k++; }
+    if (k >= 5) { const sh = straightHigh(m); if (sh >= 0) return (8 << 20) | sh; const v = madeHand(all); return (v >> 20) >= 6 ? v : (5 << 20) | topBits(m, 5); }
+  }
+  return madeHand(all);
+}
+const RK = '23456789TJQKA', SU = 'cdhs';
+const cardTxt = (c) => RK[c >> 2] + SU[c & 3];
+const cardHTML = (c) => { const [sy, cl] = SUITC[SU[c & 3]]; return `${RK[c >> 2]}<em class="${cl}">${sy}</em>`; };
+const EQ = { players: [[null, null, null], [null, null, null]], board: [null, null, null, null, null], act: ['p', 0, 0], res: null, busy: false, run: 0 };
+const usedSet = () => { const u = new Set(); EQ.players.forEach((h) => h.forEach((c) => c !== null && u.add(c))); EQ.board.forEach((c) => c !== null && u.add(c)); return u; };
+function eqRender() {
+  const isAct = (k, i, j) => !!EQ.act && EQ.act[0] === k && EQ.act[1] === i && EQ.act[2] === j;
+  const slot = (c, k, i, j) => `<button class="slot${c !== null ? ' on' : ''}${isAct(k, i, j) ? ' act' : ''}" data-k="${k}" data-i="${i}" data-j="${j}" aria-label="${c !== null ? cardTxt(c) : '空き'}">${c !== null ? cardHTML(c) : ''}</button>`;
+  $('eqplayers').innerHTML = EQ.players.map((h, i) => {
+    const r = EQ.res && EQ.res.eq[i] !== undefined ? EQ.res : null;
+    const cls = h.every((c) => c !== null) && CLS.length ? CLS.find((k) => k.idx === classIndex(h)) : null;
+    const res = r ? `<b>${(r.eq[i] * 100).toFixed(1)}%</b><div class="bar"><i style="width:${r.eq[i] * 100}%;background:var(--call)"></i></div><small>勝ち ${(r.win[i] * 100).toFixed(1)}% · 引き分け ${(r.tie[i] * 100).toFixed(1)}%</small>` : `<small>${cls ? 'クラス ' + esc(cls.name) : h.some((c) => c !== null) ? '空いた枠はランダム' : 'ランダムなハンド'}</small>`;
+    return `<div class="eqrow"><span class="eql">P${i + 1}</span><div class="slots">${h.map((c, j) => slot(c, 'p', i, j)).join('')}</div><div class="eqres">${res}</div><button class="eqx" data-rm="${i}" aria-label="P${i + 1} を外す" ${EQ.players.length <= 2 ? 'disabled' : ''}>×</button></div>`;
+  }).join('');
+  $('eqboard').innerHTML = EQ.board.map((c, j) => slot(c, 'b', 0, j)).join('');
+  const u = usedSet();
+  $('eqdeck').innerHTML = [3, 2, 1, 0].map((sv) => [...RK].reverse().map((_, ri) => { const c = (12 - ri) * 4 + sv; return `<button data-c="${c}" ${u.has(c) ? 'disabled' : ''} aria-label="${cardTxt(c)}">${cardHTML(c)}</button>`; }).join('')).join('');
+  $('eqadd').disabled = EQ.players.length >= 6;
+  $('eqgo').disabled = EQ.busy;
+  $('eqgo').textContent = EQ.busy ? '計算中…' : '計算する';
+}
+// 3枚のクラス番号（レンジ表のクラスと同じ）
+function classIndex(h) {
+  const v = [...h].sort((a, b) => (b >> 2) - (a >> 2) || (b & 3) - (a & 3));
+  const r = v.map((c) => c >> 2), s = v.map((c) => c & 3);
+  const rs = r.map((x) => RK[x]).join('');
+  let suf;
+  if (r[0] === r[1] && r[1] === r[2]) suf = '';
+  else if (r[0] === r[1]) suf = s[2] === s[0] || s[2] === s[1] ? 's' : 'o';
+  else if (r[1] === r[2]) suf = s[0] === s[1] || s[0] === s[2] ? 's' : 'o';
+  else if (s[0] === s[1] && s[1] === s[2]) suf = 's';
+  else if (s[0] !== s[1] && s[0] !== s[2] && s[1] !== s[2]) suf = 'r';
+  else suf = s[0] === s[1] ? '12' : s[0] === s[2] ? '13' : '23';
+  const name = rs + suf; const k = CLS.find((x) => x.name === name); return k ? k.idx : -1;
+}
+function nextEmpty() {
+  for (let i = 0; i < EQ.players.length; i++) for (let j = 0; j < 3; j++) if (EQ.players[i][j] === null) return ['p', i, j];
+  for (let j = 0; j < 5; j++) if (EQ.board[j] === null) return ['b', 0, j];
+  return null;
+}
+function choose(n, k) { let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return r; }
+function eqCompute() {
+  const np = EQ.players.length;
+  const bd = EQ.board.filter((c) => c !== null);
+  if (bd.length === 1 || bd.length === 2) { /* 途中までのボードもランダムで埋める */ }
+  const used = usedSet();
+  const deck = []; for (let c = 0; c < 52; c++) if (!used.has(c)) deck.push(c);
+  const fixedAll = EQ.players.every((h) => h.every((c) => c !== null));
+  const need = 5 - bd.length;
+  const total = fixedAll ? choose(deck.length, need) : Infinity;
+  const exact = total <= 400000;
+  const trials = exact ? total : 200000;
+  const win = new Float64Array(np), tie = new Float64Array(np), eq = new Float64Array(np);
+  const hands = EQ.players.map((h) => h.slice());
+  const score = new Int32Array(np);
+  const cards8 = new Array(8);
+  const settle = (board) => {
+    let best = -1, cnt = 0;
+    for (let i = 0; i < np; i++) {
+      const h = hands[i]; cards8[0] = h[0]; cards8[1] = h[1]; cards8[2] = h[2];
+      for (let k = 0; k < 5; k++) cards8[3 + k] = board[k];
+      const v = evalCards(cards8); score[i] = v;
+      if (v > best) { best = v; cnt = 1; } else if (v === best) cnt++;
+    }
+    for (let i = 0; i < np; i++) if (score[i] === best) { if (cnt === 1) win[i]++; else tie[i]++; eq[i] += 1 / cnt; }
+  };
+  const run = ++EQ.run; EQ.busy = true; EQ.res = null; eqRender();
+  let done = 0;
+  const board = bd.slice(); while (board.length < 5) board.push(0);
+  // 全通り: ボードの残りを順に並べる
+  const idx = []; for (let k = 0; k < need; k++) idx.push(k);
+  let more = need > 0 || done === 0;
+  const finish = () => {
+    if (run !== EQ.run) return;
+    EQ.busy = false;
+    EQ.res = { eq: [...eq].map((x) => x / done), win: [...win].map((x) => x / done), tie: [...tie].map((x) => x / done) };
+    $('eqstat').textContent = exact ? `残りのボードを全通り（${done.toLocaleString()}通り）調べた結果です。` : `ランダムに ${done.toLocaleString()} 回配った結果です（誤差は±0.2%ほど）。`;
+    eqRender();
+  };
+  const step = () => {
+    if (run !== EQ.run) return;
+    const t0 = performance.now();
+    while (performance.now() - t0 < 30) {
+      if (exact) {
+        if (!more) break;
+        for (let k = 0; k < need; k++) board[bd.length + k] = deck[idx[k]];
+        settle(board); done++;
+        // 次の組み合わせ
+        let k = need - 1;
+        while (k >= 0 && idx[k] === deck.length - need + k) k--;
+        if (k < 0) { more = false; break; }
+        idx[k]++; for (let m = k + 1; m < need; m++) idx[m] = idx[m - 1] + 1;
+      } else {
+        if (done >= trials) break;
+        // 足りないカードを残りの山から引く
+        const d = deck.slice(); let n = d.length;
+        const draw = () => { const r = Math.floor(Math.random() * n); const c = d[r]; d[r] = d[--n]; return c; };
+        for (let i = 0; i < np; i++) for (let j = 0; j < 3; j++) hands[i][j] = EQ.players[i][j] !== null ? EQ.players[i][j] : draw();
+        for (let k = 0; k < need; k++) board[bd.length + k] = draw();
+        settle(board); done++;
+      }
+    }
+    if ((exact && !more) || (!exact && done >= trials)) { finish(); return; }
+    $('eqstat').textContent = `計算中… ${Math.round((done / trials) * 100)}%`;
+    setTimeout(step, 0);
+  };
+  step();
+}
+$('eqv').addEventListener('click', (e) => {
+  const sl = e.target.closest('.slot');
+  if (sl) {
+    const k = sl.dataset.k, i = Number(sl.dataset.i), j = Number(sl.dataset.j);
+    const arr = k === 'p' ? EQ.players[i] : EQ.board;
+    if (arr[j] !== null && EQ.act[0] === k && EQ.act[1] === i && EQ.act[2] === j) arr[j] = null; // 選んでいる枠をもう一度押すと空にする
+    EQ.act = [k, i, j]; EQ.res = null; $('eqstat').textContent = ''; eqRender(); return;
+  }
+  const cb = e.target.closest('#eqdeck button[data-c]');
+  if (cb && !cb.disabled) {
+    const c = Number(cb.dataset.c);
+    if (!EQ.act) EQ.act = nextEmpty();
+    if (!EQ.act) return;
+    const [k, i, j] = EQ.act; (k === 'p' ? EQ.players[i] : EQ.board)[j] = c;
+    EQ.act = nextEmpty(); EQ.res = null; $('eqstat').textContent = ''; eqRender(); return;
+  }
+  const rm = e.target.closest('button[data-rm]');
+  if (rm && EQ.players.length > 2) { EQ.players.splice(Number(rm.dataset.rm), 1); EQ.act = nextEmpty(); EQ.res = null; eqRender(); }
+});
+$('eqadd').addEventListener('click', () => { if (EQ.players.length < 6) { EQ.players.push([null, null, null]); EQ.act = nextEmpty(); EQ.res = null; eqRender(); } });
+$('eqclear').addEventListener('click', () => { EQ.run++; EQ.busy = false; EQ.players = EQ.players.map(() => [null, null, null]); EQ.board = [null, null, null, null, null]; EQ.act = ['p', 0, 0]; EQ.res = null; $('eqstat').textContent = ''; eqRender(); });
+$('eqgo').addEventListener('click', () => { if (!EQ.busy) eqCompute(); });
+function openEq() {
+  view = 'eq'; hideFloats();
+  document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
+  $('topsec').hidden = true; $('mainsec').hidden = true; $('eqv').hidden = false;
+  $('fmt').innerHTML = `Super Hold'em · <b>勝率計算</b>`;
+  try { history.replaceState(null, '', '#eq'); } catch (err) {}
+  ensureClasses().then(eqRender, eqRender);
+  eqRender();
 }
 
 // ---------- 操作 ----------
@@ -580,7 +779,7 @@ const stackBtns = () => STACKS.map((s) => `<button type="button" data-s="${s}" a
 const hideFloats = () => { $('ov').hidden = true; $('pop').hidden = true; pick = null; };
 const showViewer = () => { const was = $('viewer').hidden; $('landing').hidden = true; $('viewer').hidden = false; if (was) scrollTo(0, 0); };
 const showLanding = () => {
-  hideFloats(); $('viewer').hidden = true; $('landing').hidden = false; $('lstacks').innerHTML = stackBtns(); scrollTo(0, 0);
+  hideFloats(); $('viewer').hidden = true; $('landing').hidden = false; $('topsec').hidden = false; $('mainsec').hidden = false; $('eqv').hidden = true; if (view === 'eq') view = 'pre'; $('lstacks').innerHTML = stackBtns(); scrollTo(0, 0);
   if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {} }
 };
 $('lstacks').addEventListener('click', (e) => {
@@ -588,9 +787,10 @@ $('lstacks').addEventListener('click', (e) => {
   const st = Number(b.dataset.s);
   // 端末の「戻る」でスタック選択に戻れるように履歴を1つ積む
   try { history.pushState(null, '', `#s${st}-rfi-UTG`); } catch (err) {}
-  view = 'pre'; showViewer(); setStack(st, 'rfi-UTG');
+  view = 'pre'; $('topsec').hidden = false; $('mainsec').hidden = false; $('eqv').hidden = true; showViewer(); setStack(st, 'rfi-UTG');
 });
 $('backb').addEventListener('click', showLanding);
+$('leq').addEventListener('click', () => { try { history.pushState(null, '', '#eq'); } catch (err) {} showViewer(); openEq(); });
 const openSettings = () => { $('dstacks').innerHTML = stackBtns(); setMode(mode); try { $('settings').showModal(); } catch (err) { $('settings').setAttribute('open', ''); } };
 $('gear').addEventListener('click', openSettings);
 $('stackchip').addEventListener('click', openSettings);
@@ -598,6 +798,8 @@ $('dstacks').addEventListener('click', (e) => { const b = e.target.closest('butt
 $('views').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === view) return;
   $('ov').hidden = true; pick = null;
+  if (b.dataset.v === 'eq') { openEq(); return; }
+  $('topsec').hidden = false; $('mainsec').hidden = false; $('eqv').hidden = true;
   if (b.dataset.v === 'flop') openFlop(stack, board || store.get('shs-board'), null);
   else { view = 'pre'; setStack(stack, null); }
 });
@@ -614,6 +816,8 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Backspace' || e.key === 'ArrowLeft') { const p = PARENT[spot && spot.id]; if (p) { e.preventDefault(); go(p[0]); } }
 });
 const onNav = () => {
+  if (location.hash === '#eq') { showViewer(); if (view !== 'eq') openEq(); return; }
+  if (/^#[sf]\d/.test(location.hash)) { $('topsec').hidden = false; $('mainsec').hidden = false; $('eqv').hidden = true; }
   const f = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6})-(.+)$/);
   if (f) { showViewer(); if (view !== 'flop' || Number(f[1]) !== stack || f[2] !== board) openFlop(Number(f[1]), f[2], f[3]); else if (f[3] !== (spot && spot.id)) go(f[3], false); return; }
   const m = location.hash.match(/^#s(\d+)-(.+)$/);
@@ -638,8 +842,10 @@ mode = store.get('shs-mode') === 'ev' ? 'ev' : 'strat'; setMode(mode);
 const m0 = location.hash.match(/^#s(\d+)-(.+)$/);
 const last = (store.get('shs-last') || '').match(/^s(\d+)-/);
 if (last && STACKS.includes(Number(last[1]))) stack = Number(last[1]);
+if (location.hash === '#eq') { showViewer(); openEq(); }
 const f0 = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6})-(.+)$/);
-if (f0 && STACKS.includes(Number(f0[1]))) { showViewer(); openFlop(Number(f0[1]), f0[2], f0[3]); }
+if (location.hash === '#eq') {}
+else if (f0 && STACKS.includes(Number(f0[1]))) { showViewer(); openFlop(Number(f0[1]), f0[2], f0[3]); }
 else if (m0 && STACKS.includes(Number(m0[1]))) { showViewer(); setStack(Number(m0[1]), m0[2]); }
 else $('lstacks').innerHTML = stackBtns();
 }
