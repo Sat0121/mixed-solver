@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Hold'em レンジ表</title>
+<meta name="description" content="ハンドが3枚になるホールデム（Super Hold'em）の6maxトーナメント・プリフロップをソルバーで解いた結果を見るページ。スタックを選び、上のアクションバーで各席のアクションを順にたどると、上位2枚で並べた13×13のグリッドがレイズ・コール・オールイン・フォールドの頻度で塗り分けられる。マスをタップすると3枚目のカードとスートの型ごとの内訳が出る。グレーのガラス調にライムのアクセントで、NLHのレンジ表と同じ見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#d9dde1,#0e1012);--bg2:light-dark(#f1f2f4,#1b1e21);
+--glass:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.045));
+--edge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.08));
+--ink:light-dark(#121518,#eceff1);--mut:light-dark(#59616a,#949ca3);
+--lime:#c6f135;--limeink:light-dark(#3f5a00,#d2f65a);
+--empty:light-dark(rgba(18,21,24,.07),rgba(255,255,255,.05));
+--fold:light-dark(#6f90c0,#3a5c8e);--call:#2fa872;--raise:#e2604b;--b3:#cf3d4e;--allin:#8f1f45;
+--pos:#2fa872;--neg:#d8434f;
+--sh:light-dark(0 8px 30px rgba(30,40,50,.10),0 8px 30px rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(165deg,var(--bg2),var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,select{font:inherit;color:inherit}
+.app{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px;position:relative;padding-right:52px}
+h1{font:700 clamp(30px,6vw,44px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;margin:0;letter-spacing:-.01em}
+.tag{font-size:14px;color:var(--mut)}
+.tag b{color:var(--limeink)}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--sh);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top{padding:10px;display:grid;gap:10px;margin-bottom:14px}
+.abar{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.card{flex:none;min-width:118px;cursor:pointer;border-radius:14px;background:var(--empty);padding:8px;display:flex;flex-direction:column;gap:3px}
+.card.cur{background:transparent;box-shadow:inset 0 0 0 2px var(--lime)}
+.card h3{margin:0 0 2px;display:flex;justify-content:space-between;align-items:baseline;font:700 15px/1.2 "Space Grotesk",sans-serif}
+.card h3 small{font-size:13px;color:var(--mut);font-weight:500}
+.ab{display:grid;grid-template-columns:10px auto auto;justify-content:start;align-items:center;gap:8px;white-space:nowrap;border:0;background:transparent;border-radius:8px;padding:4px 6px;min-height:36px;font-size:14px;text-align:left;cursor:pointer}
+.ab:hover{background:var(--empty)}
+.ab i{width:10px;height:10px;border-radius:3px}
+.ab b{font:700 14px "Space Grotesk",sans-serif;margin-left:auto}
+.ab[aria-current=true]{background:var(--ink);color:var(--bg2)}
+.ab:disabled{opacity:.45;cursor:default}
+.card.fut{opacity:.6}
+.card.fut:hover{opacity:.85}
+.endc{flex:none;max-width:200px;border-radius:14px;padding:10px;font-size:14px;color:var(--mut);display:flex;align-items:center;background:var(--empty)}
+.backb{border:0;border-radius:999px;width:44px;height:44px;background:var(--empty);font:700 20px/1 "Space Grotesk",sans-serif;cursor:pointer;align-self:center;flex:none}
+.chip{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--lime);color:#14180a;font:700 16px "Space Grotesk",sans-serif;cursor:pointer;align-self:center}
+.gear{position:absolute;right:0;top:0;width:44px;height:44px;border:0;border-radius:999px;background:var(--empty);display:grid;place-items:center;cursor:pointer}
+.land{min-height:92vh;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
+.land h1{font-size:clamp(40px,10vw,64px)}
+.lead{font-size:17px;margin:0}
+.lnote{font-size:13px;color:var(--mut);margin:0}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sgrid button{border-radius:16px;min-height:56px;background:var(--glass);box-shadow:var(--sh);font:700 22px "Space Grotesk",sans-serif;cursor:pointer;border:1px solid var(--edge)}
+.sgrid button small{font-size:13px;font-weight:500;color:var(--mut);margin-left:2px}
+.sgrid button[aria-pressed=true]{background:var(--lime);color:#14180a}
+.sgrid button[aria-pressed=true] small{color:#14180a}
+dialog{border:0;padding:0;border-radius:22px;background:var(--bg2);color:var(--ink);width:min(440px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.sheet{padding:18px;display:grid;gap:10px}
+.sheet h2{margin:0;font:700 22px "Space Grotesk","Noto Sans JP",sans-serif}
+.slab{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.sheet .sgrid button{min-height:48px;font-size:18px;box-shadow:none}
+.srow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.btn{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;background:var(--empty);cursor:pointer}
+.btn.pri{background:var(--lime);color:#14180a}
+.info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--mut)}
+.info strong{color:var(--ink);font-size:16px}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.side{position:sticky;top:14px}}
+.board{padding:8px}
+.modes{display:flex;gap:6px;margin-bottom:8px}
+.modes button{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--empty);font-weight:700;font-size:14px;cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;aspect-ratio:1;max-width:760px;margin:0 auto}
+.c{position:relative;border:0;padding:0;border-radius:4px;background:var(--empty);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.c .f{position:absolute;left:0;right:0;bottom:0}
+.c span{position:relative;font:700 clamp(10.5px,2.55vw,15px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;padding:3px 0 0 3px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
+.c em{position:relative;font:500 clamp(9px,1.9vw,12px)/1 "Space Grotesk",sans-serif;font-style:normal;padding:0 0 3px 3px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.c.low span,.c.low em{color:var(--mut);text-shadow:none}
+.c.dim{opacity:.22}
+.c.sel{box-shadow:inset 0 0 0 2px var(--lime),0 0 0 1px var(--lime);z-index:1}
+.board{position:relative}
+.ov{position:absolute;left:8px;width:min(744px,calc(100vw - 16px));top:0;z-index:1000;padding:10px 10px 12px;border-radius:16px;background:var(--bg2);box-shadow:0 14px 40px rgba(0,0,0,.35);border:1px solid var(--edge)}
+.ov[hidden]{display:none}
+.ovh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ovh strong{font:700 20px/1.1 "Space Grotesk","Noto Sans JP",sans-serif}
+.ovh small{font-size:13px;color:var(--mut);font-weight:400;margin-left:6px}
+.ovx{border:0;border-radius:999px;width:40px;height:40px;background:var(--empty);font-size:20px;cursor:pointer;flex:none}
+.ot{display:grid;grid-template-columns:4.6em repeat(13,minmax(0,1fr));gap:2px;align-items:stretch}
+.ot .hd{font:700 13px/1 "Space Grotesk",sans-serif;color:var(--mut);text-align:center;padding:2px 0 4px}
+.ot .rl{font-size:12px;line-height:1.15;color:var(--mut);display:flex;align-items:center;padding-right:4px}
+.oc{position:relative;border:0;padding:0;border-radius:4px;background:var(--empty);overflow:hidden;cursor:pointer;aspect-ratio:1/1.15;display:flex;align-items:flex-end;justify-content:center}
+.oc .f{position:absolute;left:0;right:0;bottom:0}
+.oc em{position:relative;font:500 11px/1 "Space Grotesk",sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);padding-bottom:3px}
+.oc.low em{color:var(--mut);text-shadow:none}
+.oc.na{background:transparent;cursor:default;box-shadow:inset 0 0 0 1px var(--empty)}
+.oc.sel{box-shadow:inset 0 0 0 2px var(--lime),0 0 0 1px var(--lime);z-index:1}
+.ovn{font-size:12px;color:var(--mut);margin:8px 0 0}
+.ovs{margin:0 0 10px}
+.ovs .bar{height:10px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.chips span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chips i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chips b{font:700 14px "Space Grotesk",sans-serif}
+.chips small{color:var(--mut);font-size:12px}
+.pop{position:absolute;z-index:1001;width:min(330px,calc(100vw - 16px));padding:12px 12px 8px;border-radius:16px;background:var(--bg2);border:1px solid var(--edge);box-shadow:0 16px 44px rgba(0,0,0,.45)}
+.pop[hidden]{display:none}
+.pop .hand{margin-bottom:6px}
+.pop .hand strong{font-size:28px}
+.pop .act{min-height:38px;padding:5px 6px}
+.popx{position:absolute;right:8px;top:8px;border:0;border-radius:999px;width:34px;height:34px;background:var(--empty);font-size:17px;cursor:pointer}
+@media(max-width:600px){.ov{padding:8px}.ot{grid-template-columns:3.9em repeat(13,minmax(0,1fr));gap:1.5px}.ot .rl{font-size:11px}.oc em{display:none}}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--empty);border-radius:999px;padding:4px;width:100%;max-width:360px}
+.views button{border:0;border-radius:999px;min-height:40px;background:transparent;font-weight:700;font-size:15px;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.boards{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
+.boards[hidden]{display:none}
+.bd{flex:none;border:0;border-radius:12px;padding:6px 8px;background:var(--empty);display:flex;gap:3px;cursor:pointer}
+.bd[aria-pressed=true]{background:transparent;box-shadow:inset 0 0 0 2px var(--lime)}
+.pc{display:inline-grid;place-items:center;width:28px;height:38px;border-radius:6px;background:light-dark(#fff,#2a2e33);font:700 16px/1 "Space Grotesk",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.pc em{font-style:normal;font-size:13px;display:block}
+.fmsg{padding:24px 8px;color:var(--mut);grid-column:1/-1;text-align:center}
+.side{display:grid;gap:14px}
+.pane{padding:16px}
+.pane h2{font:700 18px/1.2 "Space Grotesk","Noto Sans JP",sans-serif;margin:0 0 10px}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--empty);margin-bottom:10px}
+.bar i{display:block;height:100%}
+.acts{display:grid;gap:4px}
+.act{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;align-items:center;gap:10px;border:0;background:transparent;border-radius:12px;padding:8px;min-height:44px;text-align:left;cursor:pointer}
+.act[aria-pressed=true]{background:var(--empty);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dot{width:14px;height:14px;border-radius:4px}
+.act .p{font:700 17px "Space Grotesk",sans-serif}
+.act .n{font-size:14px;color:var(--mut);min-width:5.2em;text-align:right}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.hand{display:flex;align-items:baseline;gap:6px 12px;margin-bottom:8px;flex-wrap:wrap}
+.hand strong{font:700 40px/1 "Space Grotesk",sans-serif}
+.hand span{color:var(--mut);font-size:14px}
+.back{border:0;border-radius:999px;min-height:36px;padding:0 12px;background:var(--empty);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px}
+.subs{display:grid;gap:3px;max-height:520px;overflow-y:auto;margin:0 -4px;padding:0 4px}
+.sub{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.6em;align-items:center;gap:8px;border:0;background:transparent;border-radius:10px;padding:5px 6px;min-height:40px;cursor:pointer;text-align:left}
+.sub:hover{background:var(--empty)}
+.sub[aria-pressed=true]{background:var(--empty);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sub.out{opacity:.35}
+.sub .bar{margin:0;height:12px}
+.sub .e{font:500 13px "Space Grotesk",sans-serif;color:var(--mut);text-align:right}
+.hc{font:700 16px/1 "Space Grotesk",sans-serif;white-space:nowrap;letter-spacing:-.02em}
+.hc em{font-style:normal;font-size:13px}
+.s-s{color:var(--ink)}.s-h{color:#d8343f}.s-d{color:#2f74d0}.s-c{color:#22975a}
+.note{font-size:13px;color:var(--mut);margin:0}
+.warn[hidden]{display:none}
+.warn{font-size:13px;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--lime) 22%,transparent)}
+.loading{padding:40px 0;text-align:center;color:var(--mut);grid-column:1/-1}
+button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outline-offset:2px}
+@media(max-width:600px){.app{padding-top:12px}.board{padding:5px;border-radius:14px}.grid{gap:1.5px}.c{border-radius:3px}.c span{padding:2px 0 0 2px}.c em{display:none}.pane{padding:14px}}
+@media(prefers-reduced-motion:no-preference){.c .f{transition:height .18s}.c{transition:opacity .15s}}
+/* hidden 属性は必ず隠す（.land などの display 指定より強く、最後に置く） */
+[hidden],.land[hidden],.app [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="landing" class="land">
+    <h1>Super Hold'em レンジ表</h1>
+    <p class="lead">ハンドが3枚で、ボードと合わせて好きな枚数（0〜3枚）を使えるホールデムです。トーナメント向け・6maxのプリフロップをソルバーで解いた結果を、上位2枚の13×13で見られます。全員同じスタック、BBアンティ1bb、オープンは3bb。スタックを選ぶと、UTGの番から始まります。</p>
+    <div class="sgrid" id="lstacks" role="group" aria-label="スタック（BB）"></div>
+    <p class="lnote">あとから右上の設定でいつでも変えられます。左上の ← でこの画面に戻れます。マスをタップすると、3枚目のカードとスートの型ごとの小さな表がグリッドの上に出ます。上の「フロップ」に切り替えると、代表的なフロップの戦略も見られます。</p>
+  </section>
+
+  <div id="viewer" hidden>
+  <header>
+    <button class="backb" id="backb" aria-label="スタック選択の画面に戻る">←</button>
+    <h1>Super Hold'em</h1>
+    <button class="chip" id="stackchip" aria-label="スタックを変える">30BB</button>
+    <button class="gear" id="gear" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+    <div class="tag" id="fmt">6max · トーナメント · BBアンティ · <b>ソルバー</b></div>
+    <div class="views" id="views" role="group" aria-label="画面"><button data-v="pre" aria-pressed="true">プリフロップ</button><button data-v="flop" aria-pressed="false">フロップ</button></div>
+  </header>
+
+  <section class="glass top" aria-label="アクション">
+    <div class="boards" id="boards" hidden></div>
+    <div class="abar" id="abar" aria-label="アクションバー"></div>
+    <div class="info"><strong id="stitle"></strong><span id="spot-pot"></span></div>
+  </section>
+
+  <main>
+    <section class="glass board" aria-label="上位2枚の13×13グリッド">
+      <div class="modes" role="group" aria-label="表示">
+        <button data-m="strat" aria-pressed="true">戦略</button>
+        <button data-m="ev" aria-pressed="false">EV</button>
+      </div>
+      <div class="grid" id="grid"><div class="loading">読み込み中…</div></div>
+    </section>
+
+    <aside class="side">
+      <section class="glass pane">
+        <h2 id="sumh">レンジ全体</h2>
+        <div class="bar" id="sumbar"></div>
+        <div class="acts" id="sumacts"></div>
+        <p class="hint">マスは「上位2枚」でまとめた手です（例: AKs のマスには AKQ（AとKが同じスート）など3枚目がちがう手が入ります）。色は3枚目を平均した頻度で、タップするとそのマスの頻度と3枚目ごとの表がすぐ近くに重なって開きます。ここのアクションをタップすると、そのアクションを含むマスだけを強調します。上のカードは行動を押すと次の席へ進み、前のカードを押すとその場面に戻ります。</p>
+      </section>
+      <section class="glass pane">
+        <p class="warn" id="prov"></p>
+        <p class="note" id="srcnote"></p>
+      </section>
+    </aside>
+  </main>
+  </div>
+</div>
+
+<div class="ov" id="ov" hidden role="dialog" aria-label="3枚目の表"></div>
+<div class="pop" id="pop" hidden aria-live="polite"></div>
+
+<dialog id="settings" aria-label="設定">
+  <form method="dialog" class="sheet">
+    <h2>設定</h2>
+    <p class="slab">スタック（BB）</p>
+    <div class="sgrid" id="dstacks" role="group" aria-label="スタック（BB）"></div>
+    <p class="slab">グリッドの表示</p>
+    <div class="modes" id="dmodes" role="group" aria-label="表示">
+      <button type="button" data-m="strat">戦略</button>
+      <button type="button" data-m="ev">EV</button>
+    </div>
+    <div class="srow"><button type="button" class="btn" id="home">はじめの画面へ</button><button class="btn pri" value="close">閉じる</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = (s) => document.getElementById(s);
+const R = 'AKQJT98765432';
+const COL = { raise: 'var(--raise)', '3bet': 'var(--b3)', allin: 'var(--allin)', call: 'var(--call)', check: 'var(--call)', fold: 'var(--fold)', bet33: '#ef9a7f', bet50: '#e8826a', bet75: 'var(--raise)', bet120: 'var(--b3)' };
+const SUITC = { c: ['♣', 's-c'], d: ['♦', 's-d'], h: ['♥', 's-h'], s: ['♠', 's-s'] };
+const cardsHTML = (b) => (b.match(/../g) || []).map((x) => { const [sy, cl] = SUITC[x[1]] || ['?', '']; return `<span class="pc"><span>${esc(x[0])}<em class="${cl}">${sy}</em></span></span>`; }).join('');
+const STACKS = [30, 15, 10, 8, 5, 3];
+const PROVISIONAL = 'これは試作です。フロップ以降の値はまだ仮の近似で、学習も1回目の結果です。ポストフロップを解いた結果で置き換えて学習し直すと、数字は変わります。';
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+// 13×13 のマス（NLHと同じ並び）
+const HANDS = [];
+for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) HANDS.push(i === j ? R[i] + R[j] : i < j ? R[i] + R[j] + 's' : R[j] + R[i] + 'o');
+const cache = {};
+let view = 'pre', board = null, FLOPS = null, PRE_CLASSES = null;
+let D = null, BY = {}, PARENT = {}, CLS = [], CELLS = [], stack = 30, spot = null, cell = 'AKs', pick = null, filter = null, mode = 'strat', endNote = '';
+
+// ---------- 3枚ハンドのクラス ----------
+// 名前: "AAA" / "AKKs" "AKKo"（ペア＋1枚、sは1枚がペアのどちらかと同じスート）/ "AKQs"（3枚同スート）"AKQr"（全部別）"AKQ12" "AKQ13" "AKQ23"（何枚目と何枚目が同じスートか）
+function parseClass(name, idx) {
+  const rk = [...name.slice(0, 3)].map((c) => R.indexOf(c)); // 0=A
+  const suf = name.slice(3);
+  const trips = rk[0] === rk[1] && rk[1] === rk[2];
+  const topPair = !trips && rk[0] === rk[1], lowPair = !trips && rk[1] === rk[2];
+  let combos, suits, suited;
+  if (trips) { combos = 4; suits = 'shd'; suited = false; }
+  else if (topPair || lowPair) {
+    combos = 12;
+    if (topPair) suits = suf === 's' ? 'shs' : 'shd';
+    else suits = suf === 's' ? 'ssh' : 'dsh';
+    suited = lowPair && suf === 's';
+  } else {
+    combos = { s: 4, r: 24 }[suf] || 12;
+    suits = { s: 'sss', r: 'shd', 12: 'ssh', 13: 'shs', 23: 'hss' }[suf];
+    suited = suf === 's' || suf === '12';
+  }
+  const hi = rk[0], lo = rk[1];
+  const cellName = hi === lo ? R[hi] + R[lo] : suited ? R[hi] + R[lo] + 's' : R[hi] + R[lo] + 'o';
+  return { idx, name, rk, suits, combos, cell: HANDS.indexOf(cellName), cellName };
+}
+const SY = { s: ['♠', 's-s'], h: ['♥', 's-h'], d: ['♦', 's-d'], c: ['♣', 's-c'] };
+const handHTML = (k) => `<span class="hc">${k.rk.map((r, i) => `${R[r]}<em class="${SY[k.suits[i]][1]}">${SY[k.suits[i]][0]}</em>`).join('')}</span>`;
+const handText = (k) => k.rk.map((r, i) => R[r] + SY[k.suits[i]][0]).join('');
+function setupClasses(names) {
+  CLS = names.map(parseClass);
+  CELLS = HANDS.map(() => []);
+  CLS.forEach((k) => CELLS[k.cell].push(k));
+  CELLS.forEach((l) => l.sort((a, b) => a.rk[2] - b.rk[2] || a.name.localeCompare(b.name)));
+}
+
+const colorOf = (a) => COL[a.id] || '#e08a2c';
+const fmtN = (x) => (Math.round(x * 10) / 10).toString();
+const sgn = (x) => (x >= 0 ? '+' : '') + fmtN(x);
+const pct = (x) => (x * 100 >= 10 ? Math.round(x * 100) : Math.round(x * 1000) / 10) + '%';
+const actLabel = (a) => esc(a.label || a.id) + (a.size ? ' ' + esc(a.size) : '');
+const short = (a) => ({ fold: 'フォールド', call: 'コール', check: 'チェック', raise: 'レイズ', allin: 'オールイン', '3bet': '3ベット' }[a.id] || a.label) + (a.size && a.id !== 'allin' ? ' ' + a.size : '');
+
+// クラスごとの値（spot.s は2文字ずつ、spot.v はEV×10、spot.r は‰）
+// フロップの場面は cls（レンジにあるクラス）に沿った配列。w は初期レンジのコンボ数
+function posOf(s, i) {
+  if (!s.cls) return i;
+  if (!s._pos) { s._pos = new Map(); s.cls.forEach((c, k) => s._pos.set(c, k)); }
+  const p = s._pos.get(i); return p === undefined ? -1 : p;
+}
+function reachC(s, i) {
+  if (!s.cls) return s.r ? s.r[i] / 1000 : 1;
+  const p = posOf(s, i); if (p < 0) return 0;
+  const w = D.w && D.w[s.hero] ? D.w[s.hero][p] / CLS[i].combos : 1;
+  return (s.r[p] / 1000) * w;
+}
+function freqC(s, i) {
+  const f = s.actions.map(() => 0); const p = posOf(s, i);
+  if (p < 0) { f[0] = 1; return f; }
+  const x = s.s.charCodeAt(2 * p) - 97, y = s.s.charCodeAt(2 * p + 1) - 97;
+  if (x < 0 || x >= f.length) { f[0] = 1; return f; }
+  f[x] += 0.5; f[y] += 0.5; return f;
+}
+function evC(s, i) {
+  const p = posOf(s, i); if (p < 0) return null;
+  const na = s.actions.length, v = s.v.slice(p * na, p * na + na);
+  if (v.some((x) => x === null)) return null;
+  const f = freqC(s, i), acts = v.map((x) => x / 10);
+  return { node: acts.reduce((a, e, k) => a + e * f[k], 0), acts };
+}
+// マス（上位2枚）にまとめる: コンボ数×届く割合で重みづけ
+function cellAgg(s, ci) {
+  s._agg = s._agg || {};
+  if (s._agg[ci]) return s._agg[ci];
+  const f = s.actions.map(() => 0); let w = 0, all = 0, ew = 0; const ea = s.actions.map(() => 0); let en = 0;
+  for (const k of CELLS[ci]) {
+    const r = reachC(s, k.idx), c = k.combos * r; all += k.combos; if (c <= 0) continue;
+    w += c; freqC(s, k.idx).forEach((v, a) => (f[a] += v * c));
+    const e = evC(s, k.idx); if (e) { ew += c; en += e.node * c; e.acts.forEach((v, a) => (ea[a] += v * c)); }
+  }
+  const out = { reach: all ? w / all : 0, fr: f.map((v) => (w ? v / w : 0)), combos: w, all, ev: ew ? { node: en / ew, acts: ea.map((v) => v / ew) } : null };
+  return (s._agg[ci] = out);
+}
+function gradient(s, f) {
+  let at = 0; const parts = [];
+  f.forEach((v, i) => { if (v <= 0) return; parts.push(`${colorOf(s.actions[i])} ${at * 100}% ${(at + v) * 100}%`); at += v; });
+  return parts.length ? `linear-gradient(90deg,${parts.join(',')})` : 'transparent';
+}
+function totals(s) {
+  const acts = s.actions.map(() => 0); let tot = 0;
+  CLS.forEach((k) => { const c = k.combos * reachC(s, k.idx); if (c <= 0) return; tot += c; freqC(s, k.idx).forEach((v, i) => (acts[i] += v * c)); });
+  return { tot, acts, fr: acts.map((v) => (tot ? v / tot : 0)) };
+}
+
+// ---------- データ ----------
+function load(st, url) {
+  url = url || `ranges-${st}.json`;
+  if (cache[url]) return Promise.resolve(cache[url]);
+  $('grid').innerHTML = '<div class="loading">読み込み中…</div>';
+  return fetch(url).then((r) => {
+    if (!r.ok) throw new Error(r.status);
+    if (!r.body || !r.body.getReader) return r.json();
+    const rd = r.body.getReader(); const parts = []; let got = 0;
+    const pump = () => rd.read().then(({ done, value }) => {
+      if (done) { const b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; } return JSON.parse(new TextDecoder().decode(b)); }
+      parts.push(value); got += value.length;
+      $('grid').innerHTML = `<div class="loading">読み込み中… ${(got / 1e6).toFixed(1)} MB</div>`;
+      return pump();
+    });
+    return pump();
+  }).then((d) => (cache[url] = d));
+}
+function flopList() {
+  if (FLOPS) return Promise.resolve(FLOPS);
+  return fetch('flops.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((d) => (FLOPS = Array.isArray(d) ? d : []));
+}
+function index(d) {
+  if (d.classes) PRE_CLASSES = d.classes;
+  if (!CLS.length && d.classes) setupClasses(d.classes);
+  BY = {}; PARENT = {};
+  for (const s of d.spots) BY[s.id] = s;
+  for (const s of d.spots) (s.next || []).forEach((n, a) => { if (n && !(n in PARENT)) PARENT[n] = [s.id, a]; });
+}
+function pathTo(id) { const p = []; let cur = id; while (cur in PARENT) { const [sid, a] = PARENT[cur]; p.unshift([sid, a]); cur = sid; } return p; }
+
+// ---------- 描画 ----------
+function card(s, chosen, cur, fut) {
+  const { fr } = totals(s);
+  const rows = s.actions.map((a, i) => {
+    const can = !!(s.next || [])[i] || !!(s.end || [])[i];
+    return `<button class="ab" data-sid="${esc(s.id)}" data-a="${i}" ${chosen === i ? 'aria-current="true"' : ''} ${can ? '' : 'disabled'}><i style="background:${colorOf(a)}"></i><span>${esc(short(a))}</span><b>${pct(fr[i])}</b></button>`;
+  }).join('');
+  return `<div class="card${cur ? ' cur' : ''}${fut ? ' fut' : ''}" data-go="${esc(s.id)}"><h3>${esc(s.hero)}<small>${cur ? '入力待ち' : ''}</small></h3>${rows}</div>`;
+}
+function foldChain(s) {
+  const out = []; let cur = s;
+  for (let k = 0; k < 6; k++) {
+    const fi = cur.actions.findIndex((a) => a.id === 'fold');
+    const nx = fi >= 0 && cur.next ? cur.next[fi] : null;
+    if (!nx || !BY[nx]) break;
+    cur = BY[nx]; out.push(cur);
+  }
+  return out;
+}
+function abar() {
+  const cards = [];
+  pathTo(spot.id).forEach(([sid, a]) => cards.push(card(BY[sid], a, false)));
+  cards.push(card(spot, endNote ? endNote.a : null, true));
+  if (endNote) cards.push(`<div class="endc">${esc(endNote.text)}</div>`);
+  else if (view === 'pre') foldChain(spot).forEach((x) => cards.push(card(x, null, false, true)));
+  const el = $('abar');
+  el.innerHTML = cards.join('');
+  const cur = el.querySelector('.card.cur');
+  if (cur) el.scrollLeft = endNote ? el.scrollWidth : Math.max(0, cur.offsetLeft - Math.max(8, (el.clientWidth - cur.offsetWidth) / 3));
+}
+function grid() {
+  let maxEv = 0.01;
+  if (mode === 'ev') HANDS.forEach((h, ci) => { const g = cellAgg(spot, ci); if (g.ev && g.reach > 0) maxEv = Math.max(maxEv, Math.abs(g.ev.node)); });
+  $('grid').innerHTML = HANDS.map((h, ci) => {
+    const g = cellAgg(spot, ci);
+    const dim = filter !== null && !(g.fr[filter] > 0 && g.reach > 0);
+    const cls = ['c', g.reach < 0.35 ? 'low' : '', dim ? 'dim' : '', h === cell ? 'sel' : ''].join(' ');
+    let bg = gradient(spot, g.fr), sub = '';
+    if (mode === 'ev') {
+      if (g.ev) { const t = Math.min(1, Math.abs(g.ev.node) / maxEv); bg = `color-mix(in srgb, ${g.ev.node >= 0 ? 'var(--pos)' : 'var(--neg)'} ${Math.round(20 + 80 * t)}%, transparent)`; sub = fmtN(g.ev.node); }
+      else bg = 'transparent';
+    }
+    return `<button class="${cls}" data-h="${h}" aria-label="${h}"><i class="f" style="height:${g.reach * 100}%;background:${bg}"></i><span>${h}</span><em>${sub}</em></button>`;
+  }).join('');
+}
+function bar(fr) { return fr.map((v, i) => (v > 0 ? `<i style="width:${v * 100}%;background:${colorOf(spot.actions[i])}"></i>` : '')).join(''); }
+function actRows(fr, cnt, clickable, evs) {
+  return spot.actions.map((a, i) => {
+    const tag = clickable ? 'button' : 'div';
+    const pressed = clickable ? ` aria-pressed="${filter === i}" data-i="${i}"` : '';
+    const right = evs ? `EV ${sgn(evs[i])}` : `${fmtN(cnt[i])} コンボ`;
+    return `<${tag} class="act"${pressed}><i class="dot" style="background:${colorOf(a)}"></i><span>${actLabel(a)}</span><span class="p">${pct(fr[i])}</span><span class="n">${right}</span></${tag}>`;
+  }).join('');
+}
+function summary() {
+  const { tot, acts, fr } = totals(spot);
+  $('sumh').textContent = `レンジ全体 · ${fmtN(tot)} コンボ（${pct(tot / 22100)}）`;
+  $('sumbar').innerHTML = bar(fr);
+  $('sumacts').innerHTML = actRows(fr, acts, true);
+}
+function chipsHTML(fr, evs) {
+  return `<div class="chips">${spot.actions.map((a, i) => `<span><i style="background:${colorOf(a)}"></i>${esc(short(a))} <b>${pct(fr[i])}</b>${evs ? `<small>EV ${sgn(evs[i])}</small>` : ''}</span>`).join('')}</div>`;
+}
+// 選んだ手の頻度を、タップしたマスの近くに出す
+function detail() {
+  const pop = $('pop');
+  const anchor = pick !== null && !$('ov').hidden ? $('ov').querySelector(`.oc[data-k="${pick}"]`) : null;
+  if (!anchor) { pop.hidden = true; return; }
+  const k = CLS[pick], r = reachC(spot, pick), f = freqC(spot, pick), e = evC(spot, pick);
+  pop.innerHTML = `<button class="popx" id="popx" aria-label="閉じる">×</button><div class="hand"><strong>${handHTML(k).replace('class="hc"', 'class="hc" style="font-size:26px"')}</strong><span>${k.combos} コンボ${r < 1 ? ` · 届く割合 ${pct(r)}` : ''}${e && r > 0 ? ` · EV ${sgn(e.node)}bb` : ''}</span></div>` +
+    (r > 0 ? `<div class="bar">${bar(f)}</div><div class="acts">${actRows(f, f.map((v) => v * k.combos * r), false, e && e.acts)}</div>` : '<p class="hint">この手は前のアクションで降りているので、この場面のレンジに入っていません。</p>');
+  pop.hidden = false;
+  place(pop, anchor);
+}
+// el（body 直下、いちばん手前）を anchor のすぐ下に置く。下に入らなければ上、どちらも入らなければ広い方
+function place(el, anchor, gap = 6, wide = null) {
+  const a = anchor.getBoundingClientRect();
+  if (wide) { const w = wide.getBoundingClientRect(); el.style.width = Math.min(w.width - 8, innerWidth - 16) + 'px'; el.style.left = Math.max(8, w.left + 4) + scrollX + 'px'; }
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (!wide) { let left = a.left + a.width / 2 - w / 2; left = Math.max(8, Math.min(left, innerWidth - w - 8)); el.style.left = left + scrollX + 'px'; }
+  const roomBelow = innerHeight - a.bottom - gap, roomAbove = a.top - gap;
+  const below = h <= roomBelow || (h > roomAbove && roomBelow >= roomAbove);
+  el.style.top = (below ? a.bottom + gap : a.top - gap - h) + scrollY + 'px';
+  // 画面からはみ出すときは、見えるところまでページを動かす
+  const r = el.getBoundingClientRect();
+  if (r.bottom > innerHeight || r.top < 0) el.scrollIntoView({ block: 'nearest' });
+}
+// 3枚目の表: 列は3枚目のランク（A〜2）、行はスートの型
+function rowsOf(ci) {
+  const h = HANDS[ci], a = h[0], b = h[1];
+  if (h.length === 2) return [`${a}と同スート`, '別スート'];
+  if (h[2] === 's') return ['3枚同スート', '3枚目だけ別'];
+  return [`${a}と同スート`, `${b}と同スート`, 'レインボー'];
+}
+function placeOf(k) {
+  const h = HANDS[k.cell], suf = k.name.slice(3), col = k.rk[2];
+  if (h.length === 2) return [suf === 's' ? 0 : 1, col];
+  if (h[2] === 's') return [suf === 's' && k.rk[1] !== k.rk[2] ? 0 : 1, col];
+  return [suf === '13' ? 0 : suf === '23' ? 1 : 2, col];
+}
+function overlay() {
+  const ci = HANDS.indexOf(cell), rows = rowsOf(ci);
+  const at = {}; CELLS[ci].forEach((k) => { const [r, c] = placeOf(k); at[r + ':' + c] = k; });
+  let maxEv = 0.01;
+  if (mode === 'ev') CELLS[ci].forEach((k) => { const e = evC(spot, k.idx); if (e && reachC(spot, k.idx) > 0) maxEv = Math.max(maxEv, Math.abs(e.node)); });
+  const g = cellAgg(spot, ci);
+  let html = `<div class="ovh"><strong>${esc(cell)}<small>${CELLS[ci].length} 種類・${g.all} コンボ${g.ev && g.reach > 0 ? ` · EV ${sgn(g.ev.node)}bb` : ''}</small></strong><button class="ovx" id="ovx" aria-label="閉じる">×</button></div>` +
+    (g.reach > 0 ? `<div class="ovs"><div class="bar">${bar(g.fr)}</div>${chipsHTML(g.fr, g.ev && g.ev.acts)}</div>` : '<p class="hint" style="margin:0 0 8px">このマスの手は、前のアクションですべて降りています。</p>') +
+    `<div class="ot"><span></span>${[...R].map((r) => `<span class="hd">${r}</span>`).join('')}`;
+  rows.forEach((lab, ri) => {
+    html += `<span class="rl">${esc(lab)}</span>`;
+    for (let c = 0; c < 13; c++) {
+      const k = at[ri + ':' + c];
+      if (!k) { html += '<span class="oc na"></span>'; continue; }
+      const r = reachC(spot, k.idx), f = freqC(spot, k.idx);
+      let bg = gradient(spot, f), sub = '';
+      const e = evC(spot, k.idx);
+      if (mode === 'ev') { if (e) { const t = Math.min(1, Math.abs(e.node) / maxEv); bg = `color-mix(in srgb, ${e.node >= 0 ? 'var(--pos)' : 'var(--neg)'} ${Math.round(20 + 80 * t)}%, transparent)`; sub = fmtN(e.node); } else bg = 'transparent'; }
+      html += `<button class="oc${r < 0.35 ? ' low' : ''}${pick === k.idx ? ' sel' : ''}" data-k="${k.idx}" aria-label="${esc(handText(k))}"><i class="f" style="height:${r * 100}%;background:${r > 0 ? bg : 'transparent'}"></i><em>${sub}</em></button>`;
+    }
+  });
+  html += `</div><p class="ovn">列は3枚目のランク。空欄は、その組み合わせが別のマスに入る手です（例: 3枚目が上位2枚より高いとき）。マスをタップすると、その手の頻度とEVがすぐ近くに出ます。</p>`;
+  const ov = $('ov');
+  ov.innerHTML = html;
+  ov.hidden = false;
+  const c = $('grid').querySelector(`.c[data-h="${cell}"]`);
+  if (c) place(ov, c, 4, $('grid'));
+}
+const closeOv = () => { $('ov').hidden = true; pick = null; detail(); };
+const closePop = () => { pick = null; detail(); };
+function boardsBar() {
+  const el = $('boards');
+  el.hidden = view !== 'flop';
+  document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
+  if (view !== 'flop') return;
+  const avail = (FLOPS || []).filter((x) => x.stack === stack);
+  el.innerHTML = avail.map((x) => `<button class="bd" data-b="${esc(x.board)}" aria-pressed="${x.board === board}" aria-label="ボード ${esc(x.board)}">${cardsHTML(x.board)}</button>`).join('');
+}
+function render() {
+  const m = D.meta || {};
+  boardsBar();
+  if (view === 'flop') {
+    $('fmt').innerHTML = `6max · BTNオープン vs BBコール · <b>フロップ</b>`;
+    $('prov').hidden = false;
+    $('prov').textContent = 'フロップの結果は、1回目（仮の近似）のプリフロップのレンジで解いています。今のプリフロップのレンジとは少しずれます。';
+    $('srcnote').textContent = `ボード ${m.board}、フロップ開始時のポット ${m.pot}bb・残りスタック ${m.stack}bb。レンジは今のプリフロップの結果（BTNの3bbオープンとBBのコール）。3枚ハンドはコンボ数がNLHの約17倍あるので、ベットはフロップ ${(m.bets || []).join('/')}%、ターン ${(m.turnBets || []).join('/')}%、リバー ${(m.riverBets || []).join('/')}%（それぞれ＋オールイン）で、レイズはオールインのみの木で解いています（${m.iterations}回、誤差はポットの約${m.exploitability}%）。戦略は各ハンドで1つの行動か2つを50%ずつに簡略化しています。EVはフロップ開始時からのチップ増減（bb）。ターン以降の表示はまだありません。`;
+    $('stitle').textContent = spot.title || spot.id;
+    $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
+    $('stackchip').textContent = `${stack}BB`;
+    abar(); grid(); summary(); detail();
+    return;
+  }
+  $('fmt').innerHTML = `6max · トーナメント · BBアンティ${esc(m.ante)}bb · オープン${esc(m.open)}bb · <b>ソルバー（chipEV）</b>`;
+  const last = (m.deltas || []).slice(-1)[0];
+  const solved = /postflop-solved/.test(m.model || '');
+  $('prov').hidden = solved;
+  $('prov').textContent = PROVISIONAL;
+  $('srcnote').textContent = `${stack}BB・全員同スタック。約${Math.round(m.iterations / 1e6)}00万ハンドの自己対戦（MCCFR）で学習${last ? `し、最後の世代での戦略の変化は平均 ${(last * 100).toFixed(1)}%` : ''}。ハンドは3枚をスートの型でまとめた1755種類で解いています。フラットの後ろの席はフォールドかオールインのみ（ポストフロップは必ず2人）。戦略は簡略化していて、各ハンドは1つの行動か、2つの行動を50%ずつのどちらかです。${solved ? 'フロップ以降の値は「勝率×実現率」で、実現率は15BBの代表フロップ5つ（K72r・A94r・T96ss・853r・QQ4）をポストフロップソルバーで解いた結果（手ごとの実現率）から作った表です。ほかのスタックはSPRで補間しています。' : 'フロップ以降の値は近似で計算しています。'}EVはハンド開始時からのチップ増減（bb）。`;
+  $('stitle').textContent = spot.title || spot.id;
+  $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
+  $('stackchip').textContent = `${stack}BB`;
+  abar(); grid(); summary(); detail();
+}
+function go(id, push = true) {
+  $('ov').hidden = true; pick = null; $('pop').hidden = true;
+  spot = BY[id] || BY[D.root] || D.spots[0]; filter = null; endNote = '';
+  if (push) { const h = view === 'flop' ? `f${stack}-${board}-${spot.id}` : `s${stack}-${spot.id}`; try { history.replaceState(null, '', '#' + h); } catch (e) {} if (view === 'pre') store.set('shs-last', h); }
+  render();
+}
+function ensureClasses() {
+  if (CLS.length) return Promise.resolve();
+  return load(stack).then((d) => { PRE_CLASSES = d.classes; setupClasses(d.classes); });
+}
+function openFlop(st, b, id) {
+  stack = st; view = 'flop';
+  return ensureClasses().then(flopList).then((list) => {
+    const avail = list.filter((x) => x.stack === st);
+    if (!avail.length) {
+      const has = [...new Set(list.map((x) => x.stack))].sort((a, c) => c - a);
+      D = null; spot = null; boardsBar();
+      $('stackchip').textContent = `${st}BB`; $('abar').innerHTML = ''; $('stitle').textContent = ''; $('spot-pot').textContent = '';
+      $('grid').innerHTML = `<div class="fmsg">${st}BBのフロップはまだ用意していません。${has.length ? `今見られるのは ${has.map((x) => x + 'BB').join('・')} です。右上の設定でスタックを変えてください。` : ''}</div>`;
+      return;
+    }
+    const pick0 = avail.find((x) => x.board === b) || avail[0];
+    board = pick0.board; store.set('shs-board', board);
+    return load(st, pick0.file).then((d) => { D = d; index(d); go(id && BY[id] ? id : D.root); });
+  }).catch(() => { $('grid').innerHTML = '<div class="loading">フロップのデータを読み込めませんでした。</div>'; });
+}
+function setStack(st, id) {
+  if (view === 'flop') return openFlop(st, board, null);
+  stack = st;
+  return load(st).then((d) => { D = d; index(d); go(id && BY[id] ? id : (spot && BY[spot.id] ? spot.id : d.root)); })
+    .catch(() => { $('grid').innerHTML = '<div class="loading">このスタックのデータを読み込めませんでした。</div>'; });
+}
+
+// ---------- 操作 ----------
+$('abar').addEventListener('click', (e) => {
+  const b = e.target.closest('.ab');
+  if (!b) { const c = e.target.closest('.card[data-go]'); if (c && c.dataset.go !== spot.id) go(c.dataset.go); return; }
+  if (b.disabled) return;
+  const s = BY[b.dataset.sid], a = Number(b.dataset.a);
+  const nx = s.next[a];
+  if (nx) { go(nx); return; }
+  go(s.id); endNote = { a, text: s.end[a] || '' }; abar();
+});
+const setMode = (m) => { mode = m; document.querySelectorAll('.modes button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.m === m)); store.set('shs-mode', m); if (spot) { grid(); if (!$('ov').hidden) { overlay(); detail(); } } };
+document.querySelectorAll('.modes').forEach((el) => el.addEventListener('click', (e) => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); }));
+const stackBtns = () => STACKS.map((s) => `<button type="button" data-s="${s}" aria-pressed="${s === stack}">${s}<small>BB</small></button>`).join('');
+// スタック選択（ランディング）とソルバーは別の画面として切り替える
+const hideFloats = () => { $('ov').hidden = true; $('pop').hidden = true; pick = null; };
+const showViewer = () => { const was = $('viewer').hidden; $('landing').hidden = true; $('viewer').hidden = false; if (was) scrollTo(0, 0); };
+const showLanding = () => {
+  hideFloats(); $('viewer').hidden = true; $('landing').hidden = false; $('lstacks').innerHTML = stackBtns(); scrollTo(0, 0);
+  if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {} }
+};
+$('lstacks').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-s]'); if (!b) return;
+  const st = Number(b.dataset.s);
+  // 端末の「戻る」でスタック選択に戻れるように履歴を1つ積む
+  try { history.pushState(null, '', `#s${st}-rfi-UTG`); } catch (err) {}
+  view = 'pre'; showViewer(); setStack(st, 'rfi-UTG');
+});
+$('backb').addEventListener('click', showLanding);
+const openSettings = () => { $('dstacks').innerHTML = stackBtns(); setMode(mode); try { $('settings').showModal(); } catch (err) { $('settings').setAttribute('open', ''); } };
+$('gear').addEventListener('click', openSettings);
+$('stackchip').addEventListener('click', openSettings);
+$('dstacks').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; setStack(Number(b.dataset.s), spot && spot.id); $('dstacks').innerHTML = stackBtns(); $('settings').close(); });
+$('views').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === view) return;
+  $('ov').hidden = true; pick = null;
+  if (b.dataset.v === 'flop') openFlop(stack, board || store.get('shs-board'), null);
+  else { view = 'pre'; setStack(stack, null); }
+});
+$('boards').addEventListener('click', (e) => { const b = e.target.closest('button[data-b]'); if (b && b.dataset.b !== board) openFlop(stack, b.dataset.b, null); });
+$('home').addEventListener('click', () => { $('settings').close(); showLanding(); });
+$('grid').addEventListener('click', (e) => { const h = e.target.closest('.c')?.dataset.h; if (!h || !spot) return; cell = h; pick = null; grid(); detail(); overlay(); });
+$('ov').addEventListener('click', (e) => { if (e.target.closest('#ovx')) { closeOv(); return; } const b = e.target.closest('.oc[data-k]'); if (!b) { if (pick !== null) closePop(); return; } const k = Number(b.dataset.k); pick = pick === k ? null : k; overlay(); detail(); });
+$('pop').addEventListener('click', (e) => { if (e.target.closest('#popx')) closePop(); });
+$('sumacts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.i); filter = filter === i ? null : i; grid(); summary(); });
+addEventListener('resize', () => { if (!$('ov').hidden) { overlay(); detail(); } });
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('pop').hidden) { closePop(); return; }
+  if (e.key === 'Escape' && !$('ov').hidden) { closeOv(); return; }
+  if (e.key === 'Backspace' || e.key === 'ArrowLeft') { const p = PARENT[spot && spot.id]; if (p) { e.preventDefault(); go(p[0]); } }
+});
+const onNav = () => {
+  const f = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6})-(.+)$/);
+  if (f) { showViewer(); if (view !== 'flop' || Number(f[1]) !== stack || f[2] !== board) openFlop(Number(f[1]), f[2], f[3]); else if (f[3] !== (spot && spot.id)) go(f[3], false); return; }
+  const m = location.hash.match(/^#s(\d+)-(.+)$/);
+  if (!m) { if (!location.hash && !$('viewer').hidden) showLanding(); return; }
+  showViewer();
+  if (view !== 'pre') { view = 'pre'; setStack(Number(m[1]), m[2]); return; }
+  if (Number(m[1]) !== stack) setStack(Number(m[1]), m[2]); else if (m[2] !== (spot && spot.id)) go(m[2], false);
+};
+addEventListener('hashchange', onNav);
+addEventListener('popstate', onNav);
+addEventListener('claude:export', (e) => {
+  if (!spot) return;
+  e.detail.setRows('#grid', CLS.map((k) => {
+    const row = { 'ハンド': handText(k), 'クラス': k.name, 'マス': k.cellName, 'コンボ': k.combos, '届く割合': pct(reachC(spot, k.idx)) };
+    freqC(spot, k.idx).forEach((v, i) => (row[spot.actions[i].label + (spot.actions[i].size ? ' ' + spot.actions[i].size : '')] = pct(v)));
+    const ev = evC(spot, k.idx); if (ev) row['EV(bb)'] = fmtN(ev.node);
+    return row;
+  }));
+});
+
+mode = store.get('shs-mode') === 'ev' ? 'ev' : 'strat'; setMode(mode);
+const m0 = location.hash.match(/^#s(\d+)-(.+)$/);
+const last = (store.get('shs-last') || '').match(/^s(\d+)-/);
+if (last && STACKS.includes(Number(last[1]))) stack = Number(last[1]);
+const f0 = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6})-(.+)$/);
+if (f0 && STACKS.includes(Number(f0[1]))) { showViewer(); openFlop(Number(f0[1]), f0[2], f0[3]); }
+else if (m0 && STACKS.includes(Number(m0[1]))) { showViewer(); setStack(Number(m0[1]), m0[2]); }
+else $('lstacks').innerHTML = stackBtns();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+/* チャイポ ソルバー
+   見た目: 明るいグレーのすりガラス、丸いボタン、細い線のアイコン、ライム色のアクセント（ダークはグラファイトのガラス）
+   レイアウト: スマホの1画面に収まるよう、カードの大きさを画面の幅と高さの小さい方に合わせる */
+:root{
+  color-scheme:light dark;
+  --bg1:light-dark(#efefed,#17181b);
+  --bg2:light-dark(#d9dad6,#0e0f11);
+  --glass:light-dark(rgba(255,255,255,.52),rgba(44,46,51,.55));
+  --glass-strong:light-dark(rgba(255,255,255,.82),rgba(34,36,40,.92));
+  --glass-line:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08));
+  --shadow:light-dark(0 10px 30px rgba(40,42,38,.10),0 10px 30px rgba(0,0,0,.35));
+  --line:light-dark(rgba(31,32,35,.12),rgba(255,255,255,.12));
+  --ink:light-dark(#1f2023,#ececea);
+  --sub:light-dark(#6c6e70,#9fa1a4);
+  --lime:#e2f04c;
+  --lime-soft:light-dark(rgba(226,240,76,.45),rgba(226,240,76,.16));
+  --lime-line:light-dark(#9fb012,#e2f04c);
+  --pill:light-dark(#1c1d1f,#e2f04c);
+  --pill-ink:light-dark(#f4f4f1,#17181a);
+  --good:light-dark(#5d7a00,#d6ea3a);
+  --warn:light-dark(#c2412d,#ff8f7d);
+  --face:#fbfbf9;
+  --s:#16171a; --h:#c4122f; --d:#1553b6; --c:#12803f; --j:#7a2bb8;
+  /* 自分の盤面のカード幅: 横は5枚＋段の名前、縦は画面の高さの6.8% */
+  --cw:clamp(30px,min(calc((100vw - 72px) / 5.5),6.8dvh),80px);
+  /* 相手の盤面のカード幅（--n = 相手の人数）。重ねずに1行5枚が必ず収まる幅 */
+  --ow:clamp(14px,min(calc((100vw / var(--n,1) - 66px) / 5.5),3.8dvh),40px);
+  /* 手札やファンタジーの枠に使える横幅 */
+  --avail:calc(100vw - 64px);
+  --gap:7px;
+  --r:20px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:15px/1.45 Manrope,"Noto Sans JP",system-ui,sans-serif;overflow:hidden;
+  background:
+    radial-gradient(120% 70% at 0% 0%,light-dark(#ffffff,#26282c) 0,transparent 55%),
+    radial-gradient(90% 60% at 100% 100%,light-dark(rgba(226,240,76,.22),rgba(226,240,76,.07)) 0,transparent 60%),
+    linear-gradient(160deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;
+  display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--lime-line);outline-offset:2px}
+.ic{width:20px;height:20px;display:block;flex:none}
+[data-icon]{display:inline-flex}
+
+/* ---- ガラスの面 ---- */
+.glass,.board,.zone,.status,.latest,.palette,.mode-card,.tile,.sheet,.seg{
+  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+
+/* ---- ボタン ---- */
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;cursor:pointer;padding:0;
+  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.icon-btn.sm{width:36px;height:36px;box-shadow:none}
+.icon-btn:disabled{opacity:.4;cursor:default}
+.pill-btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:999px;cursor:pointer;flex:none;font-weight:700;font-size:14px;
+  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.pill-btn .ic{width:18px;height:18px}
+.pill-btn.sm{min-height:34px;padding:0 12px;font-size:13px;box-shadow:none}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--pill);color:var(--pill-ink);border:0;border-radius:999px;
+  min-height:50px;padding:0 22px 0 6px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 22px light-dark(rgba(28,29,31,.25),rgba(226,240,76,.18))}
+.primary .ok{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:light-dark(var(--lime),#17181a);color:light-dark(#17181a,var(--lime))}
+.primary.plain{padding:0 22px}
+.primary:disabled{opacity:.38;cursor:default;box-shadow:none}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--glass-strong);border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+.pill.lime{background:var(--lime);color:#17181a;border-color:transparent}
+
+/* ---- 上の帯 ---- */
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;max-width:1200px;width:100%;margin:0 auto}
+.brand{display:flex;align-items:center;gap:9px;flex:1}
+.logo{width:34px;height:34px;border-radius:11px;background:var(--lime);color:#17181a;display:grid;place-items:center;flex:none}
+.logo .ic{width:20px;height:20px}
+.bar h1{font:800 19px/1 Manrope,"Noto Sans JP",sans-serif;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.bar:has(#nav-back:not([hidden])) .logo{display:none}
+
+main{overflow:auto;max-width:1200px;width:100%;margin:0 auto;padding:0 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:var(--gap)}
+.view{display:flex;flex-direction:column;gap:var(--gap);min-height:0}
+
+/* ---- トップページ ---- */
+.home{gap:14px;padding-top:4px}
+.hero{padding:6px 4px 0}
+.eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+.hero h2{margin:4px 0 0;font:800 clamp(26px,7.5vw,40px)/1.15 Manrope,"Noto Sans JP",sans-serif;letter-spacing:-.02em}
+.mode-grid{display:grid;gap:12px}
+.mode-card{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic text go" "ic meta go";column-gap:14px;row-gap:8px;
+  align-items:center;text-align:left;border-radius:26px;padding:18px 16px;cursor:pointer;transition:transform .12s}
+.mode-card:active{transform:scale(.98)}
+.mc-ic{grid-area:ic;width:58px;height:58px;border-radius:50%;background:var(--lime);color:#17181a;display:grid;place-items:center;align-self:start}
+.mc-ic .ic{width:28px;height:28px;stroke-width:1.4}
+.mc-text{grid-area:text;display:grid;gap:3px}
+.mc-title{font:800 21px/1.2 Manrope,"Noto Sans JP",sans-serif}
+.mc-sub{font-size:13px;color:var(--sub);line-height:1.5}
+.mc-meta{grid-area:meta;display:flex;gap:5px;flex-wrap:wrap}
+.mc-go{grid-area:go;width:40px;height:40px;border-radius:50%;background:var(--pill);color:var(--pill-ink);display:grid;place-items:center}
+.mc-go .ic{width:18px;height:18px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles:empty{display:none}
+.tile{border-radius:20px;padding:12px 14px;display:grid;gap:2px}
+.tile small{font-size:12px;color:var(--sub);font-weight:600}
+.tile b{font:800 24px/1.1 Manrope,sans-serif;letter-spacing:-.02em}
+.tile b.good{color:var(--good)}
+
+/* ---- 盤面 ---- */
+.board{border-radius:var(--r);padding:6px;display:grid;gap:3px}
+.row{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:6px;border-radius:14px;padding:3px;border:2px solid transparent;cursor:pointer;transition:background .12s,border-color .12s}
+.rl{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--sub);background:var(--glass-strong);border:1px solid var(--line)}
+.nm{position:absolute;right:6px;top:4px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700;color:var(--ink);background:var(--glass-strong);border:1px solid var(--line);border-radius:999px;padding:0 7px;pointer-events:none}
+/* カードの並び: 基本は重ねず1行。ファンタジーの手札だけ左上の数字が見えるように半分ほど重ねる（.many） */
+.slots{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;min-height:calc(var(--cw) * 1.4)}
+.slots.many{gap:0}
+.slots.many > * + *{margin-left:calc(var(--cw) * -.46)}
+.row.active,.zone.active{border-color:var(--lime-line);background:var(--lime-soft)}
+.row.drop{border:2px dashed var(--lime-line)}
+.row.drop-hover,.zone.drop-hover{border:2px solid var(--lime-line);background:var(--lime-soft)}
+.row.drop-hover .rl{background:var(--lime);color:#17181a;border-color:transparent}
+
+/* カード（画像があれば cards/As.svg、無ければ文字で描く） */
+.card,.slot{width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw) * .12);flex:none;position:relative}
+.slot{border:1.5px dashed var(--line);background:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.03))}
+.card{background:var(--face);border:1px solid #cfcfc8;box-shadow:0 1px 2px #0002;color:var(--s);overflow:hidden;cursor:pointer;padding:0;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.card.img{background:transparent;border:0;box-shadow:0 2px 6px #0003;border-radius:calc(var(--cw) * .09)}
+.card b{position:absolute;left:6%;top:2%;font:800 calc(var(--cw) * .5)/1 Manrope,sans-serif;letter-spacing:-.04em}
+.card i{position:absolute;right:8%;bottom:4%;font-style:normal;font-size:calc(var(--cw) * .44);line-height:1}
+.card.h{color:var(--h)}.card.d{color:var(--d)}.card.c{color:var(--c)}.card.j{color:var(--j)}
+.card.j b{font-size:calc(var(--cw) * .36)}
+.card.ghost-in{outline:3px solid var(--lime-line);outline-offset:1px;opacity:.8}
+.card.sel{outline:3px solid var(--lime-line);outline-offset:2px;transform:translateY(-4px);z-index:2}
+.card.pend{outline:2px solid var(--lime-line);outline-offset:1px}
+.card.small{--cw:30px}
+.card.auto{opacity:.45}
+[data-hand],[data-unplace],[data-disc]{touch-action:none;cursor:grab}
+.card.dragging{opacity:.25}
+.drag-ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;will-change:transform}
+.drag-ghost .card{box-shadow:0 14px 30px #0005;transform:scale(1.08) rotate(-3deg)}
+
+/* 相手の盤面（小さく、2人なら横に並べる） */
+.opps{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:var(--gap)}
+.opps:empty{display:none}
+.board.opp{--cw:var(--ow);padding:5px 7px;gap:1px;border-radius:18px}
+.board.opp .row{grid-template-columns:18px minmax(0,1fr);padding:1px 2px;gap:4px;cursor:default}
+.board.opp .slots{gap:2px}
+.board.opp .nm{font-size:10px;padding:0 5px;top:2px;right:3px}
+.board.opp .rl{width:18px;height:18px;font-size:10px}
+.opp-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:0 2px 2px}
+.opp-head .av{width:18px;height:18px;border-radius:50%;background:var(--pill);color:var(--pill-ink);display:grid;place-items:center;font-size:10px}
+.opp-head small{margin-left:auto;font-weight:600;color:var(--sub)}
+.opp-head small.think{color:var(--good)}
+
+/* ---- 対戦形式 ---- */
+.status{display:flex;align-items:center;gap:8px;border-radius:999px;padding:4px 4px 4px 6px}
+.street{background:var(--pill);color:var(--pill-ink);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.dots{display:flex;gap:4px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.done{background:var(--ink)}
+.dots i.now{background:var(--lime);box-shadow:0 0 0 2px var(--lime-line)}
+.score{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+.score b{font:800 15px Manrope,sans-serif;color:var(--ink);margin-right:2px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--glass-strong);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap;color:var(--sub)}
+.chip b{color:var(--ink);font:800 13px Manrope,sans-serif;margin-right:2px}
+.latest{min-height:38px;display:flex;align-items:center;gap:8px;border-radius:16px;padding:4px 6px 4px 10px;font-size:13px;color:var(--sub)}
+.latest .plc{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow:hidden;--cw:22px}
+.latest .plc span{display:flex;align-items:center;gap:2px}
+.latest .card.small{--cw:22px}
+.latest > .pill-btn,.latest > .primary{margin-left:auto}
+.latest .primary{min-height:34px;font-size:14px}
+.tray{display:flex;gap:6px;border-radius:var(--r);padding:4px}
+.zone{position:relative;border-radius:var(--r);padding:16px 8px 6px;border:2px solid var(--glass-line);cursor:pointer;transition:background .12s,border-color .12s}
+.tray .zone{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;border-radius:16px}
+.zone.hand{flex:1;cursor:default;padding-top:4px}
+.zone-head{display:flex;align-items:center;gap:6px;min-height:22px;margin-bottom:2px}
+.zone-head .hint{position:static;flex:1}
+.sortbar{display:flex;gap:4px;flex:none}
+.pill-btn.xs{min-height:26px;padding:0 10px;font-size:12px;box-shadow:none}
+.pill-btn[aria-pressed=true]{background:var(--pill);color:var(--pill-ink);border-color:transparent}
+.tray{--cwb:var(--cw)}
+.zone.hand .slots{gap:6px}
+/* ファンタジーなど枚数が多いときは重ねて、枠の幅に収まる大きさにする */
+.zone.hand .slots.many{gap:0;--cw:min(var(--cwb),calc((var(--avail) - 70px) / (1 + .54 * (var(--hn) - 1))))}
+/* 対応ブラウザでは、手札の枠の実際の横幅いっぱいまでカードを大きくする（右の余白をなくす） */
+@supports (width:1cqw){
+  .zone.hand{container-type:inline-size}
+  .zone.hand .slots.many{--cw:min(76px,calc((100cqw - 4px) / (1 + .5 * (var(--hn) - 1))))}
+  .zone.hand .slots.many > * + *{margin-left:calc(var(--cw) * -.5)}
+}
+.zone.discard{flex:none;border:2px dashed var(--line)!important;min-width:calc(var(--cw) + 20px)}
+.zone.discard .slots{justify-content:center}
+.tray .zone.active{border-color:transparent;background:transparent}
+.hint{position:absolute;left:10px;top:1px;font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;right:8px}
+.actions{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.actions .primary{flex:1 1 120px}
+.msg{min-height:1.2em;margin:0 4px;font-size:13px;color:var(--sub)}
+.msg:empty{display:none}
+.msg.err{color:var(--warn)}
+.good{color:var(--good);font-weight:800}
+.bad{color:var(--warn);font-weight:800}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--pill);color:var(--pill-ink);
+  border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;box-shadow:var(--shadow);pointer-events:none}
+
+/* ---- 場面判断 ---- */
+.seg{display:flex;gap:4px;border-radius:999px;padding:4px}
+.seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-weight:700;font-size:14px;color:var(--sub)}
+.seg button .ic{width:18px;height:18px}
+.seg button[aria-selected=true]{background:var(--pill);color:var(--pill-ink)}
+#view-turn .mine,#view-turn .twozones{--cw:clamp(26px,min(calc((100vw - 72px) / 5.5),5.6dvh),72px)}
+.twozones{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--gap)}
+.zone.dead .slots{--cw:calc(var(--ow) * 1.2);flex-wrap:wrap;gap:3px}
+.zone.fl{--cwb:clamp(28px,7dvh,70px)}
+.zone.fl .slots{--cw:min(var(--cwb),calc(var(--avail) / (1 + .54 * 16)));gap:0}
+.zone.fl .slots > * + *{margin-left:calc(var(--cw) * -.46)}
+.tools{display:flex;flex-direction:column;gap:var(--gap)}
+.palette{border-radius:var(--r);padding:6px;display:grid;gap:4px}
+.prow{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.pc{height:clamp(24px,4dvh,42px);border-radius:9px;border:1px solid var(--line);background:var(--face);font:800 clamp(12px,3.6vw,16px)/1 Manrope,sans-serif;display:grid;place-items:center;align-content:center;padding:0;cursor:pointer;color:var(--s)}
+.pc span{font-size:.72em;display:block}
+.pc.h{color:var(--h)}.pc.d{color:var(--d)}.pc.c{color:var(--c)}.pc.j{color:var(--j)}
+.pc:disabled{opacity:.18;cursor:default}
+.prow.jk{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* ---- 重ねて出す板（結果・履歴・設定） ---- */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-height:80dvh;overflow:auto;background:var(--glass-strong);
+  border-radius:28px 28px 0 0;box-shadow:0 -10px 40px #0003;padding:8px 14px calc(16px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 6px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;position:sticky;top:-8px;background:inherit;padding:4px 0;z-index:1}
+.sheet-head b{font-size:16px}
+.results{display:grid;gap:8px}
+.results h2{font-size:13px;margin:2px;color:var(--sub);font-weight:600}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px;cursor:pointer;width:100%}
+.res.sel{border:2px solid var(--lime-line);background:var(--lime-soft)}
+.res .rank{font:800 14px Manrope,sans-serif;color:var(--sub);width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:var(--glass-strong)}
+.res.sel .rank{background:var(--lime);color:#17181a}
+.plc{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;font-size:13px;color:var(--sub)}
+.plc span{display:flex;align-items:center;gap:3px}
+.res .ev{font:800 18px/1.1 Manrope,sans-serif;text-align:right}
+.res .ev small{display:block;font:500 11px "Noto Sans JP",sans-serif;color:var(--sub)}
+.apply{grid-column:1/-1}
+.judge{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px;display:grid;gap:6px}
+.judge .head{display:flex;justify-content:space-between;align-items:center}
+.judge .line{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.judge .line small{color:var(--sub)}
+.judge.final{border:0;background:var(--glass)}
+.judge.final .big{font:800 34px/1 Manrope,sans-serif;letter-spacing:-.02em}
+.result-actions{display:flex;gap:8px;flex-wrap:wrap}
+.result-actions .primary{flex:1 1 140px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.opts label{display:grid;gap:5px;font-size:13px;color:var(--sub);font-weight:600}
+.opts select{min-height:46px;font-size:16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);padding:0 14px;appearance:auto}
+.note{font-size:12px;color:var(--sub)}
+.reco{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.reco .tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#17181a;background:var(--lime);border-radius:999px;padding:1px 8px}
+.reco .tag .ic{width:12px;height:12px}
+
+/* ---- アニメーションで振り返る ---- */
+.replay{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;gap:8px;overflow:auto;
+  padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  background:light-dark(rgba(230,230,227,.86),rgba(16,17,19,.9));-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  --cw:clamp(24px,min(calc((100vw - 76px) / 5.5),5.1dvh),58px)}
+.replay{--cwb:var(--cw)}
+.replay .inner{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px;min-height:100%}
+.rp-head{display:flex;align-items:center;gap:8px}
+.rp-head b{font-size:17px}
+.rp-head .street{margin-left:4px}
+.rp-head .icon-btn{margin-left:auto}
+.rp-verdict{display:flex;align-items:center;gap:8px;border-radius:16px;padding:8px 12px;font-size:14px;min-height:42px}
+.rp-verdict .ev{margin-left:auto;font:800 16px Manrope,sans-serif}
+.rp-tray{border-radius:var(--r);padding:16px 8px 6px;position:relative}
+.rp-tray .card{transition:opacity .3s,transform .3s}
+.rp-tray .card.used{opacity:.22}
+.rp-tray .card.tossed{opacity:.5;transform:rotate(-8deg) translateY(4px)}
+.rp-tray .card.tossed::after{content:"捨て";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:10px;font-weight:800;background:var(--warn);color:#fff;border-radius:6px;padding:0 4px}
+.rp-boards{display:grid;gap:8px}
+.rp-tray .slots.many{--cw:min(var(--cwb),calc((min(100vw,760px) - 60px) / (1 + .54 * (var(--hn,5) - 1))))}
+.rp-col{display:grid;gap:4px}
+.rp-lbl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:0 4px}
+.rp-lbl .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--pill);color:var(--pill-ink)}
+.rp-lbl.ai .av{background:var(--lime);color:#17181a}
+.rp-lbl .av .ic{width:13px;height:13px}
+.rp-lbl small{margin-left:auto;font:700 13px Manrope,sans-serif;color:var(--sub)}
+.rp-col .row{cursor:default}
+.card.new{outline:2px solid var(--lime-line);outline-offset:1px}
+.card.fly{animation:fly .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fly{from{opacity:0;transform:translateY(-60px) scale(.8)}to{opacity:1;transform:none}}
+.rp-ctrl{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:12px;padding-top:4px}
+.rp-ctrl .play{width:56px;height:56px;background:var(--pill);color:var(--pill-ink);border:0}
+.rp-ctrl .play .ic{width:24px;height:24px}
+.rp-steps{display:flex;gap:6px;justify-content:center}
+.rp-steps button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--glass);font:800 12px Manrope,sans-serif;cursor:pointer;padding:0;color:var(--sub)}
+.rp-steps button.ok{color:var(--good)}
+.rp-steps button.ng{color:var(--warn)}
+.rp-steps button[aria-current=true]{background:var(--pill);color:var(--pill-ink);border-color:transparent}
+
+/* ---- 横長の画面・PC: 2列に並べる ---- */
+@media (min-aspect-ratio:5/4){
+  :root{--cw:clamp(30px,min(calc((52vw - 76px) / 5.5),11.5dvh),84px);--ow:clamp(14px,min(calc((44vw / var(--n,1) - 66px) / 5.5),5.8dvh),40px);--avail:calc(52vw - 60px)}
+  main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start;column-gap:16px}
+  #view-home{grid-column:1/-1;max-width:980px;width:100%;margin:0 auto}
+  .mode-grid{grid-template-columns:1fr 1fr}
+  .mode-card{grid-template-columns:auto minmax(0,1fr) auto;padding:24px 20px}
+  #view-practice{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:16px;
+    grid-template-areas:"status status" "board opps" "board latest" "tray log" "actions log";grid-template-rows:auto auto auto 1fr auto;align-content:start}
+  #view-practice .status{grid-area:status}
+  #view-practice .opps{grid-area:opps}
+  #view-practice .latest{grid-area:latest}
+  #view-practice .mine{grid-area:board;align-self:start}
+  #view-practice .tray{grid-area:tray;align-self:start}
+  #view-practice .actions{grid-area:actions}
+  #view-practice .sheet.side,#view-practice .sheet.side[hidden]{grid-area:log;display:block!important;position:static;max-height:none;box-shadow:var(--shadow);border-radius:var(--r);padding:10px;min-height:0;overflow:auto;background:var(--glass)}
+  #view-practice .sheet.side::before{display:none}
+  #view-practice .sheet.side .sheet-head button{display:none}
+  #p-history-btn{display:none!important}
+  #spot-tabs{grid-column:1;grid-row:1}
+  #view-turn,#view-fl{grid-column:1;grid-row:2}
+  #input-tools{grid-column:2;grid-row:1/span 2}
+  #view-turn .mine,#view-turn .twozones{--cw:clamp(28px,min(calc((52vw - 76px) / 5.5),8.5dvh),76px)}
+  .zone.fl{--cwb:clamp(28px,10dvh,72px)}
+  .pc{height:clamp(28px,6dvh,44px)}
+  .replay{--cw:clamp(24px,min(calc((46vw - 76px) / 5.5),8dvh),64px)}
+  .rp-boards{grid-template-columns:1fr 1fr}
+}
+@media (max-width:360px){.score{display:none}}
+@media (prefers-reduced-motion:no-preference){.card,.pc,.res{transition:transform .08s}.pc:active,.card:active{transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.card.fly{animation:none}}
+#results-sheet{max-height:60dvh}

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NLH レンジ表</title>
+<meta name="description" content="トーナメント向けノーリミットホールデムの9maxプリフロップ・ソルバーと、代表的なフロップのヘッズアップ・ソルバーの結果を見るページ。スタック（50〜1BB）を選び、上のアクションバーで各席のアクションを順にたどると、13×13のハンドグリッドがレイズ・コール・オールイン・フォールドの頻度で塗り分けられる。マスにカーソルを合わせるかタップすると頻度とEVが出る。グレーのガラス調にライムのアクセントで、ソルバーのレンジビューアに似た操作感。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#d9dde1,#0e1012);--bg2:light-dark(#f1f2f4,#1b1e21);
+--glass:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.045));
+--edge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.08));
+--ink:light-dark(#121518,#eceff1);--mut:light-dark(#59616a,#949ca3);
+--lime:#c6f135;--limeink:light-dark(#3f5a00,#d2f65a);
+--empty:light-dark(rgba(18,21,24,.07),rgba(255,255,255,.05));
+--fold:light-dark(#6f90c0,#3a5c8e);--call:#2fa872;--raise:#e2604b;--b3:#cf3d4e;--allin:#8f1f45;
+--pos:#2fa872;--neg:#d8434f;
+--sh:light-dark(0 8px 30px rgba(30,40,50,.10),0 8px 30px rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(165deg,var(--bg2),var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,select{font:inherit;color:inherit}
+.app{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px}
+h1{font:700 clamp(30px,6vw,44px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;margin:0;letter-spacing:-.01em}
+.tag{font-size:14px;color:var(--mut)}
+.tag b{color:var(--limeink)}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--sh);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top{padding:10px;display:grid;gap:10px;margin-bottom:14px}
+.stacks{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.stacks button{flex:none;border:0;border-radius:999px;min-height:40px;min-width:48px;padding:0 12px;background:var(--empty);font:700 16px "Space Grotesk",sans-serif;cursor:pointer}
+.stacks button[aria-pressed=true]{background:var(--lime);color:#14180a}
+.stacks span{flex:none;align-self:center;font-size:13px;color:var(--mut);padding:0 2px}
+.abar{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.card{flex:none;min-width:118px;scroll-snap-align:end;cursor:pointer;border-radius:14px;background:var(--empty);padding:8px;display:flex;flex-direction:column;gap:3px}
+.card.cur{background:transparent;box-shadow:inset 0 0 0 2px var(--lime)}
+.card h3{margin:0 0 2px;display:flex;justify-content:space-between;align-items:baseline;font:700 15px/1.2 "Space Grotesk",sans-serif}
+.card h3 small{font-size:13px;color:var(--mut);font-weight:500}
+.ab{display:grid;grid-template-columns:10px auto auto;justify-content:start;align-items:center;gap:8px;white-space:nowrap;border:0;background:transparent;border-radius:8px;padding:4px 6px;min-height:36px;font-size:14px;text-align:left;cursor:pointer}
+.ab:hover{background:var(--empty)}
+.ab i{width:10px;height:10px;border-radius:3px}
+.ab b{font:700 14px "Space Grotesk",sans-serif;margin-left:auto}
+.ab span{white-space:nowrap}
+.card.fut{opacity:.6}
+.card.fut:hover{opacity:.85}
+header{position:relative;padding-right:52px}
+.chip{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--lime);color:#14180a;font:700 16px "Space Grotesk",sans-serif;cursor:pointer;align-self:center}
+.gear{position:absolute;right:0;top:0;width:44px;height:44px;border:0;border-radius:999px;background:var(--empty);display:grid;place-items:center;cursor:pointer}
+[hidden]{display:none!important}
+.land{min-height:92vh;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
+.land h1{font-size:clamp(40px,10vw,64px)}
+.lead{font-size:17px;margin:0;color:var(--ink)}
+.lnote{font-size:13px;color:var(--mut);margin:0}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.land .sgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.sgrid button{border:0;border-radius:16px;min-height:56px;background:var(--glass);box-shadow:var(--sh);font:700 22px "Space Grotesk",sans-serif;cursor:pointer;border:1px solid var(--edge)}
+.sgrid button small{font-size:13px;font-weight:500;color:var(--mut);margin-left:2px}
+.sgrid button[aria-pressed=true]{background:var(--lime);color:#14180a}
+.sgrid button[aria-pressed=true] small{color:#14180a}
+dialog{border:0;padding:0;border-radius:22px;background:var(--bg2);color:var(--ink);width:min(440px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.sheet{padding:18px;display:grid;gap:10px}
+.sheet h2{margin:0;font:700 22px "Space Grotesk","Noto Sans JP",sans-serif}
+.slab{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.sheet .sgrid button{min-height:48px;font-size:18px;box-shadow:none}
+.srow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.btn{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;background:var(--empty);cursor:pointer}
+.btn.pri{background:var(--lime);color:#14180a}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--empty);border-radius:999px;padding:4px;width:100%;max-width:360px}
+.views button{border:0;border-radius:999px;min-height:40px;background:transparent;font-weight:700;font-size:15px;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.boards{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
+.bd{flex:none;border:0;border-radius:12px;padding:6px 8px;background:var(--empty);display:flex;gap:3px;cursor:pointer}
+.bd[aria-pressed=true]{background:transparent;box-shadow:inset 0 0 0 2px var(--lime)}
+.pc{display:inline-grid;place-items:center;width:28px;height:38px;border-radius:6px;background:light-dark(#fff,#2a2e33);font:700 16px/1 "Space Grotesk",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.pc em{font-style:normal;font-size:13px;display:block}
+.fmsg{padding:24px 8px;color:var(--mut);grid-column:1/-1;text-align:center}
+.ab[aria-current=true]{background:var(--ink);color:var(--bg2)}
+.ab:disabled{opacity:.45;cursor:default}
+.tpick{grid-column:1/-1;display:grid;grid-template-columns:repeat(13,1fr);gap:3px;padding:4px 0}
+.tpick button{border:0;border-radius:6px;background:var(--empty);color:var(--fg);font:inherit;font-size:13px;padding:7px 0;cursor:pointer}
+.tpick button:disabled{opacity:.25;cursor:default}
+.tpick p{grid-column:1/-1;margin:0 0 6px;color:var(--mut);font-size:13px}
+.nearnote{flex:none;align-self:center;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:3px;max-width:260px}
+.nearnote .pc{width:20px;height:28px;font-size:12px}
+.endc.tc{cursor:pointer;color:var(--fg);gap:4px}
+.endc{flex:none;max-width:200px;border-radius:14px;padding:10px;font-size:14px;color:var(--mut);display:flex;align-items:center;background:var(--empty)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.jump select{min-height:40px;border-radius:999px;border:0;background:var(--empty);padding:0 12px;font-size:16px}
+.jump select[hidden]{display:none}
+.jump span{font-size:13px;color:var(--mut)}
+.info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--mut)}
+.info strong{color:var(--ink);font-size:16px}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.side{position:sticky;top:14px}}
+.board{padding:8px;position:relative}
+.pop{position:absolute;z-index:1000;width:min(340px,calc(100vw - 16px));padding:12px 12px 8px;border-radius:16px;background:var(--bg2);border:1px solid var(--edge);box-shadow:0 16px 44px rgba(0,0,0,.45);max-height:70vh;overflow-y:auto}
+.pop[hidden]{display:none}
+.pop .hand{margin-bottom:6px;padding-right:40px}
+.pop .hand strong{font-size:28px}
+.pop .act{min-height:38px;padding:5px 6px}
+.popx{position:absolute;right:8px;top:8px;border:0;border-radius:999px;width:34px;height:34px;background:var(--empty);font-size:17px;cursor:pointer}
+.modes{display:flex;gap:6px;margin-bottom:8px}
+.modes button{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--empty);font-weight:700;font-size:14px;cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;aspect-ratio:1;max-width:760px;margin:0 auto}
+.c{position:relative;border:0;padding:0;border-radius:4px;background:var(--empty);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.c .f{position:absolute;left:0;right:0;bottom:0}
+.c span{position:relative;font:700 clamp(10.5px,2.55vw,15px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;padding:3px 0 0 3px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
+.c em{position:relative;font:500 clamp(9px,1.9vw,12px)/1 "Space Grotesk",sans-serif;font-style:normal;padding:0 0 3px 3px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.c.low span,.c.low em{color:var(--mut);text-shadow:none}
+.c.dim{opacity:.22}
+.c.sel{box-shadow:inset 0 0 0 2px var(--lime),0 0 0 1px var(--lime);z-index:1}
+.side{display:grid;gap:14px}
+.pane{padding:16px}
+.pane h2{font:700 18px/1.2 "Space Grotesk","Noto Sans JP",sans-serif;margin:0 0 10px}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--empty);margin-bottom:10px}
+.bar i{display:block;height:100%}
+.acts{display:grid;gap:4px}
+.act{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;align-items:center;gap:10px;border:0;background:transparent;border-radius:12px;padding:8px;min-height:44px;text-align:left;cursor:pointer}
+.act[aria-pressed=true]{background:var(--empty);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dot{width:14px;height:14px;border-radius:4px}
+.act .p{font:700 17px "Space Grotesk",sans-serif}
+.act .n{font-size:14px;color:var(--mut);min-width:5.2em;text-align:right}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.hand{display:flex;align-items:baseline;gap:6px 12px;margin-bottom:8px;flex-wrap:wrap}
+.hand strong{font:700 40px/1 "Space Grotesk",sans-serif}
+.hand span{color:var(--mut);font-size:14px}
+.combos{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.combos span{font:700 15px/1 "Space Grotesk",sans-serif;padding:6px 7px;border-radius:8px;background:var(--empty)}
+.s-s{color:var(--ink)}.s-h{color:#d8343f}.s-d{color:#2f74d0}.s-c{color:#22975a}
+.note{font-size:13px;color:var(--mut);margin:0}
+.loading{padding:40px 0;text-align:center;color:var(--mut);grid-column:1/-1}
+button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outline-offset:2px}
+@media(max-width:600px){.app{padding-top:12px}.board{padding:5px;border-radius:14px}.grid{gap:1.5px}.c{border-radius:3px}.c span{padding:2px 0 0 2px}.c em{display:none}.pane{padding:14px}}
+@media(prefers-reduced-motion:no-preference){.c .f{transition:height .18s}.c{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="landing" class="land">
+    <h1>NLH レンジ表</h1>
+    <p class="lead">トーナメント向け・9maxのプリフロップをソルバーで解いた結果です。全員同じスタック、BBアンティ1bb、オープンは2bb。スタックを選ぶと、UTGの番から始まります。</p>
+    <div class="sgrid" id="lstacks" role="group" aria-label="スタック（BB）"></div>
+    <p class="lnote">あとから右上の設定でいつでも変えられます。上の「フロップ」に切り替えると、代表的なフロップの戦略も見られます。</p>
+  </section>
+
+  <div id="viewer" hidden>
+  <header>
+    <h1>NLH レンジ表</h1>
+    <button class="chip" id="stackchip" aria-label="スタックを変える">20BB</button>
+    <button class="gear" id="gear" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+    <div class="tag" id="fmt">9max · トーナメント · BBアンティ · <b>ソルバー</b></div>
+    <div class="views" id="views" role="group" aria-label="画面"><button data-v="pre" aria-pressed="true">プリフロップ</button><button data-v="flop" aria-pressed="false">フロップ</button></div>
+  </header>
+
+  <section class="glass top" aria-label="アクション">
+    <div class="boards" id="boards" hidden></div>
+    <div class="abar" id="abar" aria-label="アクションバー"></div>
+    <div class="info"><strong id="stitle"></strong><span id="spot-pot"></span></div>
+  </section>
+
+  <main>
+    <section class="glass board" aria-label="13×13 ハンドグリッド">
+      <div class="modes" role="group" aria-label="表示">
+        <button data-m="strat" aria-pressed="true">戦略</button>
+        <button data-m="ev" aria-pressed="false">EV</button>
+      </div>
+      <div class="grid" id="grid"><div class="loading">読み込み中…</div></div>
+      <div class="pop" id="pop" hidden role="dialog" aria-label="選んだ手の頻度" aria-live="polite">
+        <button class="popx" id="popx" aria-label="閉じる">×</button>
+        <div class="hand"><strong id="dh"></strong><span id="dsub"></span></div>
+        <div class="bar" id="dbar"></div>
+        <div class="acts" id="dacts"></div>
+        <div class="combos" id="dcombos"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="glass pane">
+        <h2 id="sumh">レンジ全体</h2>
+        <div class="bar" id="sumbar"></div>
+        <div class="acts" id="sumacts"></div>
+        <p class="hint">マスをタップすると、その手の頻度とEVがマスのすぐ近くに開きます。ここのアクションをタップすると、その手を含むマスだけを強調します。上のカードは行動を押すと次の席へ進み、前のカードを押すとその場面に戻ります。右側の薄いカードは、間の席が全員フォールドしたときの後ろの席で、押すとそこまで飛べます。PCでは ← キーで1つ戻れます。</p>
+      </section>
+      <section class="glass pane">
+        <p class="note" id="srcnote"></p>
+      </section>
+    </aside>
+  </main>
+  </div>
+</div>
+
+<dialog id="settings" aria-label="設定">
+  <form method="dialog" class="sheet">
+    <h2>設定</h2>
+    <p class="slab">スタック（BB）</p>
+    <div class="sgrid" id="dstacks" role="group" aria-label="スタック（BB）"></div>
+    <p class="slab">グリッドの表示</p>
+    <div class="modes" id="dmodes" role="group" aria-label="表示">
+      <button type="button" data-m="strat">戦略</button>
+      <button type="button" data-m="ev">EV</button>
+    </div>
+    <div class="srow"><button type="button" class="btn" id="home">はじめの画面へ</button><button class="btn pri" value="close">閉じる</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = (s) => document.getElementById(s);
+const R = 'AKQJT98765432';
+const SUITS = [['s', '♠'], ['h', '♥'], ['d', '♦'], ['c', '♣']];
+const COL = { raise: 'var(--raise)', '3bet': 'var(--b3)', allin: 'var(--allin)', call: 'var(--call)', check: 'var(--call)', fold: 'var(--fold)', bet33: '#ef9a7f', bet50: '#e8826a', bet75: 'var(--raise)', bet120: 'var(--b3)', bet150: 'var(--b3)', bet200: '#a8284a' };
+const SUITC = { c: ['♣', 's-c'], d: ['♦', 's-d'], h: ['♥', 's-h'], s: ['♠', 's-s'] };
+const cardsHTML = (b) => (b.match(/../g) || []).map((x) => { const [sy, cl] = SUITC[x[1]] || ['?', '']; return `<span class="pc"><span>${esc(x[0])}<em class="${cl}">${sy}</em></span></span>`; }).join('');
+const STACKS = [50, 30, 20, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+const KINDS = [['rfi', 'オープン'], ['vo', 'vs オープン'], ['vj', 'vs オールイン'], ['vf', 'vs オープン＋コール'], ['v3', 'vs 3ベット'], ['v4', 'vs 4ベット']];
+const SUBS = [['s', '3ベット小'], ['l', '3ベット大'], ['ai', 'オールイン']];
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const HANDS = [];
+for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) HANDS.push(i === j ? R[i] + R[j] : i < j ? R[i] + R[j] + 's' : R[j] + R[i] + 'o');
+const nComb = (h) => (h.length === 2 ? 6 : h[2] === 's' ? 4 : 12);
+const cache = {};
+let popOpen = false;
+let D = null, BY = {}, PARENT = {}, stack = 20, spot = null, hand = 'AKs', filter = null, mode = 'strat', endNote = '';
+let view = 'pre', board = null, FLOPS = null, FENTRY = null, TURN = null, TCARD = {}, picking = null, SMAP = null, bpick = null;
+// スートを入れ替えて同じになるボードは同じ結果を使う（ソフト側の nlh.rs の canon と同じ決め方）
+const RK = '23456789TJQKA', SU = 'cdhs';
+const PERMS = []; for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) for (let d = 0; d < 4; d++) if (new Set([a, b, c, d]).size === 4) PERMS.push([a, b, c, d]);
+const lexLt = (x, y) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+function canonOf(bs) {
+  const cs = bs.match(/../g).map((x) => [RK.indexOf(x[0].toUpperCase()), SU.indexOf(x[1].toLowerCase())]);
+  let best = null, bp = null;
+  for (const p of PERMS) {
+    const k = cs.map(([r, su]) => (12 - r) * 4 + p[su]).sort((x, y) => x - y);
+    if (!best || lexLt(k, best)) { best = k; bp = p; }
+  }
+  return { key: best.join(','), perm: bp };
+}
+// 見ているボードのスート → データ側のボードのスート
+function suitMap(actual, entry) {
+  const a = canonOf(actual).perm, e = canonOf(entry).perm, inv = [];
+  e.forEach((v, i) => (inv[v] = i));
+  const m = {}, back = {};
+  for (let s = 0; s < 4; s++) { m[SU[s]] = SU[inv[a[s]]]; back[SU[inv[a[s]]]] = SU[s]; }
+  return { to: m, back };
+}
+// 計算していないボードは、形の近い代表ボードで見る（ペアの有無・スートの型・ランクの近さ）
+function boardShape(bs) {
+  const cs = bs.match(/../g).map((x) => [RK.indexOf(x[0].toUpperCase()), SU.indexOf(x[1].toLowerCase())]).sort((a, b) => b[0] - a[0]);
+  const rk = cs.map((c) => c[0]), sc = {}; cs.forEach((c) => (sc[c[1]] = (sc[c[1]] || 0) + 1));
+  const suits = Math.max(...Object.values(sc)), pairs = rk[0] === rk[2] ? 3 : (rk[0] === rk[1] || rk[1] === rk[2]) ? 2 : 1;
+  const ms = Object.keys(sc).find((k) => sc[k] === 2), suitedIdx = suits === 2 ? cs.map((c, i) => (String(c[1]) === ms ? i : -1)).filter((i) => i >= 0).join('') : '';
+  return { rk, suits, pairs, suitedIdx };
+}
+function boardDist(a, b) {
+  const x = boardShape(a), y = boardShape(b);
+  let d = (x.pairs !== y.pairs ? 100 : 0) + (x.suits !== y.suits ? 30 : 0) + (x.suitedIdx !== y.suitedIdx ? 4 : 0);
+  d += Math.abs(x.rk[0] - y.rk[0]) * 3 + Math.abs(x.rk[1] - y.rk[1]) * 2 + Math.abs(x.rk[2] - y.rk[2]) * 1.5;
+  return d;
+}
+let NEAR = null;
+const toData = (cd) => (SMAP ? cd[0] + SMAP.to[cd[1]] : cd);
+const toView = (cd) => (SMAP && cd ? cd[0] + SMAP.back[cd[1]] : cd);
+
+const colorOf = (a) => COL[a.id] || '#e08a2c';
+const fmtN = (x) => (Math.round(x * 10) / 10).toString();
+const sgn = (x) => (x >= 0 ? '+' : '') + fmtN(x);
+const pct = (x) => (x * 100 >= 10 ? Math.round(x * 100) : Math.round(x * 1000) / 10) + '%';
+const reachOf = (s, h) => (s.reach && h in s.reach ? Number(s.reach[h]) : 1);
+const freqOf = (s, h) => (s.strategy[h] || s.actions.map((a) => (a.id === 'fold' ? 1 : 0))).map(Number);
+const actLabel = (a) => esc(a.label || a.id) + (a.size ? ' ' + esc(a.size) : '');
+const short = (a) => ({ fold: 'フォールド', call: 'コール', check: 'チェック', raise: 'レイズ', allin: 'オールイン', '3bet': '3ベット' }[a.id] || a.label) + (a.size && a.id !== 'allin' ? ' ' + a.size : '');
+
+function gradient(s, f) {
+  let at = 0; const parts = [];
+  f.forEach((v, i) => { if (v <= 0) return; parts.push(`${colorOf(s.actions[i])} ${at * 100}% ${(at + v) * 100}%`); at += v; });
+  return parts.length ? `linear-gradient(90deg,${parts.join(',')})` : 'transparent';
+}
+function totals(s) {
+  const acts = s.actions.map(() => 0); let tot = 0;
+  for (const h of HANDS) { const c = nComb(h) * reachOf(s, h); tot += c; freqOf(s, h).forEach((v, i) => (acts[i] += v * c)); }
+  return { tot, acts, fr: acts.map((v) => (tot ? v / tot : 0)) };
+}
+function evOf(s, h) { const e = s.ev && s.ev[h]; if (!e) return null; const f = freqOf(s, h); return { node: e.reduce((a, v, i) => a + v * f[i], 0), acts: e.map(Number) }; }
+
+// ---------- データ ----------
+function load(st, url) {
+  url = url || `ranges-${st}.json`;
+  if (cache[url]) return Promise.resolve(cache[url]);
+  $('grid').innerHTML = '<div class="loading">読み込み中…</div>';
+  return fetch(url).then((r) => {
+    if (!r.ok) throw new Error(r.status);
+    if (!r.body || !r.body.getReader) return r.json();
+    const rd = r.body.getReader(); const parts = []; let got = 0;
+    const pump = () => rd.read().then(({ done, value }) => {
+      if (done) { const b = new Uint8Array(got); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; } return JSON.parse(new TextDecoder().decode(b)); }
+      parts.push(value); got += value.length;
+      $('grid').innerHTML = `<div class="loading">読み込み中… ${(got / 1e6).toFixed(1)} MB</div>`;
+      return pump();
+    });
+    return pump();
+  }).then((d) => (cache[url] = d));
+}
+function flopList() {
+  if (FLOPS) return Promise.resolve(FLOPS);
+  return fetch('flops.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((d) => (FLOPS = Array.isArray(d) ? d : []));
+}
+// ターンの短い形をふつうの場面に直して、今のフロップのデータに足す
+function addTurn(t) {
+  const pos = t.positions || ['OOP', 'IP'];
+  const out = [];
+  for (const x of t.spots || []) {
+    const actions = x.a.map(([id, label, amount]) => ({ id, label, amount }));
+    const strategy = {}, ev = {}, reach = {}; let vi = 0;
+    HANDS.forEach((h, i) => {
+      const r = (x.r[i] || 0) / 100; if (r < 0.9995) reach[h] = r;
+      const c = x.s.substr(2 * i, 2); if (c[0] === '-') return;
+      const f = actions.map(() => 0), a = c.charCodeAt(0) - 97, b = c.charCodeAt(1) - 97;
+      if (a === b) f[a] = 1; else { f[a] = 0.5; f[b] = 0.5; }
+      strategy[h] = f; ev[h] = actions.map((_, k) => (x.v[vi + k] || 0) / 10); vi += actions.length;
+    });
+    out.push({ id: x.id, kind: 'post', street: 'turn', hero: pos[x.h], vs: pos[1 - x.h], pot: x.pot, actions, next: x.n, end: x.e, strategy, ev, reach });
+  }
+  for (const s of out) BY[s.id] = s;
+  TCARD = {};
+  for (const [fid, per] of Object.entries(t.links || {})) for (const [a, cards] of Object.entries(per)) for (const [cd, tid] of Object.entries(cards)) { PARENT[tid] = [fid, Number(a)]; TCARD[tid] = cd; }
+  for (const s of out) (s.next || []).forEach((n, a) => { if (n && !(n in PARENT)) PARENT[n] = [s.id, a]; });
+  // 各ノードのターンのカードと見出し
+  for (const s of out) { let c = s.id; while (c && !TCARD[c] && PARENT[c]) c = PARENT[c][0]; s.tcard = toView(TCARD[c] || ''); s.title = `ターン ${s.tcard} · ${s.hero} の番`; }
+}
+function loadTurn() {
+  if (TURN) return Promise.resolve(TURN);
+  if (!FENTRY || !FENTRY.turn) return Promise.resolve(null);
+  return load(stack, FENTRY.turn).then((t) => { TURN = t; addTurn(t); return t; });
+}
+function index(d) {
+  BY = {}; PARENT = {}; TURN = null; TCARD = {};
+  for (const s of d.spots) BY[s.id] = s;
+  for (const s of d.spots) (s.next || []).forEach((n, a) => { if (n && !(n in PARENT)) PARENT[n] = [s.id, a]; });
+}
+function pathTo(id) {
+  const p = []; let cur = id;
+  while (cur in PARENT) { const [sid, a] = PARENT[cur]; p.unshift([sid, a]); cur = sid; }
+  return p;
+}
+
+// ---------- 描画 ----------
+function card(s, chosen, cur, fut) {
+  const { fr } = totals(s);
+  const rows = s.actions.map((a, i) => {
+    const can = !!(s.next || [])[i] || !!(s.end || [])[i];
+    return `<button class="ab" data-sid="${esc(s.id)}" data-a="${i}" ${chosen === i ? 'aria-current="true"' : ''} ${can ? '' : 'disabled'}><i style="background:${colorOf(a)}"></i><span>${esc(short(a))}</span><b>${pct(fr[i])}</b></button>`;
+  }).join('');
+  return `<div class="card${cur ? ' cur' : ''}${fut ? ' fut' : ''}" data-go="${esc(s.id)}"><h3>${esc(s.hero)}<small>${cur ? '入力待ち' : ''}</small></h3>${rows}</div>`;
+}
+// 今の場面から、間の席が全員フォールドしたときの後ろの席の場面
+function foldChain(s) {
+  const out = []; let cur = s;
+  for (let k = 0; k < 9; k++) {
+    const fi = cur.actions.findIndex((a) => a.id === 'fold');
+    const nx = fi >= 0 && cur.next ? cur.next[fi] : null;
+    if (!nx || !BY[nx]) break;
+    cur = BY[nx]; out.push(cur);
+  }
+  return out;
+}
+function abar() {
+  const cards = [];
+  const path = pathTo(spot.id);
+  path.forEach(([sid, a], k) => {
+    cards.push(card(BY[sid], a, false));
+    const nx = k + 1 < path.length ? path[k + 1][0] : spot.id;
+    if (TCARD[nx]) cards.push(`<div class="endc tc" data-pick="${esc(sid)}:${a}" title="ターンのカードを選び直す">ターン ${cardsHTML(toView(TCARD[nx]))}</div>`);
+  });
+  cards.push(card(spot, endNote ? endNote.a : null, true));
+  if (endNote) cards.push(`<div class="endc">${esc(endNote.text)}</div>`);
+  else if (view === 'pre') foldChain(spot).forEach((x) => cards.push(card(x, null, false, true)));
+  const el = $('abar');
+  el.innerHTML = cards.join('');
+  // 入力待ちのカードが見える位置へ（ページ自体は動かさない）
+  const cur = el.querySelector('.card.cur');
+  if (cur) {
+    const target = endNote ? el.scrollWidth : Math.max(0, cur.offsetLeft - Math.max(8, (el.clientWidth - cur.offsetWidth) / 3));
+    el.scrollLeft = target;
+  }
+}
+function grid() {
+  let maxEv = 0.01;
+  if (mode === 'ev') for (const h of HANDS) { const e = evOf(spot, h); if (e && reachOf(spot, h) > 0) maxEv = Math.max(maxEv, Math.abs(e.node)); }
+  $('grid').innerHTML = HANDS.map((h) => {
+    const r = reachOf(spot, h), f = freqOf(spot, h);
+    const dim = filter !== null && !(f[filter] > 0 && r > 0);
+    const cls = ['c', r < 0.35 ? 'low' : '', dim ? 'dim' : '', h === hand ? 'sel' : ''].join(' ');
+    let bg = gradient(spot, f), sub = '';
+    if (mode === 'ev') {
+      const e = evOf(spot, h);
+      if (e) { const t = Math.min(1, Math.abs(e.node) / maxEv); bg = `color-mix(in srgb, ${e.node >= 0 ? 'var(--pos)' : 'var(--neg)'} ${Math.round(20 + 80 * t)}%, transparent)`; sub = fmtN(e.node); }
+      else bg = 'transparent';
+    }
+    return `<button class="${cls}" data-h="${h}" aria-label="${h}"><i class="f" style="height:${r * 100}%;background:${bg}"></i><span>${h}</span><em>${sub}</em></button>`;
+  }).join('');
+}
+function bar(fr) { return fr.map((v, i) => (v > 0 ? `<i style="width:${v * 100}%;background:${colorOf(spot.actions[i])}"></i>` : '')).join(''); }
+function actRows(fr, cnt, clickable, evs) {
+  return spot.actions.map((a, i) => {
+    const tag = clickable ? 'button' : 'div';
+    const pressed = clickable ? ` aria-pressed="${filter === i}" data-i="${i}"` : '';
+    const right = evs ? `EV ${sgn(evs[i])}` : `${fmtN(cnt[i])} コンボ`;
+    return `<${tag} class="act"${pressed}><i class="dot" style="background:${colorOf(a)}"></i><span>${actLabel(a)}</span><span class="p">${pct(fr[i])}</span><span class="n">${right}</span></${tag}>`;
+  }).join('');
+}
+function summary() {
+  const { tot, acts, fr } = totals(spot);
+  $('sumh').textContent = `レンジ全体 · ${fmtN(tot)} コンボ（${pct(tot / 1326)}）`;
+  $('sumbar').innerHTML = bar(fr);
+  $('sumacts').innerHTML = actRows(fr, acts, true);
+}
+// el を anchor のすぐ下（入らなければ上）に置く。座標はグリッドの枠（.board）基準
+// 枠はページの最前面（body直下）に置き、タップしたマスの下（入らなければ上）に出す
+function place(el, anchor, gap = 6) {
+  const a = anchor.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let left = a.left + a.width / 2 - w / 2;
+  left = Math.max(8, Math.min(left, vw - w - 8));
+  const spaceBelow = innerHeight - a.bottom - gap, spaceAbove = a.top - gap;
+  const useBelow = spaceBelow >= h || (spaceAbove < h && spaceBelow >= spaceAbove);
+  const top = useBelow ? a.bottom + gap : Math.max(4, a.top - h - gap);
+  el.style.left = left + scrollX + 'px'; el.style.top = top + scrollY + 'px';
+  // どちらにも入りきらないときは、枠が見えるところまで少しスクロール
+  if (spaceBelow < h && spaceAbove < h && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function detail() {
+  const pop = $('pop');
+  const anchor = popOpen && !picking && !bpick ? $('grid').querySelector(`.c[data-h="${hand}"]`) : null;
+  if (!anchor) { pop.hidden = true; return; }
+  pop.hidden = false;
+  const r = reachOf(spot, hand), f = freqOf(spot, hand), n = nComb(hand), e = evOf(spot, hand);
+  $('dh').textContent = hand;
+  $('dsub').textContent = `${n} コンボ` + (r < 1 ? ` · 届く割合 ${pct(r)}` : '') + (e && r > 0 ? ` · EV ${sgn(e.node)}bb` : '');
+  $('dbar').innerHTML = r > 0 ? bar(f) : '';
+  $('dacts').innerHTML = r > 0 ? actRows(f, f.map((v) => v * n * r), false, e && e.acts) : '<p class="hint">この手は前のアクションで降りているので、この場面のレンジに入っていません。</p>';
+  const a = hand[0], b = hand[1], out = [];
+  if (hand.length === 2) { for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) out.push([a, SUITS[i], b, SUITS[j]]); }
+  else if (hand[2] === 's') SUITS.forEach((s) => out.push([a, s, b, s]));
+  else SUITS.forEach((s) => SUITS.forEach((t) => { if (s !== t) out.push([a, s, b, t]); }));
+  $('dcombos').innerHTML = out.map(([x, s, y, t]) => `<span>${x}<em class="s-${s[0]}" style="font-style:normal">${s[1]}</em>${y}<em class="s-${t[0]}" style="font-style:normal">${t[1]}</em></span>`).join('');
+  place(pop, anchor);
+}
+function boardsBar() {
+  const el = $('boards');
+  el.hidden = view !== 'flop';
+  if (view !== 'flop') return;
+  const avail = (FLOPS || []).filter((x) => x.stack === stack);
+  if (avail.length <= 12) {
+    el.innerHTML = (NEAR ? `<span class="nearnote">選んだ ${cardsHTML(NEAR.asked)} に近い代表ボード →</span>` : '') + avail.map((x) => `<button class="bd" data-b="${esc(x.board)}" aria-pressed="${board ? canonOf(x.board).key === canonOf(board).key : false}" aria-label="ボード ${esc(x.board)}">${cardsHTML(x.board)}</button>`).join('') + '<button class="bd" data-pickb="1">ほかのボード</button>';
+    return;
+  }
+  el.innerHTML = `<button class="bd" aria-pressed="true" aria-label="今のボード">${cardsHTML(board || '')}</button><button class="bd" data-pickb="1">ほかのボード（${avail.length}）</button>` +
+    (NEAR ? `<span class="nearnote">選んだ ${cardsHTML(NEAR.asked)} は計算していないので、形の近い代表ボードを表示しています</span>` : '');
+}
+function render() {
+  const m = D.meta || {};
+  boardsBar();
+  document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
+  if (view === 'flop') {
+    $('fmt').innerHTML = `${esc(m.title || '')} · <b>${spot.street === 'turn' ? 'ターン' : 'フロップ'}</b>`;
+    $('srcnote').textContent = `${m.title || ''}。ボード ${board}、フロップ開始時のポット ${m.pot}bb・残りスタック ${m.stack}bb。ベットはフロップ${(m.bets || []).join('/')}%・ターン${(m.turnBets || []).join('/')}%・リバー${(m.riverBets || []).join('/')}%（残りがポットの${m.allinBet || 0}倍以下ならオールインも）、レイズは${m.raises && m.raises[0] && m.raises[0].length ? 'フロップのみ1サイズとオールイン' : 'オールインのみ'}の木で解いた結果です（${m.iterations}回、誤差はポットの約${m.exploitability}%）。レンジは今のプリフロップの結果（BTNのオープンとBBのコール）。${m.simplified ? '戦略は各ハンドで1つの行動か2つを50%ずつに簡略化しています。' : ''}EVはフロップ開始時からのチップ増減（bb）。${FENTRY && FENTRY.turn ? 'ターンへ進むアクションを押すとターンのカードを選べます（リバーの表示はまだありません）。' : 'ターン以降の表示はまだありません。'}`;
+    $('stitle').textContent = spot.title || spot.id;
+    $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
+    $('stackchip').textContent = `${stack}BB`;
+    abar(); grid(); summary(); detail();
+    if (picking) showPicker();
+    return;
+  }
+  $('fmt').innerHTML = `9max · トーナメント · BBアンティ${esc(m.ante)}bb · オープン${esc(m.open)}bb · <b>ソルバー（chipEV）</b>`;
+  const last = (m.deltas || []).slice(-1)[0];
+  $('srcnote').textContent = `${stack}BB・全員同スタック。約${Math.round(m.iterations / 1e6)}00万ハンドの自己対戦（MCCFR）で学習${last ? `し、最後の世代での戦略の変化は平均 ${(last * 100).toFixed(1)}%` : ''}。フラットの後ろの席はフォールドかオールインのみ（ポストフロップは必ず2人）。${/simplified/.test(m.model || '') ? '戦略は簡略化していて、各ハンドは1つの行動か、2つの行動を50%ずつのどちらかです。' : ''}${/postflop-solved/.test(m.model || '') ? 'フロップ以降の値は、代表的なフロップをポストフロップソルバーで解いた結果（手ごとの実現率）で計算しています。' : 'フロップ以降の値は近似で計算しています。'}EVはハンド開始時からのチップ増減（bb）。`;
+  $('stitle').textContent = spot.title || spot.id;
+  $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
+  $('stackchip').textContent = `${stack}BB`;
+  abar(); grid(); summary(); detail();
+}
+function showBoardPicker() {
+  const sel = bpick || [];
+  const rows = SUITS.map(([su]) => [...R].map((r) => {
+    const cd = r + su, [sy, cl] = SUITC[su];
+    return `<button data-bc="${cd}" aria-pressed="${sel.includes(cd)}" ${sel.includes(cd) ? 'style="box-shadow:inset 0 0 0 2px var(--lime)"' : ''}>${r}<em class="${cl}" style="font-style:normal">${sy}</em></button>`;
+  }).join('')).join('');
+  const n = (FLOPS || []).filter((x) => x.stack === stack).length;
+  $('grid').innerHTML = `<div class="tpick"><p>フロップの3枚を選んでください（${stack}BBで計算済みは ${n} ボード。計算していないボードは、形の近い代表ボードの結果を出します）。</p>${rows}</div>`;
+  $('stitle').textContent = 'ボードを選ぶ';
+}
+function showPicker() {
+  const s = BY[picking.sid], per = TURN && TURN.links && TURN.links[picking.sid], cards = per && per[picking.a];
+  if (!cards) { picking = null; return; }
+  const used = (board.match(/../g) || []);
+  const rows = SUITS.map(([su]) => [...R].map((r) => {
+    const cd = r + su, tid = used.includes(cd) ? null : cards[toData(cd)], [sy, cl] = SUITC[su];
+    return `<button data-t="${tid || ''}" ${tid ? '' : 'disabled'} aria-label="${cd}">${r}<em class="${cl}" style="font-style:normal">${sy}</em></button>`;
+  }).join('')).join('');
+  $('grid').innerHTML = `<div class="tpick"><p>${esc(s.hero)} ${esc(short(s.actions[picking.a]))} のあと、ターンのカードを選んでください（ボード ${esc(used.join(' '))}）。</p>${rows}</div>`;
+  $('stitle').textContent = 'ターンのカードを選ぶ';
+}
+function pickTurn(sid, a) {
+  return loadTurn().then((t) => {
+    if (!t || !t.links || !t.links[sid] || !t.links[sid][a]) return false;
+    go(sid); endNote = { a, text: '' }; picking = { sid, a }; abar(); showPicker(); return true;
+  });
+}
+function go(id, push = true) {
+  const s = BY[id] || BY[D.root] || D.spots[0];
+  spot = s; filter = null; endNote = ''; picking = null; bpick = null; popOpen = false;
+  if (push) {
+    const h = view === 'flop' ? `f${stack}-${board}-${s.id}` : `s${stack}-${s.id}`;
+    try { history.replaceState(null, '', '#' + h); } catch (e) {}
+    store.set(view === 'flop' ? 'nlh-mtt-flop' : 'nlh-mtt-last', h);
+  }
+  render();
+}
+function openFlop(st, b, id) {
+  stack = st; view = 'flop';
+  return flopList().then((list) => {
+    const avail = list.filter((x) => x.stack === st);
+    if (!avail.length) {
+      const has = [...new Set(list.map((x) => x.stack))].sort((a, c) => c - a);
+      D = null; spot = null; boardsBar();
+      document.querySelectorAll('#views button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === view));
+      $('stackchip').textContent = `${st}BB`; $('abar').innerHTML = ''; $('stitle').textContent = ''; $('spot-pot').textContent = '';
+      $('grid').innerHTML = `<div class="fmsg">${st}BBのフロップはまだ用意していません。${has.length ? `今見られるのは ${has.map((x) => x + 'BB').join('・')} です。右上の設定でスタックを変えてください。` : ''}</div>`;
+      return;
+    }
+    avail.forEach((x) => { if (!x.canon) x.canon = canonOf(x.board).key; });
+    const want = b && /^([2-9TJQKA][cdhs]){3}$/i.test(b) ? canonOf(b).key : null;
+    let pick = avail.find((x) => x.board === b) || (want && avail.find((x) => x.canon === want));
+    NEAR = null;
+    if (!pick && want) {
+      // 計算していないボード → いちばん形の近い代表ボード
+      let best = null, bd = Infinity;
+      for (const x of avail) { const dd = boardDist(b, x.board); if (dd < bd) { bd = dd; best = x; } }
+      NEAR = { asked: b, shown: best.board };
+      pick = best; b = best.board;
+    }
+    pick = pick || avail[0];
+    board = b && pick.canon === want ? b : pick.board; SMAP = suitMap(board, pick.board);
+    store.set('nlh-mtt-board', board); FENTRY = pick;
+    return load(st, pick.file).then((d) => { D = d; index(d); return id && /^t/.test(id) ? loadTurn() : null; })
+      .then(() => go(id && BY[id] ? id : D.root));
+  }).catch(() => { $('grid').innerHTML = '<div class="loading">フロップのデータを読み込めませんでした。</div>'; });
+}
+function setStack(st, id) {
+  if (view === 'flop') return openFlop(st, board, null);
+  stack = st;
+  return load(st).then((d) => { D = d; index(d); go(id && BY[id] ? id : (spot && BY[spot.id] ? spot.id : d.root)); })
+    .catch(() => { $('grid').innerHTML = '<div class="loading">このスタックのデータを読み込めませんでした。</div>'; });
+}
+
+// ---------- 操作 ----------
+$('abar').addEventListener('click', (e) => {
+  const tc = e.target.closest('.tc[data-pick]');
+  if (tc) { const [sid, a] = tc.dataset.pick.split(':'); pickTurn(sid, Number(a)); return; }
+  const b = e.target.closest('.ab');
+  if (!b) { const c = e.target.closest('.card[data-go]'); if (c && c.dataset.go !== spot.id) go(c.dataset.go); return; }
+  if (b.disabled) return;
+  const s = BY[b.dataset.sid], a = Number(b.dataset.a);
+  const nx = s.next[a];
+  if (nx) { go(nx); return; }
+  if (view === 'flop' && s.street !== 'turn' && /ターンへ/.test(s.end[a] || '') && FENTRY && FENTRY.turn) { pickTurn(s.id, a); return; }
+  go(s.id);
+  endNote = { a, text: s.end[a] || '' };
+  abar();
+});
+const setMode = (m) => { mode = m; document.querySelectorAll('.modes button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.m === m)); store.set('nlh-mtt-mode', m); if (spot) grid(); };
+document.querySelectorAll('.modes').forEach((el) => el.addEventListener('click', (e) => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); }));
+const stackBtns = () => STACKS.map((s) => `<button type="button" data-s="${s}" aria-pressed="${s === stack}">${s}<small>BB</small></button>`).join('');
+// はじめの画面とソルバーの画面は完全に切り替える（同時には出さない）。戻る操作ではじめの画面に戻れる
+const setShown = (id, on) => { const el = $(id); el.hidden = !on; el.style.display = on ? '' : 'none'; };
+const showViewer = () => { if (!$('viewer').hidden) return; setShown('landing', false); setShown('viewer', true); scrollTo(0, 0); };
+const showLanding = () => { setShown('viewer', false); setShown('landing', true); $('lstacks').innerHTML = stackBtns(); scrollTo(0, 0); };
+$('lstacks').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; try { history.pushState(null, '', `#s${b.dataset.s}-rfi-UTG`); } catch (err) {} showViewer(); view = 'pre'; setStack(Number(b.dataset.s), 'rfi-UTG'); });
+const openSettings = () => { $('dstacks').innerHTML = stackBtns(); setMode(mode); try { $('settings').showModal(); } catch (err) { $('settings').setAttribute('open', ''); } };
+$('gear').addEventListener('click', openSettings);
+$('stackchip').addEventListener('click', openSettings);
+$('dstacks').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; setStack(Number(b.dataset.s), spot && spot.id); $('dstacks').innerHTML = stackBtns(); $('settings').close(); });
+$('home').addEventListener('click', () => { $('settings').close(); showLanding(); try { history.replaceState(null, '', location.pathname); } catch (err) {} });
+$('views').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === view) return;
+  if (b.dataset.v === 'flop') openFlop(stack, board || store.get('nlh-mtt-board'), null);
+  else { view = 'pre'; setStack(stack, null); }
+});
+$('boards').addEventListener('click', (e) => {
+  if (e.target.closest('button[data-pickb]')) { bpick = []; picking = null; showBoardPicker(); return; }
+  const b = e.target.closest('button[data-b]'); if (b && b.dataset.b !== board) openFlop(stack, b.dataset.b, null);
+});
+$('grid').addEventListener('click', (e) => {
+  const bc = e.target.closest('.tpick button[data-bc]');
+  if (bc && bpick) {
+    const cd = bc.dataset.bc; bpick = bpick.includes(cd) ? bpick.filter((x) => x !== cd) : bpick.concat(cd);
+    if (bpick.length < 3) { showBoardPicker(); return; }
+    const b = bpick.join(''); bpick = null; openFlop(stack, b, null); return;
+  }
+  const tb = e.target.closest('.tpick button[data-t]'); if (tb) { if (tb.dataset.t) go(tb.dataset.t); return; } const h = e.target.closest('.c')?.dataset.h; if (!h || !spot) return; popOpen = !(popOpen && hand === h); hand = h; grid(); detail(); });
+$('grid').addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const c = e.target.closest('.c'); const h = c?.dataset.h; if (!h || h === hand || !spot || picking) return;
+  if (popOpen) return;
+  hand = h;
+  document.querySelectorAll('.c.sel').forEach((x) => x.classList.remove('sel'));
+  c.classList.add('sel');
+});
+document.body.appendChild($('pop'));
+$('popx').addEventListener('click', () => { popOpen = false; detail(); });
+document.addEventListener('click', (e) => { if (popOpen && e.target.isConnected && !e.target.closest('#pop') && !e.target.closest('#grid .c')) { popOpen = false; detail(); } });
+addEventListener('resize', () => { if (popOpen) detail(); });
+$('sumacts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.i); filter = filter === i ? null : i; grid(); summary(); });
+addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('select')) return;
+  if (e.key === 'Escape' && popOpen) { popOpen = false; detail(); return; }
+  if (e.key === 'Backspace' || e.key === 'ArrowLeft') { const p = PARENT[spot && spot.id]; if (p) { e.preventDefault(); go(p[0]); } }
+});
+addEventListener('popstate', () => { if (!location.hash) showLanding(); });
+addEventListener('hashchange', () => {
+  if (!location.hash) { showLanding(); return; }
+  const f = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6,10})-(.+)$/);
+  if (f) { showViewer(); if (view !== 'flop' || Number(f[1]) !== stack || f[2] !== board) openFlop(Number(f[1]), f[2], f[3]); else if (f[3] !== (spot && spot.id)) go(f[3], false); return; }
+  const m = location.hash.match(/^#s(\d+)-(.+)$/); if (!m) return;
+  showViewer();
+  if (view !== 'pre') { view = 'pre'; setStack(Number(m[1]), m[2]); return; }
+  if (Number(m[1]) !== stack) setStack(Number(m[1]), m[2]); else if (m[2] !== (spot && spot.id)) go(m[2], false);
+});
+addEventListener('claude:export', (e) => {
+  if (!spot) return;
+  e.detail.setRows('#grid', HANDS.map((h) => {
+    const row = { 'ハンド': h, 'コンボ': nComb(h), '届く割合': pct(reachOf(spot, h)) };
+    freqOf(spot, h).forEach((v, i) => (row[spot.actions[i].label + (spot.actions[i].size ? ' ' + spot.actions[i].size : '')] = pct(v)));
+    const ev = evOf(spot, h); if (ev) row['EV(bb)'] = fmtN(ev.node);
+    return row;
+  }));
+});
+
+mode = store.get('nlh-mtt-mode') === 'ev' ? 'ev' : 'strat'; setMode(mode);
+const m0 = location.hash.match(/^#s(\d+)-(.+)$/);
+const last = (store.get('nlh-mtt-last') || '').match(/^s(\d+)-/);
+if (last && STACKS.includes(Number(last[1]))) stack = Number(last[1]);
+const f0 = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6,10})-(.+)$/);
+if (f0 && STACKS.includes(Number(f0[1]))) { showViewer(); openFlop(Number(f0[1]), f0[2], f0[3]); }
+else if (m0 && STACKS.includes(Number(m0[1]))) { showViewer(); setStack(Number(m0[1]), m0[2]); }
+else $('lstacks').innerHTML = stackBtns();
+}
+</script>
+</body>
+</html>

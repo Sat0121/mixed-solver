@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>チャイポ ソルバー</title>
+<meta name="description" content="プログレッシブ・パイナップルのオープンフェイス・チャイニーズポーカー（チャイポ）のトレーニングツール。トップページで「対戦形式」と「場面判断」を選ぶ。対戦形式はAIの相手1〜2人と実戦形式で配られたカードをドラッグかタップで置き、毎巡ソルバーの最善手と比べて採点し、ハンド後はアニメーションで1巡ずつ振り返れる。場面判断は自分と相手の盤面を入れて「この盤面でどう置くべきか」を計算し、ファンタジーランドの最善配置も出せる。スマホの1画面に収まるレイアウトで、ライトとダークに対応。">
+<meta name="theme-color" content="#e6e6e3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <button id="nav-back" class="icon-btn" type="button" aria-label="トップに戻る" hidden><span data-icon="back"></span></button>
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><span data-icon="versus"></span></span>
+    <h1 id="page-title">チャイポ</h1>
+  </div>
+  <button id="open-settings" class="icon-btn" type="button" aria-label="設定"><span data-icon="settings"></span></button>
+</header>
+
+<main>
+  <!-- トップページ -->
+  <section id="view-home" class="view home">
+    <div class="hero">
+      <p class="eyebrow">Progressive Pineapple OFC</p>
+      <h2>今日はどっちで<br>練習する？</h2>
+    </div>
+    <div class="mode-grid">
+      <button class="mode-card" type="button" data-go="practice">
+        <span class="mc-ic"><span data-icon="versus"></span></span>
+        <span class="mc-text">
+          <span class="mc-title">対戦形式</span>
+          <span class="mc-sub">AIの相手と実戦。置くたびにAIのおすすめと比べて採点します</span>
+        </span>
+        <span class="mc-meta" id="home-play-meta"></span>
+        <span class="mc-go"><span data-icon="chevron"></span></span>
+      </button>
+      <button class="mode-card" type="button" data-go="turn">
+        <span class="mc-ic"><span data-icon="target"></span></span>
+        <span class="mc-text">
+          <span class="mc-title">場面判断</span>
+          <span class="mc-sub">「この盤面でどう置く？」自分と相手の盤面を入れて最善手を計算します</span>
+        </span>
+        <span class="mc-meta"><span class="pill">盤面</span><span class="pill">ファンタジー</span></span>
+        <span class="mc-go"><span data-icon="chevron"></span></span>
+      </button>
+    </div>
+    <div class="tiles" id="home-stats"></div>
+  </section>
+
+  <!-- 対戦形式 -->
+  <section id="view-practice" class="view" hidden>
+    <div class="status glass" id="p-status">
+      <span class="street" id="p-street"></span>
+      <span class="dots" id="p-dots" aria-hidden="true"></span>
+      <span class="score" id="p-score"></span>
+      <button id="p-history-btn" class="icon-btn sm" type="button" aria-label="成績と採点"><span data-icon="clock"></span></button>
+      <button id="p-new" class="icon-btn sm" type="button" data-newhand aria-label="配り直す"><span data-icon="refresh"></span></button>
+    </div>
+    <div class="opps" id="p-opps"></div>
+    <div class="latest glass" id="p-latest"></div>
+    <div class="board mine glass" id="p-board"></div>
+    <div class="tray glass" id="p-tray">
+      <div class="zone hand" id="p-hand-zone" data-drop-hand>
+        <div class="zone-head">
+          <span class="hint" id="p-hand-lbl">配られたカード</span>
+          <span class="sortbar" id="p-sort" hidden><button type="button" class="pill-btn xs" data-sort="rank">小さい順</button><button type="button" class="pill-btn xs" data-sort="suit">スート順</button></span>
+        </div>
+        <div class="slots" id="p-hand"></div>
+      </div>
+      <div class="zone discard" id="p-discard" data-drop-discard hidden>
+        <span class="hint">捨て</span>
+        <div class="slots" id="p-discard-slot"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="p-reset-move" class="pill-btn" type="button"><span data-icon="undo"></span>置き直す</button>
+      <button id="p-confirm" class="primary" type="button"><span class="ok"><span data-icon="check"></span></span>確定</button>
+    </div>
+    <aside class="sheet side" id="p-log-sheet" hidden>
+      <div class="sheet-head"><b>成績とこのハンドの採点</b><button type="button" class="icon-btn sm" data-close="p-log-sheet" aria-label="閉じる"><span data-icon="close"></span></button></div>
+      <div class="chips" id="p-stats"></div>
+      <div id="p-log" class="results"></div>
+    </aside>
+    <div class="sheet" id="p-result" hidden></div>
+    <div class="replay" id="p-replay" hidden></div>
+  </section>
+
+  <!-- 場面判断: 盤面とファンタジーの切り替え -->
+  <nav class="seg glass" id="spot-tabs" role="tablist" hidden>
+    <button id="tab-turn" role="tab" aria-selected="true" type="button"><span data-icon="target"></span>盤面</button>
+    <button id="tab-fl" role="tab" aria-selected="false" type="button"><span data-icon="layers"></span>ファンタジー</button>
+  </nav>
+
+  <!-- 場面判断（盤面） -->
+  <section id="view-turn" class="view" hidden>
+    <div class="opps" id="t-opps"></div>
+    <div class="board mine glass" id="board">
+      <div class="row" data-zone="top"><span class="rl">上</span><div class="slots"></div><small class="nm" id="name-top"></small></div>
+      <div class="row" data-zone="middle"><span class="rl">中</span><div class="slots"></div><small class="nm" id="name-middle"></small></div>
+      <div class="row" data-zone="bottom"><span class="rl">下</span><div class="slots"></div><small class="nm" id="name-bottom"></small></div>
+    </div>
+    <div class="twozones">
+      <div class="zone glass" data-zone="drawn"><span class="hint" id="drawn-hint">配られたカード（初手は5枚）</span><div class="slots"></div></div>
+      <div class="zone glass dead" data-zone="dead"><span class="hint">自分の捨て札</span><div class="slots"></div></div>
+    </div>
+  </section>
+
+  <!-- 場面判断（ファンタジー） -->
+  <section id="view-fl" class="view" hidden>
+    <div class="zone glass fl" data-zone="fl">
+      <span class="hint" id="fl-hint">ファンタジーの手札（14〜17枚）</span>
+      <div class="slots"></div>
+    </div>
+  </section>
+
+  <!-- 場面判断のカード入力 -->
+  <div id="input-tools" class="tools" hidden>
+    <p id="msg" class="msg" role="status"></p>
+    <div class="palette glass" id="palette" aria-label="カードを選ぶ"></div>
+    <div class="actions">
+      <button id="undo" class="pill-btn" type="button"><span data-icon="undo"></span>1枚戻す</button>
+      <button id="clear" class="pill-btn" type="button"><span data-icon="trash"></span>クリア</button>
+      <button id="solve" class="primary" type="button"><span class="ok"><span data-icon="spark"></span></span><span id="solve-label">計算する</span></button>
+    </div>
+  </div>
+
+  <!-- 計算結果（重ねて表示） -->
+  <aside class="sheet" id="results-sheet" hidden>
+    <div class="sheet-head"><b id="results-title">計算結果</b><button type="button" class="icon-btn sm" data-close="results-sheet" aria-label="閉じる"><span data-icon="close"></span></button></div>
+    <div class="board" id="fl-board" hidden>
+      <div class="row"><span class="rl">上</span><div class="slots" id="fl-top"></div><small class="nm" id="fl-name-top"></small></div>
+      <div class="row"><span class="rl">中</span><div class="slots" id="fl-middle"></div><small class="nm" id="fl-name-middle"></small></div>
+      <div class="row"><span class="rl">下</span><div class="slots" id="fl-bottom"></div><small class="nm" id="fl-name-bottom"></small></div>
+      <div class="row"><span class="rl">捨</span><div class="slots" id="fl-discard"></div></div>
+    </div>
+    <div id="results" class="results"></div>
+  </aside>
+
+  <!-- 設定 -->
+  <aside class="sheet" id="settings" hidden>
+    <div class="sheet-head"><b>設定</b><button type="button" class="icon-btn sm" data-close="settings" aria-label="閉じる"><span data-icon="close"></span></button></div>
+    <div class="opts">
+      <label>相手の人数
+        <select id="opt-opp"><option value="1">1人</option><option value="2">2人</option></select>
+      </label>
+      <label>ジョーカー
+        <select id="opt-jokers"><option value="0">なし</option><option value="1">1枚</option><option value="2" selected>2枚</option></select>
+      </label>
+      <label>計算の深さ
+        <select id="opt-depth"><option value="100">速い</option><option value="200" selected>標準</option><option value="600">じっくり（遅い）</option></select>
+      </label>
+      <label>AIのおすすめ（対戦形式）
+        <select id="opt-reco"><option value="after">置いてすぐ見る</option><option value="end">ハンドが終わってから振り返る</option><option value="before">最初から見る（置く前）</option></select>
+      </label>
+      <label>相手AIの強さ
+        <select id="opt-ai"><option value="0">弱い（学習前のAI）</option><option value="30" selected>普通（学習AI）</option><option value="120">強い（学習AI＋先読み）</option></select>
+      </label>
+      <label>ファンタジー継続のルール
+        <select id="opt-flstay"><option value="keep">入ったときの枚数を引き継ぐ</option><option value="14">一律14枚（前のルール）</option></select>
+      </label>
+      <label>表示
+        <select id="opt-theme"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select>
+      </label>
+    </div>
+    <p class="note">ルール: プログレッシブ・パイナップル（QQ=14、KK=15、AA=16、トリップス=17枚。継続は上段トリップスか下段フォーカード以上。継続の枚数は「入ったときの枚数を引き継ぐ」か「一律14枚」を選べ、AIもルールに合わせたものを使います）。精算は1-6方式。AIのおすすめと相手AIは、1000点持ち・30ハンドの勝負（相手1〜2人、ジョーカー1〜2枚）の自己対戦で、勝負全体の利益が大きくなるように学習したモデルで盤面を評価し（継続のルールごとに別のモデル。ファンタジーの価値も実際に測った値）、次に来るカードを先読みして選びます（4巡目と最終は全通りを数えた正確な値）。相手の盤面のカードは山から除いて計算します。</p>
+  </aside>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
