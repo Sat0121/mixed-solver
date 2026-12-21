@@ -1,0 +1,15 @@
+/* スタイリッシュ版トップ案の共通部分（開いたソルバーの画面、背景のスライド） */
+.slide{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform,opacity}
+.runbar{position:fixed;top:0;left:0;right:0;z-index:20;display:none;align-items:center;gap:10px;padding:10px 14px;
+  background:color-mix(in srgb,var(--bg1) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.run-on .runbar{display:flex}
+body.run-on .home{display:none!important}
+.runbar .rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;text-decoration:none;color:var(--ink)}
+.runbar .rb .ic{width:20px;height:20px}
+.runbar b{flex:1;font:700 17px "Space Grotesk","Noto Sans JP",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run{padding:66px 10px 10px}
+.frame{height:calc(100svh - 76px);min-height:420px}
+.fallback{height:100%;display:grid;place-items:center}
+.fallback .go{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:999px;background:var(--pill);color:var(--pill-ink);font-weight:800;text-decoration:none}
+.fallback .go .ic{width:18px;height:18px}
+.soon{opacity:.42}

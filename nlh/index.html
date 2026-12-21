@@ -480,7 +480,7 @@ function render() {
   }
   $('fmt').innerHTML = `9max · トーナメント · BBアンティ${esc(m.ante)}bb · オープン${esc(m.open)}bb · <b>ソルバー（chipEV）</b>`;
   const last = (m.deltas || []).slice(-1)[0];
-  $('srcnote').textContent = `${stack}BB・全員同スタック。約${Math.round(m.iterations / 1e6)}00万ハンドの自己対戦（MCCFR）で学習${last ? `し、最後の世代での戦略の変化は平均 ${(last * 100).toFixed(1)}%` : ''}。フラットの後ろの席はフォールドかオールインのみ（ポストフロップは必ず2人）。${/simplified/.test(m.model || '') ? '戦略は簡略化していて、各ハンドは1つの行動か、2つの行動を50%ずつのどちらかです。' : ''}${/postflop-solved/.test(m.model || '') ? 'フロップ以降の値は、代表的なフロップをポストフロップソルバーで解いた結果（手ごとの実現率）で計算しています。' : 'フロップ以降の値は近似で計算しています。'}EVはハンド開始時からのチップ増減（bb）。`;
+  $('srcnote').textContent = `${stack}BB・全員同スタック。約${Math.round(m.iterations / 1e6)}00万ハンドの自己対戦（MCCFR）で学習${last ? `し、最後の世代での戦略の変化は平均 ${(last * 100).toFixed(1)}%` : ''}。${/3way/.test(m.model || '') ? 'オープンにコールが入ったあとも、後ろの1人はコールして3人でフロップへ行けます（4人目以降はフォールドかオールインのみ）。3人のポットのフロップ以降の値は、勝率と席・手による近似です。' : 'フラットの後ろの席はフォールドかオールインのみ（ポストフロップは必ず2人）。'}${/simplified/.test(m.model || '') ? '戦略は簡略化していて、各ハンドは1つの行動か、2つの行動を50%ずつのどちらかです。' : ''}${/postflop-solved/.test(m.model || '') ? 'フロップ以降の値は、代表的なフロップをポストフロップソルバーで解いた結果（手ごとの実現率）で計算しています。' : 'フロップ以降の値は近似で計算しています。'}EVはハンド開始時からのチップ増減（bb）。`;
   $('stitle').textContent = spot.title || spot.id;
   $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
   $('stackchip').textContent = `${stack}BB`;

@@ -91,18 +91,6 @@
       } },
   ];
 
-  // トップページには出さない種目（ソルバーのページの背景だけで使う）
-  const EXTRA = {
-    super: { id: "super", name: "スーパーホールデム", en: "NL Super Hold'em", icon: "holdem",
-      fit: [6.0, 5.2],
-      cards: () => {
-        const xs = row(3, 0.78), bx = row(5, 1.08);
-        return [...["As", "Kh", "Qd"].map((c, i) => deal(c, xs[i], 1.45 + Math.abs(i - 1) * 0.08, (i - 1) * 9, i * 0.08)),
-          ...["Jc", "Ts", "9s"].map((c, i) => deal(c, bx[i], -0.55, 0, 0.32 + i * 0.07)),
-          deal("2c", bx[3], -0.55, 0, 0.64), deal("7d", bx[4], -0.55, 0, 0.82)];
-      } },
-  };
-
   // ---- 3Dのカード ----
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const KEYS = ["x", "y", "z", "rx", "ry", "rz", "o"];
@@ -156,5 +144,26 @@
   }
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  window.SCN = { GAMES, EXTRA, URL, ICON, svg, mount, reduce };
+  // Super Hold'em の配り（手札3枚と場の5枚）。トップの種目一覧には入れず、アニメーションだけに使う
+  // トップページには出さない種目（ソルバーのページの背景だけで使う）
+  const EXTRA = {
+    super: { id: "super", name: "スーパーホールデム", en: "NL Super Hold'em", icon: "holdem",
+      fit: [6.0, 5.2],
+      cards: () => {
+        const xs = row(3, 0.78), bx = row(5, 1.08);
+        return [...["As", "Kh", "Qd"].map((c, i) => deal(c, xs[i], 1.45 + Math.abs(i - 1) * 0.08, (i - 1) * 9, i * 0.08)),
+          ...["Jc", "Ts", "9s"].map((c, i) => deal(c, bx[i], -0.55, 0, 0.32 + i * 0.07)),
+          deal("2c", bx[3], -0.55, 0, 0.64), deal("7d", bx[4], -0.55, 0, 0.82)];
+      } },
+  };
+
+  const SUPER = { id: "super", name: "Super Hold'em", en: "NL Super Hold'em", icon: "holdem", url: URL.super, solver: "NL Super Hold'em",
+    fit: [6.0, 5.2],
+    cards: () => {
+      const xs = row(5, 1.08);
+      return [deal("As", -0.95, 1.5, -10, 0.0), deal("Kh", 0, 1.42, 0, 0.07), deal("Qd", 0.95, 1.5, 10, 0.14),
+        ...["Jc", "Ts", "9s"].map((c, i) => deal(c, xs[i], -0.45, 0, 0.36 + i * 0.07)),
+        deal("2c", xs[3], -0.45, 0, 0.66), deal("7d", xs[4], -0.45, 0, 0.84)];
+    } };
+  window.SCN = { GAMES, EXTRA, URL, ICON, svg, mount, reduce, SUPER };
 })();
