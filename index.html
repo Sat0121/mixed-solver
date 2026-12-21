@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#e6e7e4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
 <title>MIXED Solver</title>
-<meta name="description" content="自作したポーカー系ソルバーをまとめたトップページ「MIXED Solver」。上は大きな「MIXED Solver」の文字の上でトランプの3Dの配りが種目ごとに自動で切り替わり、下にHold'em・Omaha・Draw・Stud・OFCの大きな種目のタイルが並ぶ。種目を押すと画面が切り替わり、NLHやNL Super Hold'em、2-7 / Badugi、Pineapple OFCなどの詳しい種目を選んでソルバーを開く。説明文はなく、アイコンと名前だけ。グレーのすりガラスにライムのアクセント。">
+<meta name="description" content="自作したポーカー系ソルバーをまとめたトップページ「MIXED Solver」。上は大きなMIXEDとSolverの文字のあいだの帯で各種目の配りのアニメが自動で切り替わり、切り替わるたびに文字が6種類の動きを順番にして止まる。下のHold'em・Omaha・Draw・Stud・OFCのタイルから種目を選び、各ソルバーを開く。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
@@ -18,16 +18,58 @@ h1,h2,h3,.disp{font-family:var(--disp)}
 .home,.catview{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
 body.run-on .catview{display:none!important}
 body.in-cat .home{display:none}
-/* 上: 大きな文字の上で配る */
-.hero{position:relative;height:min(76svh,680px);display:grid;grid-template-rows:auto 1fr auto;padding:0 4px}
+/* 上: 2行の文字のあいだの帯で配る */
+.hero{position:relative;padding:2px 2px 0}
+.head{display:flex;justify-content:space-between;align-items:center}
 .logo{width:34px;height:34px;border-radius:11px}
-.mark{position:relative;z-index:1;margin:14px 0 0 -.03em;font:var(--dw) clamp(88px,29vw,300px)/.84 var(--disp);letter-spacing:-.06em;
-  color:transparent;-webkit-text-stroke:1.5px light-dark(rgba(29,31,34,.22),rgba(236,236,234,.2))}
-.mark b{display:block;font-weight:var(--dw);color:var(--ink);-webkit-text-stroke:0}
-.hero .stage{position:absolute;inset:20% -14px 9%;perspective:1200px;perspective-origin:50% 30%;transform-style:preserve-3d;z-index:2;pointer-events:none}
-.sub{position:relative;z-index:3;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:10px}
-.sub b{font:var(--dw) 20px var(--disp);}
-.sub span{font:500 14px var(--disp);color:var(--sub)}
+.head b{font:700 14px var(--disp);color:var(--sub);letter-spacing:.08em}
+.l1,.l2{margin:0;font:var(--dw) clamp(88px,29vw,300px)/.8 var(--disp);letter-spacing:-.06em;white-space:nowrap}
+.l1{margin:10px 0 0 -.04em}
+.l2{margin:0 0 0 -.04em;text-align:right}
+.band{position:relative;margin:12px 0;height:min(34svh,330px);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);overflow:hidden}
+.band .stage{position:absolute;inset:4% 0 4%;perspective:1100px;perspective-origin:50% 30%;transform-style:preserve-3d;pointer-events:none}
+.band #name{position:absolute;left:0;bottom:8px;font:600 13px var(--disp);color:var(--sub)}
+:root{--s-l:light-dark(#8fb300,#d4f13c)}
+.l1,.l2{line-height:0}
+.l1 svg,.l2 svg{width:calc(clamp(88px,29vw,300px) * var(--w));height:auto;overflow:visible}
+.l2 svg{margin-left:auto;display:block}
+.l1 text,.l2 text{font:700 100px var(--disp);fill:var(--ink);stroke:transparent;stroke-width:1.6;stroke-dasharray:900;stroke-dashoffset:0;paint-order:stroke;transform-box:fill-box;transform-origin:50% 55%}
+.l1 .ms,.l2 .ms{letter-spacing:-6px;visibility:hidden}
+.l2 .ms{text-anchor:end}
+/* 種目が切り替わるたびに6種類の動きを順番に使う */
+/* 1: 1文字ずつライムの線で描いてから塗る */
+.m0 .c{animation:drw 1.5s cubic-bezier(.5,0,.3,1) calc(var(--i) * 120ms) both}
+.l2.m0 .c{animation-delay:calc(.45s + var(--i) * 120ms)}
+@keyframes drw{0%{stroke-dashoffset:900;fill-opacity:0;stroke:var(--s-l)}60%{stroke-dashoffset:0;fill-opacity:0;stroke:var(--s-l)}100%{stroke-dashoffset:0;fill-opacity:1;stroke:transparent}}
+/* 2: 下からせり上がる */
+.m1 svg{clip-path:inset(-40% -5% 18% -5%)}
+.m1 .c{animation:rise .8s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 60ms) both}
+.l2.m1 .c{animation-delay:calc(.3s + var(--i) * 60ms)}
+@keyframes rise{from{transform:translateY(110%)}}
+/* 3: 端から一気に塗って出す（先端にライムの線） */
+.m2 svg{animation:wipeA 1s cubic-bezier(.7,0,.2,1) both}
+.l2.m2 svg{animation-name:wipeB;animation-delay:.3s}
+.m2 .bar{animation:barA 1s cubic-bezier(.7,0,.2,1) both}
+.l2.m2 .bar{animation-name:barB;animation-delay:.3s}
+@keyframes wipeA{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
+@keyframes wipeB{from{clip-path:inset(-10% 0 -10% 100%)}to{clip-path:inset(-10% 0 -10% 0)}}
+.bar{position:absolute;top:4%;bottom:4%;width:4px;border-radius:2px;background:var(--s-l);opacity:0;pointer-events:none}
+@keyframes barA{0%{left:0;opacity:1}99%{left:calc(100% - 4px);opacity:1}100%{opacity:0}}
+@keyframes barB{0%{left:calc(100% - 4px);opacity:1}99%{left:0;opacity:1}100%{opacity:0}}
+/* 4: 1文字ずつ縦にめくる（めくる途中だけライム） */
+.m3 .c{animation:flip .7s cubic-bezier(.3,.7,.2,1) calc(var(--i) * 70ms) both}
+.l2.m3 .c{animation-delay:calc(.3s + var(--i) * 70ms)}
+@keyframes flip{0%{transform:scaleY(1)}45%{transform:scaleY(0);fill:var(--s-l)}55%{transform:scaleY(0);fill:var(--s-l)}100%{transform:scaleY(1)}}
+/* 5: 文字がばらばらの順にふわっと浮かぶ（一瞬ライムの線） */
+.m4 .c{animation:pop .7s ease-out var(--r) both}
+@keyframes pop{0%{fill-opacity:0;stroke:var(--s-l);stroke-dashoffset:0}55%{fill-opacity:.2;stroke:var(--s-l)}100%{fill-opacity:1;stroke:transparent}}
+/* 6: 横から滑り込んで揃う */
+.m5 .c{animation:slide .8s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 55ms) both}
+.l2.m5 .c{animation-name:slideR;animation-delay:calc(.3s + var(--i) * 55ms)}
+@keyframes slide{from{transform:translateX(-70%);opacity:0}}
+@keyframes slideR{from{transform:translateX(70%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.l1 *,.l2 *{animation:none!important}}
+.l1,.l2{position:relative}
 /* タイル */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
 #grid>.tile:last-child{grid-column:span 2;aspect-ratio:2.05/1.08}
@@ -64,10 +106,13 @@ body.in-cat .home{display:none}
 <body>
 <div class="home" id="top">
   <section class="hero">
-    <span class="logo" id="logo"></span>
-    <h1 class="mark">MIXED<b>Solver</b></h1>
-    <div class="stage" id="stage" aria-hidden="true"></div>
-    <div class="sub"><b id="cnt"></b><span id="name"></span></div>
+    <div class="head"><span class="logo" id="logo"></span><b id="cnt"></b></div>
+    <h1 class="l1" aria-label="MIXED Solver">MIXED</h1>
+    <div class="band">
+      <div class="stage" id="stage" aria-hidden="true"></div>
+      <span id="name"></span>
+    </div>
+    <p class="l2" aria-hidden="true">Solver</p>
   </section>
   <div class="grid" id="grid"></div>
 </div>
@@ -153,6 +198,31 @@ body.in-cat .home{display:none}
   addEventListener("hashchange", route);
   route();
 }
+</script>
+<script>
+  // 番号は「01」だけにする
+  new MutationObserver(() => { const c = document.getElementById("cnt"); const v = c.textContent.split(" / ")[0]; if (c.textContent !== v) c.textContent = v; })
+    .observe(document.getElementById("cnt"), { childList: true, characterData: true, subtree: true });
+</script>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  // 1文字ずつ別の text にして、文字ごとに動かせるようにする
+  const mk = (el, word, w) => { el.style.setProperty("--w", w);
+    const x = el.classList.contains("l2") ? w * 100 : 0;
+    el.innerHTML = `<svg viewBox="0 -78 ${w * 100} 98" aria-hidden="true"><text class="ms" x="${x}" y="0">${word}</text>${[...word].map((c, i) => `<text class="c" y="0" style="--i:${i}">${c}</text>`).join("")}</svg><span class="bar"></span>`;
+    return el; };
+  const place = (el) => { const ms = el.querySelector(".ms"); el.querySelectorAll(".c").forEach((t, i) => { try { t.setAttribute("x", ms.getStartPositionOfChar(i).x.toFixed(2)); } catch (e) {} }); };
+  const l1 = mk(document.querySelector(".l1"), "MIXED", 2.72), l2 = mk(document.querySelector(".l2"), "Solver", 2.7);
+  place(l1); place(l2);
+  if (document.fonts) document.fonts.ready.then(() => { place(l1); place(l2); });
+  const before = (m) => { if (m === "m4") document.querySelectorAll(".l1 .c,.l2 .c").forEach((s) => s.style.setProperty("--r", (Math.random() * .9).toFixed(2) + "s")); };
+  const ALL = ["m0", "m1", "m2", "m3", "m4", "m5"];
+  let k = 0;
+  const go = () => { const m = ALL[k++ % ALL.length]; before(m); [l1, l2].forEach((l) => { l.classList.remove(...ALL); void l.offsetWidth; l.classList.add(m); }); };
+  go();
+  new MutationObserver(go).observe(document.getElementById("name"), { childList: true, characterData: true, subtree: true });
+})();
 </script>
 </body>
 </html>
