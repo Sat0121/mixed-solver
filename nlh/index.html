@@ -70,7 +70,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .srow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
 .btn{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;background:var(--empty);cursor:pointer}
 .btn.pri{background:var(--lime);color:#14180a}
-.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--empty);border-radius:999px;padding:4px;width:100%;max-width:360px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--empty);border-radius:999px;padding:4px;width:100%;max-width:480px}
 .views button{border:0;border-radius:999px;min-height:40px;background:transparent;font-weight:700;font-size:15px;cursor:pointer}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
 .boards{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px}
@@ -138,6 +138,108 @@ main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outline-offset:2px}
 @media(max-width:600px){.app{padding-top:12px}.board{padding:5px;border-radius:14px}.grid{gap:1.5px}.c{border-radius:3px}.c span{padding:2px 0 0 2px}.c em{display:none}.pane{padding:14px}}
 @media(prefers-reduced-motion:no-preference){.c .f{transition:height .18s}.c{transition:opacity .15s}}
+/* ---------- トレーナー ---------- */
+:root{--cface:light-dark(#FBFAF7,#20242C);--cedge:light-dark(#DCD8CE,#353B47);--ks:light-dark(#1D2027,#E8E6E1);--kh:light-dark(#CC3535,#FF6B6B);--kd:light-dark(#2160C4,#5B9BFF);--kc:light-dark(#17663A,#3DBE74)}
+.lbtns{display:flex;gap:8px;flex-wrap:wrap}
+.eqv{padding:16px;display:grid;gap:12px}
+.eqh h2{font:700 22px/1.2 "Space Grotesk","Noto Sans JP",sans-serif;margin:0 0 4px}
+.eqbtns{display:flex;gap:8px;flex-wrap:wrap}
+.backb{border:0;border-radius:999px;width:44px;height:44px;background:var(--empty);font:700 20px/1 "Space Grotesk",sans-serif;cursor:pointer;align-self:center;flex:none}
+.tset{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.tset .slab{margin:0;min-width:5em}
+.tchips{display:flex;gap:6px;flex-wrap:wrap}
+.tchips button{border:0;border-radius:999px;min-height:36px;padding:0 12px;background:var(--empty);font-weight:700;font-size:14px;cursor:pointer}
+.tchips button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.tscore{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.tscore b{color:var(--ink);font:700 18px "Space Grotesk",sans-serif}
+.trset{display:grid;gap:12px}
+.trplay{display:flex;flex-direction:column;gap:6px;height:calc(100dvh - 38px);min-height:480px}
+.tbar{display:flex;align-items:center;gap:10px;font-size:14px;flex:none}
+.tbar .backb{width:40px;height:40px}
+.tbar span{color:var(--mut)}
+.tbar b{color:var(--ink)}
+.tsc{margin-left:auto}
+.tfelt{flex:1 1 auto;min-height:240px;position:relative;container-type:size}
+.felt6{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--far:.76;width:min(100cqw,100cqh * var(--far));height:min(100cqh,100cqw / var(--far))}
+@container (min-aspect-ratio:1.15){.felt6{--far:1.75}}
+.rail6{position:absolute;inset:13% 11%;border-radius:9999px;
+  background:radial-gradient(ellipse at 50% 40%,light-dark(rgba(255,255,255,.8),rgba(52,57,66,.78)),light-dark(rgba(226,229,234,.72),rgba(30,33,39,.78)));
+  border:1px solid var(--edge);box-shadow:inset 0 0 0 8px light-dark(rgba(255,255,255,.45),rgba(255,255,255,.04)),inset 0 0 0 9px color-mix(in srgb,var(--lime) 55%,transparent),0 12px 40px rgba(0,0,0,.12)}
+.fc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;display:grid;gap:2px;width:50%}
+.fc .fp{font:700 clamp(13px,4cqmin,20px)/1.1 "Space Grotesk",sans-serif}
+.fc small{font-size:clamp(9px,2.3cqmin,11px);color:var(--mut)}
+.fc .toast{font-size:clamp(9px,2.4cqmin,12px);min-height:1.5em}
+.fc .toast b{background:var(--ink);color:var(--bg2);padding:1px 8px;border-radius:999px;font-weight:700}
+.s6{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;transition:opacity .4s}
+.s6 .plate{position:relative;z-index:1;display:flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(10px);font-size:clamp(9px,2.7cqmin,13px);white-space:nowrap;transition:box-shadow .2s}
+.s6 .ps{font-size:.9em;padding:0 5px;border-radius:999px;background:var(--ink);color:var(--bg2);font-weight:700}
+.s6.me .ps{background:var(--lime);color:#14180a}
+.s6 .st{color:var(--ink);font:700 1.05em "Space Grotesk",sans-serif;padding-left:5px;border-left:1px solid var(--edge)}
+.s6 .st small{font-size:.72em;font-weight:500;color:var(--mut);margin-left:1px}
+.s6 .dbtn{position:absolute;right:-1.05em;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:50%;background:#ffcf2e;color:#121212;border:2.5px solid #121212;font:800 1.05em/1 "Space Grotesk",sans-serif;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.45);z-index:2}
+.s6 .plate:has(.dbtn){padding-right:1.4em}
+.s6 .backs{order:-1;margin-bottom:calc(var(--bw) * -.5);display:flex;padding-left:calc(var(--bw) * .45);--bw:clamp(14px,4.6cqmin,26px)}
+.s6 .backs img{width:var(--bw);aspect-ratio:250/350;display:block;margin-left:calc(var(--bw) * -.45);filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.s6 .lab{font-size:clamp(9px,2.6cqmin,12px);font-weight:700;padding:0 7px;border-radius:999px;color:#fff;white-space:nowrap}
+.s6.fold{opacity:.35}
+.s6.folding{animation:fadeSeat .3s ease-out}
+.s6.folding .backs{animation:muck .35s ease-in forwards}
+.s6.acting .plate{box-shadow:0 0 0 3px var(--lime),0 0 14px color-mix(in srgb,var(--lime) 60%,transparent)}
+.s6.fresh .lab{animation:pop .3s}
+@keyframes fadeSeat{from{opacity:1}to{opacity:.35}}
+@keyframes muck{to{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.b6{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font:700 clamp(9px,2.5cqmin,12px) "Space Grotesk",sans-serif;padding:1px 6px 1px 3px;border-radius:999px;background:color-mix(in srgb,var(--bg2) 70%,transparent);transition:left .35s,top .35s}
+.b6 .chip-dot{--cd:clamp(9px,2.6cqmin,13px);width:var(--cd);height:var(--cd);border-radius:50%;background:var(--lime);border:2.5px dashed #3f5a00;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.b6.fresh{animation:pop .3s}
+@media(prefers-reduced-motion:reduce){.s6,.s6 *,.b6{animation:none!important;transition:none!important}}
+.thand{flex:none;display:grid;justify-items:center;gap:4px}
+.hcards{display:flex;gap:6px;justify-content:center}
+.hrow{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,22px)}
+.mystack{display:flex;align-items:baseline;gap:3px;line-height:1}
+.mystack b{font:700 clamp(34px,7dvh,56px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.mystack b.ai{font-size:clamp(22px,4.5dvh,34px);color:var(--allin)}
+.mystack small{font:700 clamp(15px,2.6dvh,20px)/1 "Space Grotesk",sans-serif;color:var(--mut)}
+.pcard{display:block;height:clamp(56px,10dvh,96px);width:auto;aspect-ratio:250/350;filter:drop-shadow(0 2px 5px rgba(0,0,0,.25))}
+.pcard .cf{fill:var(--cface)}.pcard .ce{stroke:var(--cedge)}
+.pcard .k-s{fill:var(--ks);stroke:var(--ks)}.pcard .k-h{fill:var(--kh);stroke:var(--kh)}.pcard .k-d{fill:var(--kd);stroke:var(--kd)}.pcard .k-c{fill:var(--kc);stroke:var(--kc)}
+.pcard .gl{stroke:none}
+.thand small{color:var(--mut);font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tacts{display:flex;gap:8px;flex-wrap:wrap}
+.tacts button{border:0;border-radius:14px;min-height:52px;padding:0 14px;font:700 16px "Noto Sans JP",sans-serif;color:#fff;cursor:pointer;flex:1 1 120px}
+.tbot{flex:none;height:clamp(200px,30dvh,256px);display:flex;flex-direction:column;justify-content:flex-end;gap:6px;overflow:hidden}
+.tbot #tracts{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+.tbot #tracts.many{display:grid;grid-template-columns:1fr 1fr;align-content:end}
+.tbot #tracts.many button:last-child:nth-child(odd){grid-column:span 2}
+.tbot #tracts:empty,.tbot #trfb:empty{display:none}
+.tbot #tracts button{flex:1 1 0;max-height:68px;min-height:44px}
+.tbot #tracts.many button{min-height:48px}
+.tbot #trfb{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.tbot #trfb .fbc{flex:1 1 auto;min-height:0;overflow:auto;align-content:start}
+/* 2回目の判断中は前の答えを1行だけ上に残す（枠の高さは変えない） */
+.tbot #tracts:not(:empty) ~ #trfb{order:-1;flex:none}
+.tbot #tracts:not(:empty) ~ #trfb .rec,.tbot #tracts:not(:empty) ~ #trfb .rech{display:none}
+.tbot #trnext{width:100%;min-height:46px;flex:none}
+.fbc{display:grid;gap:4px;padding:10px 12px;border-radius:16px;background:var(--empty)}
+.fbc h3{margin:0;font:700 20px "Noto Sans JP",sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fbc h3 small{font-weight:400;color:var(--mut);font-size:14px}
+.fbc h3 .rech{margin-left:auto;font-size:12px;font-weight:700}
+.fbc .ok{color:var(--pos)}.fbc .ng{color:var(--neg)}.fbc .mix{color:var(--limeink)}
+.rec{display:grid;gap:3px}
+.rec:has(.rr:nth-child(5)) .rr{min-height:26px;padding:2px 8px;font-size:14px}.rec:has(.rr:nth-child(5)) .rr b{font-size:16px}
+.rr{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.4em auto;align-items:center;gap:10px;padding:4px 8px;min-height:32px;border-radius:12px;font-size:16px;opacity:.55}
+.rr.use{opacity:1}
+.rr.me{background:var(--empty);outline:2px solid var(--ink);outline-offset:-2px;opacity:1}
+.rr .rl{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;overflow:hidden}
+.rr .rl i{width:14px;height:14px;border-radius:4px;flex:none}
+.rr .rbar{height:12px;border-radius:999px;background:var(--empty);overflow:hidden}
+.rr .rbar span{display:block;height:100%;border-radius:999px}
+.rr b{font:700 20px "Space Grotesk",sans-serif;text-align:right}
+.rr small{font-size:13px;color:var(--mut);white-space:nowrap}
+@media(max-width:600px){.rr{grid-template-columns:minmax(0,7.4em) minmax(0,1fr) 3.2em auto;gap:8px;font-size:15px}.rr b{font-size:18px}.eqv{padding:12px}}
+body.playing #viewer>header{display:none}
+body.playing .app{padding-top:8px;padding-bottom:8px}
+body.playing #trv{padding:8px;border-radius:16px}
 </style>
 </head>
 <body>
@@ -146,7 +248,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outli
     <h1>NLH レンジ表</h1>
     <p class="lead">トーナメント向け・9maxのプリフロップをソルバーで解いた結果です。全員同じスタック、BBアンティ1bb、オープンは2bb。スタックを選ぶと、UTGの番から始まります。</p>
     <div class="sgrid" id="lstacks" role="group" aria-label="スタック（BB）"></div>
-    <p class="lnote">あとから右上の設定でいつでも変えられます。上の「フロップ」に切り替えると、代表的なフロップの戦略も見られます。</p>
+    <div class="lbtns"><button class="btn" id="ltr">トレーナーで練習する</button></div>
+    <p class="lnote">あとから右上の設定でいつでも変えられます。上の「フロップ」に切り替えると、代表的なフロップの戦略も見られます。「トレーナー」では、卓で場面とハンドが出て、行動を選ぶとソルバーの答えと比べられます。</p>
   </section>
 
   <div id="viewer" hidden>
@@ -155,16 +258,16 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outli
     <button class="chip" id="stackchip" aria-label="スタックを変える">20BB</button>
     <button class="gear" id="gear" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
     <div class="tag" id="fmt">9max · トーナメント · BBアンティ · <b>ソルバー</b></div>
-    <div class="views" id="views" role="group" aria-label="画面"><button data-v="pre" aria-pressed="true">プリフロップ</button><button data-v="flop" aria-pressed="false">フロップ</button></div>
+    <div class="views" id="views" role="group" aria-label="画面"><button data-v="pre" aria-pressed="true">プリフロップ</button><button data-v="flop" aria-pressed="false">フロップ</button><button data-v="tr" aria-pressed="false">トレーナー</button></div>
   </header>
 
-  <section class="glass top" aria-label="アクション">
+  <section class="glass top" id="topsec" aria-label="アクション">
     <div class="boards" id="boards" hidden></div>
     <div class="abar" id="abar" aria-label="アクションバー"></div>
     <div class="info"><strong id="stitle"></strong><span id="spot-pot"></span></div>
   </section>
 
-  <main>
+  <main id="mainsec">
     <section class="glass board" aria-label="13×13 ハンドグリッド">
       <div class="modes" role="group" aria-label="表示">
         <button data-m="strat" aria-pressed="true">戦略</button>
@@ -192,6 +295,22 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outli
       </section>
     </aside>
   </main>
+
+  <section class="glass eqv" id="trv" hidden aria-label="トレーナー">
+    <div id="trset" class="trset">
+      <div class="eqh"><h2>プリフロップ・トレーナー</h2><p class="note">9maxの卓で、ほかの席はソルバーの頻度どおりに動きます。あなたの番が来たら行動を選ぶと、ソルバーと比べて採点します。出題するのは、ソルバーがその場面でフォールド以外を選ぶ手と、フォールドとの差が小さい境目の手だけです（いつもフォールドする手は出ません）。</p></div>
+      <div class="tset"><span class="slab">スタック</span><div class="tchips" id="trstack"></div></div>
+      <div class="tset"><span class="slab">あなたの席</span><div class="tchips" id="trseat"></div></div>
+      <div class="tscore" id="trscore"></div>
+      <div class="eqbtns"><button class="btn pri" id="trstart">開始する</button><button class="btn" id="trreset">成績をリセット</button></div>
+    </div>
+    <div id="trplay" class="trplay" hidden>
+      <div class="tbar"><button class="backb" id="trback" aria-label="設定に戻る">←</button><span id="trinfo"></span><span class="tsc" id="trscore2"></span></div>
+      <div class="tfelt" id="trtable"></div>
+      <div class="thand" id="trhand"></div>
+      <div class="tbot"><div class="tacts" id="tracts"></div><div id="trfb"></div><button class="btn pri" id="trnext" hidden>次のハンド</button></div>
+    </div>
+  </section>
   </div>
 </div>
 
@@ -554,11 +673,202 @@ function openFlop(st, b, id) {
   }).catch(() => { $('grid').innerHTML = '<div class="loading">フロップのデータを読み込めませんでした。</div>'; });
 }
 function setStack(st, id) {
+  if (view === 'tr') { view = 'pre'; showSolver(); }
   if (view === 'flop') return openFlop(st, board, null);
   stack = st;
   return load(st).then((d) => { D = d; index(d); go(id && BY[id] ? id : (spot && BY[spot.id] ? spot.id : d.root)); })
     .catch(() => { $('grid').innerHTML = '<div class="loading">このスタックのデータを読み込めませんでした。</div>'; });
 }
+
+// 自作トランプ（チャイポのカードと同じデザイン。形・配置・色はそのまま、テーマ色だけCSS変数で切替）
+const CARD_GLYPH = {"A":{"t":"20.34 111.3","s":"33.38 144.15","d":"M18.48 0L2.16 0L24.24-84L51.84-84L73.92 0L57.60 0L53.04-18.48L23.04-18.48L18.48 0ZM36.96-74.04L26.76-33.12L49.32-33.12L39.12-74.04L36.96-74.04Z"},"K":{"t":"14.58 111.3","s":"30.86 144.15","d":"M23.76 0L7.92 0L7.92-84L23.76-84L23.76-50.64L25.92-50.64L53.16-84L73.44-84L38.40-42.60L74.64 0L53.76 0L25.92-34.08L23.76-34.08L23.76 0Z"},"Q":{"t":"16.5 111.3","s":"32.06 144.15","d":"M40.56 1.68L40.56 1.68Q24.72 1.68 15.36-7.02Q6-15.72 6-31.92L6-31.92L6-52.08Q6-68.28 15.36-76.98Q24.72-85.68 40.56-85.68L40.56-85.68Q56.40-85.68 65.76-76.98Q75.12-68.28 75.12-52.08L75.12-52.08L75.12-31.92Q75.12-15.72 65.76-7.02Q56.40 1.68 40.56 1.68ZM40.56-12.48L40.56-12.48Q49.44-12.48 54.36-17.64Q59.28-22.80 59.28-31.44L59.28-31.44L59.28-52.56Q59.28-61.20 54.36-66.36Q49.44-71.52 40.56-71.52L40.56-71.52Q31.80-71.52 26.82-66.36Q21.84-61.20 21.84-52.56L21.84-52.56L21.84-31.44Q21.84-22.80 26.82-17.64Q31.80-12.48 40.56-12.48ZM58.68 21.60L46.08 21.60Q40.20 21.60 36.54 17.94Q32.88 14.28 32.88 8.16L32.88 8.16L32.88 0L48.24 0L48.24 5.76Q48.24 9.36 51.60 9.36L51.60 9.36L58.68 9.36L58.68 21.60Z"},"J":{"t":"18.66 111.3","s":"29.66 144.15","d":"M32.04 1.68L32.04 1.68Q19.08 1.68 11.46-5.40Q3.84-12.48 3.84-25.20L3.84-25.20L3.84-33.12L19.68-33.12L19.68-25.20Q19.68-19.56 22.80-16.38Q25.92-13.20 31.56-13.20L31.56-13.20Q36.84-13.20 39.78-16.32Q42.72-19.44 42.72-25.20L42.72-25.20L42.72-69.60L28.32-69.60L28.32-84L68.16-84L68.16-69.60L58.56-69.60L58.56-25.20Q58.56-12.12 51.48-5.22Q44.40 1.68 32.04 1.68Z"},"T":{"t":"21.3 96.5","s":"46.4 125.75","d":"M38.60 0L25.80 0L25.80-60.60L24-60.60L14.60-38.40L1.20-38.40L15.50-70L38.60-70L38.60 0ZM71.60 1.40L71.60 1.40Q59.20 1.40 51.70-5.45Q44.20-12.30 44.20-26.20L44.20-26.20L44.20-43.80Q44.20-57.30 51.70-64.35Q59.20-71.40 71.60-71.40L71.60-71.40Q84.10-71.40 91.55-64.35Q99-57.30 99-43.80L99-43.80L99-26.20Q99-12.30 91.55-5.45Q84.10 1.40 71.60 1.40ZM71.60-10L71.60-10Q79.10-10 82.65-14.10Q86.20-18.20 86.20-25.80L86.20-25.80L86.20-44.40Q86.20-52.10 82.25-56.05Q78.30-60 71.60-60L71.60-60Q64.70-60 60.85-55.90Q57-51.80 57-44.40L57-44.40L57-25.80Q57-17.90 60.65-13.95Q64.30-10 71.60-10Z"},"9":{"t":"17.7 111.3","s":"29.18 144.15","d":"M36 1.68L36 1.68Q26.64 1.68 19.74-1.44Q12.84-4.56 9.06-10.44Q5.28-16.32 5.28-24.48L5.28-24.48L20.88-24.48Q20.88-19.44 24.42-15.72Q27.96-12 36-12L36-12Q44.16-12 48.48-16.26Q52.80-20.52 52.80-27.84L52.80-27.84L52.80-36.48L50.64-36.48Q48.60-34.08 44.46-31.92Q40.32-29.76 32.16-29.76L32.16-29.76Q24.96-29.76 18.72-32.88Q12.48-36 8.64-41.94Q4.80-47.88 4.80-56.28L4.80-56.28L4.80-57.72Q4.80-66.12 8.76-72.36Q12.72-78.60 19.92-82.14Q27.12-85.68 36.72-85.68L36.72-85.68Q46.32-85.68 53.40-82.08Q60.48-78.48 64.32-72.12Q68.16-65.76 68.16-57.48L68.16-57.48L68.16-28.80Q68.16-18.60 64.02-11.82Q59.88-5.04 52.62-1.68Q45.36 1.68 36 1.68ZM36.48-42L36.48-42Q41.52-42 45.18-43.80Q48.84-45.60 50.82-48.84Q52.80-52.08 52.80-56.52L52.80-56.52L52.80-57.48Q52.80-64.20 48.42-68.10Q44.04-72 36.48-72L36.48-72Q28.92-72 24.54-68.10Q20.16-64.20 20.16-57.48L20.16-57.48L20.16-56.52Q20.16-52.08 22.14-48.84Q24.12-45.60 27.84-43.80Q31.56-42 36.48-42Z"},"8":{"t":"19.14 111.3","s":"30.14 144.15","d":"M36 1.68L36 1.68Q26.40 1.68 19.02-1.20Q11.64-4.08 7.50-9.54Q3.36-15 3.36-22.44L3.36-22.44L3.36-23.88Q3.36-29.64 5.40-33.42Q7.44-37.20 10.50-39.36Q13.56-41.52 16.32-42.36L16.32-42.36L16.32-44.52Q13.56-45.48 10.80-47.64Q8.04-49.80 6.30-53.40Q4.56-57 4.56-62.04L4.56-62.04L4.56-63.48Q4.56-70.08 8.46-75.06Q12.36-80.04 19.44-82.86Q26.52-85.68 36-85.68L36-85.68Q45.48-85.68 52.56-82.86Q59.64-80.04 63.54-75.06Q67.44-70.08 67.44-63.48L67.44-63.48L67.44-62.04Q67.44-57 65.70-53.40Q63.96-49.80 61.26-47.64Q58.56-45.48 55.68-44.52L55.68-44.52L55.68-42.36Q58.56-41.52 61.56-39.36Q64.56-37.20 66.60-33.42Q68.64-29.64 68.64-23.88L68.64-23.88L68.64-22.44Q68.64-15 64.50-9.54Q60.36-4.08 52.98-1.20Q45.60 1.68 36 1.68ZM36-12L36-12Q44.28-12 48.78-15.18Q53.28-18.36 53.28-23.64L53.28-23.64L53.28-24.60Q53.28-29.88 48.90-33.06Q44.52-36.24 36-36.24L36-36.24Q27.60-36.24 23.16-33.06Q18.72-29.88 18.72-24.60L18.72-24.60L18.72-23.64Q18.72-18.36 23.22-15.18Q27.72-12 36-12ZM36-49.92L36-49.92Q43.68-49.92 47.88-52.68Q52.08-55.44 52.08-60.48L52.08-60.48L52.08-61.44Q52.08-66.48 47.76-69.24Q43.44-72 36-72L36-72Q28.56-72 24.24-69.24Q19.92-66.48 19.92-61.44L19.92-61.44L19.92-60.48Q19.92-55.44 24.12-52.68Q28.32-49.92 36-49.92Z"},"7":{"t":"19.38 111.3","s":"27.74 144.15","d":"M31.08 0L15.72 0L15.72-3.12Q15.72-7.80 16.44-11.10Q17.16-14.40 19.56-18.60L19.56-18.60L47.76-68.40L47.76-70.32L3.12-70.32L3.12-84L63.60-84L63.60-65.76L33.84-12.60Q32.28-9.84 31.68-7.68Q31.08-5.52 31.08-2.40L31.08-2.40L31.08 0Z"},"6":{"t":"16.5 111.3","s":"29.18 144.15","d":"M37.44 1.68L37.44 1.68Q27.84 1.68 20.76-1.92Q13.68-5.52 9.84-11.88Q6-18.24 6-26.52L6-26.52L6-55.20Q6-65.40 10.14-72.18Q14.28-78.96 21.54-82.32Q28.80-85.68 38.16-85.68L38.16-85.68Q47.52-85.68 54.42-82.56Q61.32-79.44 65.10-73.56Q68.88-67.68 68.88-59.52L68.88-59.52L53.28-59.52Q53.28-64.56 49.80-68.28Q46.32-72 38.16-72L38.16-72Q30.12-72 25.74-67.80Q21.36-63.60 21.36-56.16L21.36-56.16L21.36-47.52L23.52-47.52Q25.56-49.92 29.76-52.08Q33.96-54.24 42-54.24L42-54.24Q49.32-54.24 55.50-51.12Q61.68-48 65.52-42.06Q69.36-36.12 69.36-27.72L69.36-27.72L69.36-26.28Q69.36-18 65.40-11.70Q61.44-5.40 54.24-1.86Q47.04 1.68 37.44 1.68ZM37.68-12L37.68-12Q45.24-12 49.62-15.96Q54-19.92 54-26.52L54-26.52L54-27.48Q54-31.92 52.02-35.16Q50.04-38.40 46.38-40.20Q42.72-42 37.68-42L37.68-42Q32.76-42 29.04-40.20Q25.32-38.40 23.34-35.16Q21.36-31.92 21.36-27.48L21.36-27.48L21.36-26.52Q21.36-19.92 25.74-15.96Q30.12-12 37.68-12Z"},"5":{"t":"17.94 111.3","s":"29.18 144.15","d":"M36.36 1.68L36.36 1.68Q26.52 1.68 19.38-1.80Q12.24-5.28 8.40-11.64Q4.56-18 4.56-26.40L4.56-26.40L4.56-27.60L20.16-27.60L20.16-26.52Q20.16-20.52 24.18-16.26Q28.20-12 36.12-12L36.12-12Q44.04-12 48.30-16.26Q52.56-20.52 52.56-27.36L52.56-27.36L52.56-28.56Q52.56-35.28 48.30-39.24Q44.04-43.20 37.68-43.20L37.68-43.20Q34.20-43.20 31.92-42.24Q29.64-41.28 28.20-39.84Q26.76-38.40 25.80-36.96L25.80-36.96L7.20-36.96L7.20-84L64.56-84L64.56-70.08L22.56-70.08L22.56-49.56L24.72-49.56Q25.92-51.12 27.96-52.56Q30-54 33.24-54.96Q36.48-55.92 40.92-55.92L40.92-55.92Q48.36-55.92 54.48-52.80Q60.60-49.68 64.26-43.62Q67.92-37.56 67.92-28.68L67.92-28.68L67.92-27.24Q67.92-18.36 64.14-11.88Q60.36-5.40 53.28-1.86Q46.20 1.68 36.36 1.68Z"},"4":{"t":"19.38 111.3","s":"32.78 144.15","d":"M59.76 0L44.40 0L44.40-17.04L3.12-17.04L3.12-34.80L32.16-84L59.76-84L59.76-30.72L73.68-30.72L73.68-17.04L59.76-17.04L59.76 0ZM17.76-32.64L17.76-30.72L44.40-30.72L44.40-74.16L42.24-74.16L17.76-32.64Z"},"3":{"t":"18.42 111.3","s":"29.54 144.15","d":"M36.48 1.68L36.48 1.68Q27 1.68 19.68-1.68Q12.36-5.04 8.22-11.34Q4.08-17.64 4.08-26.28L4.08-26.28L4.08-28.44L19.44-28.44L19.44-26.76Q19.44-20.04 24.12-16.02Q28.80-12 36.48-12L36.48-12Q44.28-12 48.54-15.72Q52.80-19.44 52.80-25.08L52.80-25.08L52.80-26.28Q52.80-30.12 50.88-32.52Q48.96-34.92 45.72-36.06Q42.48-37.20 38.40-37.20L38.40-37.20L21.60-37.20L21.60-54L48.72-68.40L48.72-70.32L6.24-70.32L6.24-84L65.76-84L65.76-63.60L40.44-50.16L40.44-48.24L44.88-48.24Q50.52-48.24 55.86-45.96Q61.20-43.68 64.68-38.94Q68.16-34.20 68.16-26.64L68.16-26.64L68.16-25.20Q68.16-17.04 64.20-10.98Q60.24-4.92 53.10-1.62Q45.96 1.68 36.48 1.68Z"},"2":{"t":"17.46 111.3","s":"28.34 144.15","d":"M66 0L5.04 0L5.04-10.08Q5.04-18.84 7.92-24.66Q10.80-30.48 16.26-34.26Q21.72-38.04 29.64-40.44L29.64-40.44L37.68-42.96Q42.12-44.40 45.12-46.50Q48.12-48.60 49.74-51.60Q51.36-54.60 51.36-58.44L51.36-58.44L51.36-58.92Q51.36-64.92 47.28-68.46Q43.20-72 36.12-72L36.12-72Q29.16-72 24.90-68.22Q20.64-64.44 20.64-57.36L20.64-57.36L20.64-55.20L5.28-55.20L5.28-57.12Q5.28-66.24 9.36-72.60Q13.44-78.96 20.46-82.32Q27.48-85.68 36.12-85.68L36.12-85.68Q44.76-85.68 51.72-82.38Q58.68-79.08 62.70-73.14Q66.72-67.20 66.72-59.16L66.72-59.16L66.72-57.96Q66.72-49.92 63.42-44.34Q60.12-38.76 54.48-35.22Q48.84-31.68 41.64-29.40L41.64-29.40L33.96-27Q28.80-25.44 25.92-23.58Q23.04-21.72 21.90-19.50Q20.76-17.28 20.76-14.16L20.76-14.16L20.76-13.68L66-13.68L66 0Z"}};
+const CARD_SUIT = {"s":"M50,8L84.49,44.21A20,20 0 1 1 52.68,68Q54,86 63,94L37,94Q46,86 47.32,68A20,20 0 1 1 15.51,44.21Z","h":"M50,88L14.25,51.36A22,22 0 1 1 50,26.83A22,22 0 1 1 85.75,51.36Z","d":"M50,6L88,50L50,94L12,50Z","c":"M31,29a19,19 0 1 1 38,0a19,19 0 1 1 -38,0ZM10,59a19,19 0 1 1 38,0a19,19 0 1 1 -38,0ZM52,59a19,19 0 1 1 38,0a19,19 0 1 1 -38,0ZM38,52a12,12 0 1 1 24,0a12,12 0 1 1 -24,0ZM50,56L63,94L37,94Z"};
+const CARD_BACK = "data:image/svg+xml," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 250 350\"><defs><clipPath id=\"b\"><rect x=\"0\" y=\"0\" width=\"250\" height=\"350\" rx=\"22.5\"/></clipPath><pattern id=\"p\" width=\"15\" height=\"15\" patternUnits=\"userSpaceOnUse\"><circle cx=\"7.5\" cy=\"7.5\" r=\"1.7\" fill=\"#FFFFFF\" fill-opacity=\"0.12\"/></pattern></defs><g clip-path=\"url(#b)\"><rect x=\"0\" y=\"0\" width=\"250\" height=\"350\" fill=\"#24324B\"/><rect x=\"0\" y=\"0\" width=\"250\" height=\"350\" fill=\"url(#p)\"/></g><rect x=\"17.5\" y=\"17.5\" width=\"215\" height=\"315\" rx=\"12.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.3\" stroke-width=\"2.5\"/><rect x=\"68.75\" y=\"118.75\" width=\"112.5\" height=\"112.5\" rx=\"12.5\" fill=\"#24324B\"/><g opacity=\"0.9\"><path transform=\"translate(81.25 131.25) scale(0.38)\" d=\"M50,8L84.49,44.21A20,20 0 1 1 52.68,68Q54,86 63,94L37,94Q46,86 47.32,68A20,20 0 1 1 15.51,44.21Z\" fill=\"#FFFFFF\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path transform=\"translate(131.25 131.25) scale(0.38)\" d=\"M50,88L14.25,51.36A22,22 0 1 1 50,26.83A22,22 0 1 1 85.75,51.36Z\" fill=\"#FFFFFF\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path transform=\"translate(81.25 181.25) scale(0.38)\" d=\"M31,29a19,19 0 1 1 38,0a19,19 0 1 1 -38,0ZM10,59a19,19 0 1 1 38,0a19,19 0 1 1 -38,0ZM52,59a19,19 0 1 1 38,0a19,19 0 1 1 -38,0ZM38,52a12,12 0 1 1 24,0a12,12 0 1 1 -24,0ZM50,56L63,94L37,94Z\" fill=\"#FFFFFF\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path transform=\"translate(131.25 181.25) scale(0.38)\" d=\"M50,6L88,50L50,94L12,50Z\" fill=\"#FFFFFF\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linejoin=\"round\"/></g></svg>");
+
+// ---------- トレーナー（プリフロップ、対戦形式） ----------
+let SEATS = ['UTG', 'UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+const NS = () => SEATS.length;
+const TR = { anim: 0, busy: false, acting: -1, fresh: -1, stack: 'rand', seat: 'rand', D: null, st: 20, ante: 1, me: null, hand: null, cards: null, cur: null, log: [], done: false, end: '', fb: '', n: 0, ok: 0, loss: 0 };
+try { const sv = JSON.parse(store.get('nlh-trainer') || 'null'); if (sv) { TR.n = sv.n | 0; TR.ok = sv.ok | 0; TR.loss = +sv.loss || 0; TR.stack = sv.stack || 'rand'; TR.seat = sv.seat || 'rand'; } } catch (e) {}
+const trSave = () => store.set('nlh-trainer', JSON.stringify({ n: TR.n, ok: TR.ok, loss: TR.loss, stack: TR.stack, seat: TR.seat }));
+const pickW = (ws) => { const t = ws.reduce((a, b) => a + b, 0); let x = Math.random() * t; for (let i = 0; i < ws.length; i++) { x -= ws[i]; if (x <= 0) return i; } return ws.length - 1; };
+const actorOf = (s) => SEATS.indexOf(s.hero);
+// 出題する手: フォールド以外を選ぶ手と、フォールドとのEV差が小さい境目の手（いつもフォールドの手は出さない）
+function candidates(s) {
+  const fi = s.actions.findIndex((a) => a.id === 'fold');
+  const out = [];
+  for (const h of HANDS) {
+    if (reachOf(s, h) <= 0) continue;
+    const f = freqOf(s, h);
+    if (fi < 0 || f[fi] < 1) { out.push(h); continue; }
+    const e = evOf(s, h);
+    if (e) { const best = Math.max(...e.acts.filter((_, a) => a !== fi)); if (best >= e.acts[fi] - 0.15) out.push(h); }
+  }
+  return out;
+}
+// マスの手から実際の2枚を配る（スートはランダム）
+function dealCards(h) {
+  const su = ['s', 'h', 'd', 'c'].sort(() => Math.random() - 0.5);
+  if (h.length === 2 || h[2] === 'o') return h[0] + su[0] + h[1] + su[1];
+  return h[0] + su[0] + h[1] + su[0];
+}
+let cardUid = 0;
+const SUITNAME = { s: 'スペード', h: 'ハート', d: 'ダイヤ', c: 'クラブ' };
+function cardSVG(rs) {
+  const r = rs[0], su = rs[1], g = CARD_GLYPH[r], sp = CARD_SUIT[su];
+  if (!g || !sp) return '';
+  const id = 'cpk' + (++cardUid), k = 'k-' + su;
+  const rn = r === 'T' ? '10' : r;
+  return `<svg class="pcard" viewBox="0 0 250 350" role="img" aria-label="${SUITNAME[su]}の${rn}"><defs><clipPath id="${id}"><rect x="0" y="0" width="250" height="350" rx="22.5"/></clipPath></defs>`
+    + `<g clip-path="url(#${id})"><rect class="cf" x="0" y="0" width="250" height="350"/><path class="${k}" transform="translate(85 185) scale(2)" d="${sp}" stroke-width="6" stroke-linejoin="round"/></g>`
+    + `<rect class="ce" x="0.75" y="0.75" width="248.5" height="348.5" rx="21.75" fill="none" stroke-width="1.5"/>`
+    + `<path class="${k} gl" transform="translate(${g.t})" d="${g.d}"/>`
+    + `<path class="${k}" transform="translate(${g.s}) scale(0.5)" d="${sp}" stroke-width="6" stroke-linejoin="round"/></svg>`;
+}
+const cardsSVG = (b) => (b.match(/../g) || []).map(cardSVG).join('');
+// ほかの席を、その場面のレンジ全体の頻度で動かす。自分の番か、ハンドの終わりまでの行動を返す
+function trSim(s) {
+  const q = [];
+  for (let guard = 0; guard < 40; guard++) {
+    if (!s) return { q, cur: null, end: '' };
+    const actor = actorOf(s);
+    if (actor === TR.me) return { q, cur: s, end: '' };
+    const a = pickW(totals(s).fr);
+    q.push({ seat: actor, a: s.actions[a] });
+    const nx = s.next && s.next[a];
+    if (nx && TR.D.BY[nx]) { s = TR.D.BY[nx]; continue; }
+    return { q, cur: null, end: (s.end && s.end[a]) || 'このあとは表示していない場面です' };
+  }
+  return { q, cur: null, end: '' };
+}
+// 行動を1つずつ卓に出す（考え中の光 → 行動の札・チップ・フォールドのフェード）。フォールドは速め
+function trPlay(q, then) {
+  const tok = ++TR.anim; TR.busy = true;
+  const step = () => {
+    if (tok !== TR.anim) return;
+    if (!q.length) { TR.busy = false; TR.acting = -1; then(); trRender(); return; }
+    const x = q.shift(), fast = x.a.id === 'fold';
+    TR.acting = x.seat; trRender();
+    setTimeout(() => {
+      if (tok !== TR.anim) return;
+      TR.log.push(x); TR.fresh = x.seat; trRender(); TR.fresh = -1;
+      setTimeout(step, fast ? 140 : 320);
+    }, fast ? 200 : 420);
+  };
+  step();
+}
+function trDeal() {
+  const st = TR.stack === 'rand' ? STACKS[Math.floor(Math.random() * STACKS.length)] : TR.stack;
+  return load(st).then((d) => {
+    if (!d._by) { d._by = {}; for (const x of d.spots) d._by[x.id] = x; }
+    if (Array.isArray(d.positions) && d.positions.length) SEATS = d.positions.slice();
+    for (let tries = 0; tries < 80; tries++) {
+      TR.D = { BY: d._by, root: d.root, meta: d.meta || {} }; TR.st = st; TR.ante = Number((d.meta || {}).ante) || 1;
+      TR.me = TR.seat === 'rand' ? Math.floor(Math.random() * NS()) : Math.max(0, SEATS.indexOf(TR.seat));
+      TR.log = []; TR.end = ''; TR.done = false; TR.fb = '';
+      const r = trSim(d._by[d.root]);
+      if (!r.cur) continue; // 自分の番が来なかった（前の席のオールインで終わった場面など）
+      const cand = candidates(r.cur);
+      if (!cand.length) continue;
+      TR.hand = cand[pickW(cand.map((h) => nComb(h) * reachOf(r.cur, h)))];
+      TR.cards = dealCards(TR.hand);
+      TR.cur = null;
+      trPlay(r.q, () => { TR.cur = r.cur; TR.acting = TR.me; });
+      return;
+    }
+    TR.cur = null; TR.done = true; TR.hand = null; TR.end = 'この設定では出題できる場面が見つかりませんでした。席かスタックを変えてください。'; trRender();
+  }).catch(() => { TR.cur = null; TR.done = true; TR.end = 'データを読み込めませんでした。'; trRender(); });
+}
+// 席の位置（卓の枠に沿って時計回り。あなたは下の真ん中）
+function seatXY(k) {
+  const th = Math.PI / 2 + (k * 2 * Math.PI) / NS();
+  const c = Math.cos(th), s = Math.sin(th);
+  const sq = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.72); // 角を少し外へ（スタジアム型に沿わせる）
+  return [Math.round((50 + 38.5 * sq(c)) * 100) / 100, Math.round((50.5 + 37.5 * sq(s)) * 100) / 100];
+}
+function trRender() {
+  $('trstack').innerHTML = ['rand', ...STACKS].map((x) => `<button data-v="${x}" aria-pressed="${String(TR.stack) === String(x)}">${x === 'rand' ? 'ランダム' : x + 'BB'}</button>`).join('');
+  $('trseat').innerHTML = ['rand', ...SEATS].map((x) => `<button data-v="${esc(x)}" aria-pressed="${TR.seat === x}">${x === 'rand' ? 'ランダム' : esc(x)}</button>`).join('');
+  $('trscore').innerHTML = `<span>成績 <b>${TR.ok}/${TR.n}</b></span><span>正解率 <b>${TR.n ? Math.round((TR.ok / TR.n) * 100) : 0}%</b></span><span>EVの損 <b>${fmtN(TR.loss)}bb</b></span>`;
+  $('trscore2').innerHTML = `<b>${TR.ok}/${TR.n}</b> 正解 · 損 <b>${fmtN(TR.loss)}bb</b>`;
+  $('trinfo').innerHTML = TR.D ? `<b>${TR.st}BB</b> · ${esc(SEATS[TR.me])}` : '';
+  if (!TR.D || !TR.hand) { $('trtable').innerHTML = TR.end ? `<p class="note" style="padding:24px 8px;text-align:center">${esc(TR.end)}</p>` : ''; $('trhand').innerHTML = ''; $('tracts').innerHTML = ''; $('trfb').innerHTML = TR.fb; $('trnext').hidden = !TR.done; return; }
+  const n = NS(), sb = n - 2, bb = n - 1, btn = n - 3;
+  const cap = SEATS.map((_, i) => Math.max(0, i === bb ? TR.st - TR.ante : TR.st));
+  const bet = SEATS.map((_, i) => Math.min(i === sb ? 0.5 : i === bb ? 1 : 0, cap[i]));
+  const last = {}, folded = new Set();
+  TR.log.forEach((x) => {
+    last[x.seat] = x.a;
+    const i = x.seat, id = x.a.id;
+    if (id === 'fold') folded.add(i);
+    else if (id === 'call') bet[i] = Math.min(Math.max(...bet), cap[i]);
+    else if (id === 'allin') bet[i] = cap[i];
+    else if (x.a.size) bet[i] = Math.min(x.a.size, cap[i]);
+  });
+  const pot = bet.reduce((a, b) => a + b, 0) + Math.min(TR.ante, TR.st);
+  const posOfSeat = (i) => seatXY((i - TR.me + n) % n);
+  const nowSeat = TR.acting >= 0 ? TR.acting : TR.cur ? actorOf(TR.cur) : -1;
+  let felt = '<div class="rail6"></div>';
+  SEATS.forEach((p, i) => {
+    const [x, y] = posOfSeat(i);
+    const cls = ['s6', i === TR.me ? 'me' : '', folded.has(i) ? 'fold' : '', folded.has(i) && TR.fresh === i ? 'folding' : '', i === nowSeat && !TR.done ? 'acting' : '', TR.fresh === i ? 'fresh' : ''].join(' ');
+    const l = last[i];
+    const lab = l ? `<span class="lab" style="background:${colorOf(l)}">${esc(short(l))}</span>` : i === nowSeat && !TR.done ? '<span class="lab" style="background:var(--mut)">考え中</span>' : '';
+    const dx = (50 - x).toFixed(1) + '%', dy = (50 - y).toFixed(1) + '%';
+    const left = cap[i] - bet[i];
+    felt += `<div class="${cls}" style="left:${x}%;top:${y}%;--dx:${dx};--dy:${dy}"><div class="plate"><span class="ps">${esc(p)}</span><span class="st">${left > 0 ? `${fmtN(left)}<small>bb</small>` : 'オールイン'}</span>${i === btn ? '<span class="dbtn">D</span>' : ''}</div>${i === TR.me ? '' : `<div class="backs">${('<img src="' + CARD_BACK + '" alt="">').repeat(2)}</div>`}${lab}</div>`;
+    if (bet[i] > 0) {
+      const bx = (x + (50 - x) * 0.42).toFixed(1), by = (y + (50 - y) * 0.42).toFixed(1);
+      felt += `<div class="b6${TR.fresh === i ? ' fresh' : ''}" style="left:${bx}%;top:${by}%"><span class="chip-dot"></span>${fmtN(bet[i])}</div>`;
+    }
+  });
+  const lastLog = TR.log[TR.log.length - 1];
+  felt += `<div class="fc"><small>${TR.st}BB · プリフロップ</small><span class="fp">${fmtN(pot)}bb</span><span class="toast">${TR.end && !TR.busy ? esc(TR.end) : lastLog ? `<b>${esc(SEATS[lastLog.seat])} ${esc(short(lastLog.a))}</b>` : `アンティ${fmtN(TR.ante)}bb`}</span></div>`;
+  $('trtable').innerHTML = `<div class="felt6">${felt}</div>`;
+  const myLeft = cap[TR.me] - bet[TR.me];
+  $('trhand').innerHTML = `<div class="hrow"><div class="hcards">${cardsSVG(TR.cards)}</div><div class="mystack" aria-label="あなたのスタック">${myLeft > 0 ? `<b>${fmtN(myLeft)}</b><small>bb</small>` : '<b class="ai">オールイン</b>'}</div></div><small>あなた（${esc(SEATS[TR.me])}）· ${esc(TR.hand)}${TR.cur && !TR.busy && !TR.done ? ` · ${esc(TR.cur.title || '')}` : ''}</small>`;
+  const acts = TR.cur && !TR.done && !TR.busy ? TR.cur.actions : [];
+  $('tracts').className = 'tacts' + (acts.length > 3 ? ' many' : '');
+  $('tracts').innerHTML = acts.map((a, i) => `<button data-a="${i}" style="background:${colorOf(a)}">${esc(short(a))}</button>`).join('');
+  $('trfb').innerHTML = TR.fb;
+  $('trnext').hidden = !(TR.done && !TR.busy) && !(TR.fb && !TR.cur && !TR.busy);
+}
+function trAct(a) {
+  const s = TR.cur, h = TR.hand, f = freqOf(s, h), e = evOf(s, h), r = reachOf(s, h);
+  const best = e ? Math.max(...e.acts) : null, loss = e ? Math.max(0, best - e.acts[a]) : 0;
+  const verdict = f[a] >= 0.99 ? ['ok', '正解'] : f[a] > 0 ? ['mix', '正解（半々で使う手）'] : ['ng', '不正解'];
+  TR.n++; if (f[a] > 0) TR.ok++; TR.loss += loss; trSave();
+  const rows = `<div class="rec">${s.actions.map((x, k) => `<div class="rr${k === a ? ' me' : ''}${f[k] >= 0.005 ? ' use' : ''}"><span class="rl"><i style="background:${colorOf(x)}"></i>${esc(short(x))}</span><span class="rbar"><span style="width:${Math.round(f[k] * 100)}%;background:${colorOf(x)}"></span></span><b>${pct(f[k])}</b>${e ? `<small>EV ${sgn(e.acts[k])}</small>` : ''}</div>`).join('')}</div>`;
+  TR.fb = `<div class="fbc"><h3><span class="${verdict[0]}">${verdict[1]}</span>${e && loss > 0.005 ? `<small>最善とのEV差 ${fmtN(loss)}bb</small>` : ''}${r <= 0 ? '<small>ソルバーではこの手はここまで来ません</small>' : ''}<small class="rech">ソルバーの答え</small></h3>${rows}</div>`;
+  TR.log.push({ seat: TR.me, a: s.actions[a] }); TR.fresh = TR.me;
+  const nx = s.next && s.next[a];
+  TR.cur = null;
+  if (nx && TR.D.BY[nx]) {
+    const res = trSim(TR.D.BY[nx]);
+    trRender(); TR.fresh = -1;
+    trPlay(res.q, () => { TR.cur = res.cur; TR.end = res.end; TR.done = !res.cur; TR.acting = res.cur ? TR.me : -1; });
+  } else { TR.done = true; TR.end = (s.end && s.end[a]) || ''; trRender(); TR.fresh = -1; }
+}
+$('trv').addEventListener('click', (e) => {
+  const sb = e.target.closest('#trstack button'); if (sb) { TR.stack = sb.dataset.v === 'rand' ? 'rand' : Number(sb.dataset.v); trSave(); trRender(); return; }
+  const pb = e.target.closest('#trseat button'); if (pb) { TR.seat = pb.dataset.v; trSave(); trRender(); return; }
+  const ab = e.target.closest('#tracts button'); if (ab && TR.cur && !TR.busy) { trAct(Number(ab.dataset.a)); return; }
+});
+$('trnext').addEventListener('click', () => { TR.anim++; TR.busy = false; trDeal(); });
+$('trstart').addEventListener('click', trShowPlay);
+$('trback').addEventListener('click', trShowSet);
+$('trreset').addEventListener('click', () => { TR.n = 0; TR.ok = 0; TR.loss = 0; trSave(); trRender(); });
+function showSolver() { document.body.classList.remove('playing'); TR.anim++; TR.busy = false; $('topsec').hidden = false; $('mainsec').hidden = false; $('trv').hidden = true; }
+function openTr() {
+  view = 'tr'; popOpen = false; $('pop').hidden = true;
+  document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
+  $('topsec').hidden = true; $('mainsec').hidden = true; $('trv').hidden = false;
+  $('fmt').innerHTML = `9max · トーナメント · <b>トレーナー</b>`;
+  try { history.replaceState(null, '', '#tr'); } catch (err) {}
+  trShowSet();
+}
+function trShowSet() { TR.anim++; TR.busy = false; document.body.classList.remove('playing'); $('trset').hidden = false; $('trplay').hidden = true; trRender(); scrollTo(0, 0); }
+function trShowPlay() { document.body.classList.add('playing'); $('trset').hidden = true; $('trplay').hidden = false; scrollTo(0, 0); trDeal(); }
 
 // ---------- 操作 ----------
 $('abar').addEventListener('click', (e) => {
@@ -581,15 +891,18 @@ const stackBtns = () => STACKS.map((s) => `<button type="button" data-s="${s}" a
 // はじめの画面とソルバーの画面は完全に切り替える（同時には出さない）。戻る操作ではじめの画面に戻れる
 const setShown = (id, on) => { const el = $(id); el.hidden = !on; el.style.display = on ? '' : 'none'; };
 const showViewer = () => { if (!$('viewer').hidden) return; setShown('landing', false); setShown('viewer', true); scrollTo(0, 0); };
-const showLanding = () => { setShown('viewer', false); setShown('landing', true); $('lstacks').innerHTML = stackBtns(); scrollTo(0, 0); };
+const showLanding = () => { if (view === 'tr') { view = 'pre'; showSolver(); } setShown('viewer', false); setShown('landing', true); $('lstacks').innerHTML = stackBtns(); scrollTo(0, 0); };
 $('lstacks').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; try { history.pushState(null, '', `#s${b.dataset.s}-rfi-UTG`); } catch (err) {} showViewer(); view = 'pre'; setStack(Number(b.dataset.s), 'rfi-UTG'); });
 const openSettings = () => { $('dstacks').innerHTML = stackBtns(); setMode(mode); try { $('settings').showModal(); } catch (err) { $('settings').setAttribute('open', ''); } };
 $('gear').addEventListener('click', openSettings);
+$('ltr').addEventListener('click', () => { try { history.pushState(null, '', '#tr'); } catch (err) {} showViewer(); openTr(); });
 $('stackchip').addEventListener('click', openSettings);
 $('dstacks').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; setStack(Number(b.dataset.s), spot && spot.id); $('dstacks').innerHTML = stackBtns(); $('settings').close(); });
 $('home').addEventListener('click', () => { $('settings').close(); showLanding(); try { history.replaceState(null, '', location.pathname); } catch (err) {} });
 $('views').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === view) return;
+  if (b.dataset.v === 'tr') { openTr(); return; }
+  if (view === 'tr') { view = 'pre'; showSolver(); }
   if (b.dataset.v === 'flop') openFlop(stack, board || store.get('nlh-mtt-board'), null);
   else { view = 'pre'; setStack(stack, null); }
 });
@@ -621,11 +934,14 @@ $('sumacts').addEventListener('click', (e) => { const b = e.target.closest('butt
 addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('select')) return;
   if (e.key === 'Escape' && popOpen) { popOpen = false; detail(); return; }
+  if (view === 'tr') return;
   if (e.key === 'Backspace' || e.key === 'ArrowLeft') { const p = PARENT[spot && spot.id]; if (p) { e.preventDefault(); go(p[0]); } }
 });
 addEventListener('popstate', () => { if (!location.hash) showLanding(); });
 addEventListener('hashchange', () => {
   if (!location.hash) { showLanding(); return; }
+  if (location.hash === '#tr') { showViewer(); if (view !== 'tr') openTr(); return; }
+  if (view === 'tr' && /^#[sf]\d/.test(location.hash)) { view = 'pre'; showSolver(); }
   const f = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6,10})-(.+)$/);
   if (f) { showViewer(); if (view !== 'flop' || Number(f[1]) !== stack || f[2] !== board) openFlop(Number(f[1]), f[2], f[3]); else if (f[3] !== (spot && spot.id)) go(f[3], false); return; }
   const m = location.hash.match(/^#s(\d+)-(.+)$/); if (!m) return;
@@ -648,7 +964,8 @@ const m0 = location.hash.match(/^#s(\d+)-(.+)$/);
 const last = (store.get('nlh-mtt-last') || '').match(/^s(\d+)-/);
 if (last && STACKS.includes(Number(last[1]))) stack = Number(last[1]);
 const f0 = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6,10})-(.+)$/);
-if (f0 && STACKS.includes(Number(f0[1]))) { showViewer(); openFlop(Number(f0[1]), f0[2], f0[3]); }
+if (location.hash === '#tr') { showViewer(); openTr(); }
+else if (f0 && STACKS.includes(Number(f0[1]))) { showViewer(); openFlop(Number(f0[1]), f0[2], f0[3]); }
 else if (m0 && STACKS.includes(Number(m0[1]))) { showViewer(); setStack(Number(m0[1]), m0[2]); }
 else $('lstacks').innerHTML = stackBtns();
 }
