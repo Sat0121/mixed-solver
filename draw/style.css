@@ -193,3 +193,4 @@ table.sim tr.best td{font-weight:700}
 .home-seg .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:0;padding:0;border-radius:0}
 .home-seg .seg button{min-height:56px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font:700 20px "Space Grotesk","Noto Sans JP",sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .home-seg .seg button.on{background:var(--lime);color:var(--lime-ink);border-color:transparent}
+#back{display:none!important}
