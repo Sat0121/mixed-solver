@@ -258,7 +258,7 @@ html,body{overflow-x:clip;max-width:100%}
 /* ---- 最初の画面を MIXED Solver のほかのソルバー（NLH など）とそろえる ---- */
 .at-home .top{display:none}
 .land[hidden],.view[hidden]{display:none!important}
-.land{min-height:calc(100svh - 48px);display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
+.land{min-height:calc(100svh - 48px);padding-top:56px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
 .ltitle{margin:0;font:700 clamp(40px,10vw,64px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;letter-spacing:-.01em}
 .land .lead{margin:0;font-size:17px;color:var(--ink)}
 .land .stats{margin-top:0}
