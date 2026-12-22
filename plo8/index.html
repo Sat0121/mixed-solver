@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLO8 レンジ表</title>
+<meta name="description" content="ポットリミットオマハ・ハイロー（PLO8）の7max・100BBのプリフロップをソルバーで解いた結果を見るページと、対戦形式のプリフロップ・トレーナー。上のアクションバーで各席のアクションをたどると、4枚ハンドをA2・AA・ペアなどの型とスートの形で分けたカテゴリ表がレイズ・コール・フォールドの頻度で塗り分けられる。マスをタップすると個別ハンドの一覧、ハンドをタップすると頻度とEV。グレーのガラス調にライムのアクセントで、NLHのレンジ表と同じ見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#d9dde1,#0e1012);--bg2:light-dark(#f1f2f4,#1b1e21);
+--glass:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.045));
+--edge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.08));
+--ink:light-dark(#121518,#eceff1);--mut:light-dark(#59616a,#949ca3);
+--lime:#c6f135;--limeink:light-dark(#3f5a00,#d2f65a);
+--empty:light-dark(rgba(18,21,24,.07),rgba(255,255,255,.05));
+--fold:light-dark(#6f90c0,#3a5c8e);--call:#2fa872;--raise:#e2604b;--b3:#cf3d4e;--allin:#8f1f45;
+--pos:#2fa872;--neg:#d8434f;
+--sh:light-dark(0 8px 30px rgba(30,40,50,.10),0 8px 30px rgba(0,0,0,.35));
+--cface:light-dark(#FBFAF7,#20242C);--cedge:light-dark(#DCD8CE,#353B47);--ks:light-dark(#1D2027,#E8E6E1);--kh:light-dark(#CC3535,#FF6B6B);--kd:light-dark(#2160C4,#5B9BFF);--kc:light-dark(#17663A,#3DBE74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(165deg,var(--bg2),var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+button,input{font:inherit;color:inherit}
+.app{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px;position:relative;padding-right:52px}
+h1{font:700 clamp(30px,6vw,44px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;margin:0;letter-spacing:-.01em}
+.tag{font-size:14px;color:var(--mut);flex-basis:100%}
+.tag b{color:var(--limeink)}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--sh);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top{padding:10px;display:grid;gap:10px;margin-bottom:14px}
+.abar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-behavior:smooth}
+.card{flex:none;min-width:124px;cursor:pointer;border-radius:14px;background:var(--empty);padding:8px;display:flex;flex-direction:column;gap:3px}
+.card.cur{background:transparent;box-shadow:inset 0 0 0 2px var(--lime)}
+.card h3{margin:0 0 2px;display:flex;justify-content:space-between;align-items:baseline;font:700 15px/1.2 "Space Grotesk",sans-serif}
+.card h3 small{font-size:13px;color:var(--mut);font-weight:500}
+.ab{display:grid;grid-template-columns:10px auto auto;justify-content:start;align-items:center;gap:8px;white-space:nowrap;border:0;background:transparent;border-radius:8px;padding:4px 6px;min-height:36px;font-size:14px;text-align:left;cursor:pointer}
+.ab:hover{background:var(--empty)}
+.ab i{width:10px;height:10px;border-radius:3px}
+.ab b{font:700 14px "Space Grotesk",sans-serif;margin-left:auto}
+.ab[aria-current=true]{background:var(--ink);color:var(--bg2)}
+.endc{flex:none;max-width:220px;border-radius:14px;padding:10px;font-size:14px;color:var(--mut);display:flex;align-items:center;background:var(--empty)}
+.backb{border:0;border-radius:999px;width:44px;height:44px;background:var(--empty);font:700 20px/1 "Space Grotesk",sans-serif;cursor:pointer;flex:none}
+.chip{border:0;border-radius:999px;min-height:36px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;line-height:1;background:var(--lime);color:#14180a;font:700 16px "Space Grotesk",sans-serif}
+.gear{position:absolute;right:0;top:0;width:44px;height:44px;border:0;border-radius:999px;background:var(--empty);display:grid;place-items:center;cursor:pointer}
+.land{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
+.land h1{font-size:clamp(40px,10vw,64px)}
+.lead{font-size:17px;margin:0}
+.lnote{font-size:13px;color:var(--mut);margin:0}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sgrid button{border-radius:16px;min-height:56px;background:var(--glass);box-shadow:var(--sh);font:700 22px "Space Grotesk",sans-serif;cursor:pointer;border:1px solid var(--edge)}
+.sgrid button small{font-size:13px;font-weight:500;color:var(--mut);margin-left:2px}
+.info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--mut)}
+.info strong{color:var(--ink);font-size:16px}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.side{position:sticky;top:14px}}
+.board{padding:8px;position:relative}
+.modes{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.modes button{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--empty);font-weight:700;font-size:14px;cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.srch{flex:1 1 140px;max-width:240px;border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--empty);font:500 15px "Space Grotesk","Noto Sans JP",sans-serif}
+.ctab{display:grid;grid-template-columns:minmax(5.6em,8.5em) repeat(5,minmax(0,1fr));gap:3px}
+.ctab .hd{font:700 12px/1.1 "Noto Sans JP",sans-serif;color:var(--mut);text-align:center;padding:2px 0 4px;display:flex;align-items:end;justify-content:center}
+.ctab .rl{font:700 13px/1.1 "Space Grotesk","Noto Sans JP",sans-serif;display:flex;flex-direction:column;justify-content:center;padding-right:4px}
+.ctab .rl small{font-size:11px;font-weight:500;color:var(--mut)}
+.ctab .rl.dim{opacity:.35}
+.cc{position:relative;border:0;padding:0;border-radius:6px;background:var(--empty);overflow:hidden;cursor:pointer;min-height:40px;display:flex;align-items:flex-end;justify-content:flex-start}
+.cc .st{position:absolute;inset:0;display:flex}
+.cc .st i{display:block;height:100%}
+.cc em{position:relative;font:700 12px/1 "Space Grotesk",sans-serif;font-style:normal;padding:0 0 4px 5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.cc.na{background:transparent;box-shadow:inset 0 0 0 1px var(--empty);cursor:default}
+.cc.low .st{opacity:.25}
+.cc.low em{color:var(--mut);text-shadow:none}
+.cc.dim{opacity:.2}
+.cc.sel{box-shadow:inset 0 0 0 2px var(--lime),0 0 0 1px var(--lime);z-index:1}
+@media(max-width:600px){.ctab{grid-template-columns:5.3em repeat(5,minmax(0,1fr));gap:2px}.ctab .rl{font-size:11.5px}.ctab .hd{font-size:10.5px}.cc{min-height:36px;border-radius:4px}.cc em{font-size:10.5px;padding:0 0 3px 3px}.board{padding:6px}}
+.ov{position:absolute;z-index:1000;padding:10px 10px 12px;border-radius:16px;background:var(--bg2);box-shadow:0 14px 40px rgba(0,0,0,.35);border:1px solid var(--edge);width:min(560px,calc(100vw - 16px));max-height:min(70vh,640px);display:flex;flex-direction:column}
+.ovh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex:none}
+.ovh strong{font:700 18px/1.2 "Space Grotesk","Noto Sans JP",sans-serif}
+.ovh small{font-size:13px;color:var(--mut);font-weight:400;margin-left:6px}
+.ovx,.popx{border:0;border-radius:999px;width:40px;height:40px;background:var(--empty);font-size:20px;cursor:pointer;flex:none}
+.ovs{flex:none;margin-bottom:6px}
+.list{overflow-y:auto;display:grid;gap:2px;align-content:start;margin:0 -4px;padding:0 4px}
+.hr{display:grid;grid-template-columns:auto minmax(0,1fr) 3.8em;align-items:center;gap:8px;border:0;background:transparent;border-radius:10px;padding:4px 6px;min-height:40px;cursor:pointer;text-align:left}
+.hr:hover{background:var(--empty)}
+.hr[aria-pressed=true]{background:var(--empty);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.hr.out{opacity:.35}
+.hr .bar{margin:0;height:12px}
+.hr .e{font:500 13px "Space Grotesk",sans-serif;color:var(--mut);text-align:right}
+.more{border:0;border-radius:999px;min-height:40px;background:var(--empty);font-weight:700;font-size:14px;cursor:pointer;margin-top:4px}
+.hc{font:700 16px/1 "Space Grotesk",sans-serif;white-space:nowrap;letter-spacing:-.02em;display:inline-flex;gap:1px}
+.hc span em{font-style:normal;font-size:13px}
+.s-s{color:var(--ink)}.s-h{color:#d8343f}.s-d{color:#2f74d0}.s-c{color:#22975a}
+.pop{position:absolute;z-index:1001;width:min(330px,calc(100vw - 16px));padding:12px 12px 8px;border-radius:16px;background:var(--bg2);border:1px solid var(--edge);box-shadow:0 16px 44px rgba(0,0,0,.45)}
+.pop .popx{position:absolute;right:8px;top:8px;width:34px;height:34px;font-size:17px}
+.pop .hand{margin:0 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pop .hand .hc{font-size:26px}
+.pop .hand .hc span em{font-size:20px}
+.pop .hand small{color:var(--mut);font-size:13px}
+.side{display:grid;gap:14px}
+.pane{padding:16px}
+.pane h2{font:700 18px/1.2 "Space Grotesk","Noto Sans JP",sans-serif;margin:0 0 10px}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--empty);margin-bottom:10px}
+.bar i{display:block;height:100%}
+.acts{display:grid;gap:4px}
+.act{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;align-items:center;gap:10px;border:0;background:transparent;border-radius:12px;padding:8px;min-height:44px;text-align:left;cursor:pointer}
+.act[aria-pressed=true]{background:var(--empty);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dot{width:14px;height:14px;border-radius:4px}
+.act .p{font:700 17px "Space Grotesk",sans-serif}
+.act .n{font-size:14px;color:var(--mut);min-width:5.2em;text-align:right}
+.pop .act{min-height:36px;padding:4px 6px;cursor:default}
+.hint,.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.note{margin:0}
+.warn{font-size:13px;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--lime) 22%,transparent)}
+.loading{padding:40px 0;text-align:center;color:var(--mut);grid-column:1/-1}
+dialog{border:0;padding:0;border-radius:22px;background:var(--bg2);color:var(--ink);width:min(440px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.sheet{padding:18px;display:grid;gap:10px}
+.sheet h2{margin:0;font:700 22px "Space Grotesk","Noto Sans JP",sans-serif}
+.slab{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.srow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.btn{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;background:var(--empty);cursor:pointer}
+.btn.pri{background:var(--lime);color:#14180a}
+button:focus-visible,input:focus-visible{outline:2px solid var(--limeink);outline-offset:2px}
+@media(max-width:600px){.app{padding-top:12px}.pane{padding:14px}}
+
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--empty);border-radius:999px;padding:4px;width:100%;max-width:420px}
+.views button{border:0;border-radius:999px;min-height:40px;background:transparent;font-weight:700;font-size:15px;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.eqv{padding:16px;display:grid;gap:12px}
+.eqh h2{font:700 22px/1.2 "Space Grotesk","Noto Sans JP",sans-serif;margin:0 0 4px}
+.tset{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.tset .slab{margin:0;min-width:5em}
+.tchips{display:flex;gap:6px;flex-wrap:wrap}
+.tchips button{border:0;border-radius:999px;min-height:36px;padding:0 12px;background:var(--empty);font-weight:700;font-size:14px;cursor:pointer}
+.tchips button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.tscore{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.tscore b{color:var(--ink);font:700 18px "Space Grotesk",sans-serif}
+.eqbtns{display:flex;gap:8px;flex-wrap:wrap}
+.felt6{position:relative;aspect-ratio:1.75/1;max-width:820px;width:100%;margin:4px auto 0}
+.rail6{position:absolute;inset:13% 11%;border-radius:9999px;background:radial-gradient(ellipse at 50% 40%,light-dark(rgba(255,255,255,.8),rgba(52,57,66,.78)),light-dark(rgba(226,229,234,.72),rgba(30,33,39,.78)));border:1px solid var(--edge);box-shadow:inset 0 0 0 8px light-dark(rgba(255,255,255,.45),rgba(255,255,255,.04)),inset 0 0 0 9px color-mix(in srgb,var(--lime) 55%,transparent),0 12px 40px rgba(0,0,0,.12)}
+.fc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;display:grid;gap:3px;width:56%}
+.fc .fp{font:700 clamp(14px,4.4cqmin,22px)/1.1 "Space Grotesk",sans-serif}
+.fc small{font-size:clamp(9px,2.4cqmin,11px);color:var(--mut)}
+.fc .toast{font-size:clamp(10px,2.6cqmin,12px);min-height:1.5em}
+.fc .toast b{background:var(--ink);color:var(--bg2);padding:1px 8px;border-radius:999px;font-weight:700}
+.s6{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;width:clamp(60px,19cqmin,120px);transition:opacity .4s}
+.s6 .plate{position:relative;z-index:1;display:flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(10px);font-size:clamp(11px,3.4cqmin,15px);white-space:nowrap;transition:box-shadow .2s}
+.s6 .ps{font-size:.9em;padding:0 5px;border-radius:999px;background:var(--ink);color:var(--bg2);font-weight:700}
+.s6.me .ps{background:var(--lime);color:#14180a}
+.s6 .st{color:var(--ink);font:700 1.05em "Space Grotesk",sans-serif;padding-left:6px;border-left:1px solid var(--edge)}
+.s6 .st small{font-size:.72em;font-weight:500;color:var(--mut);margin-left:1px}
+.s6 .backs{order:-1;margin-bottom:calc(var(--bw) * -.5);display:flex;padding-left:calc(var(--bw) * .5);--bw:clamp(14px,5.2cqmin,28px)}
+.s6 .backs img{width:var(--bw);aspect-ratio:250/350;display:block;margin-left:calc(var(--bw) * -.5);filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.s6 .lab{font-size:clamp(10px,3.2cqmin,14px);font-weight:700;padding:0 7px;border-radius:999px;color:#fff;white-space:nowrap}
+.s6.fold{opacity:.35}
+.s6.folding{animation:fadeSeat .45s ease-out}
+.s6.folding .backs{animation:muck .5s ease-in forwards}
+.s6.acting .plate{box-shadow:0 0 0 3px var(--lime),0 0 14px color-mix(in srgb,var(--lime) 60%,transparent)}
+.s6.fresh .lab{animation:pop .35s}
+@keyframes fadeSeat{from{opacity:1}to{opacity:.35}}
+@keyframes muck{to{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.b6{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;font:700 clamp(10px,2.8cqmin,13px) "Space Grotesk",sans-serif;padding:1px 7px 1px 3px;border-radius:999px;background:color-mix(in srgb,var(--bg2) 70%,transparent);transition:left .35s,top .35s}
+.b6 .chip-dot{--cd:clamp(10px,3cqmin,14px);width:var(--cd);height:var(--cd);border-radius:50%;background:var(--lime);border:2.5px dashed #3f5a00;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.b6.fresh{animation:pop .3s}
+.d6{position:absolute;transform:translate(-50%,-50%);--dd:clamp(16px,5cqmin,24px);width:var(--dd);height:var(--dd);border-radius:50%;background:#fff;color:#111;border:1px solid #bbb;display:grid;place-items:center;font-size:calc(var(--dd) * .5);font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+@media(prefers-reduced-motion:reduce){.s6,.s6 *,.b6{animation:none!important;transition:none!important}}
+.tacts{display:flex;gap:8px;flex-wrap:wrap}
+.tacts button{border:0;border-radius:14px;min-height:52px;padding:0 18px;font:700 16px "Noto Sans JP",sans-serif;color:#fff;cursor:pointer;flex:1 1 120px}
+.trset{display:grid;gap:12px}
+.trplay{display:flex;flex-direction:column;gap:6px;height:calc(100dvh - 38px);min-height:480px}
+.tbar{display:flex;align-items:center;gap:10px;font-size:14px;flex:none}
+.tbar .backb{width:40px;height:40px}
+.tbar span{color:var(--mut)}
+.tbar b{color:var(--ink)}
+.tsc{margin-left:auto}
+.tfelt{flex:1 1 auto;min-height:220px;position:relative;container-type:size}
+.tfelt .felt6{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;aspect-ratio:auto;--far:.76;width:min(100cqw,100cqh * var(--far));height:min(100cqh,100cqw / var(--far));max-width:none}
+@container (min-aspect-ratio:1.15){.tfelt .felt6{--far:1.75}}
+.thand{flex:none;display:grid;justify-items:center;gap:4px}
+.hcards{display:flex;gap:6px;justify-content:center}
+.pcard{display:block;height:clamp(50px,8.5dvh,86px);width:auto;aspect-ratio:250/350;filter:drop-shadow(0 2px 5px rgba(0,0,0,.25))}
+.pcard .cf{fill:var(--cface)}.pcard .ce{stroke:var(--cedge)}
+.pcard .k-s{fill:var(--ks);stroke:var(--ks)}.pcard .k-h{fill:var(--kh);stroke:var(--kh)}.pcard .k-d{fill:var(--kd);stroke:var(--kd)}.pcard .k-c{fill:var(--kc);stroke:var(--kc)}
+.pcard .gl{stroke:none}
+.thand small{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--mut);font-size:14px}
+.tbot{flex:none;height:clamp(200px,30dvh,256px);display:flex;flex-direction:column;justify-content:flex-end;gap:6px;overflow:hidden}
+.tbot #tracts{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+.tbot #tracts:empty,.tbot #trfb:empty{display:none}
+.tbot #tracts button{flex:1 1 0;max-height:68px;min-height:44px}
+.tbot #trfb{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.tbot #trfb .fbc{flex:1 1 auto;min-height:0;overflow:auto;align-content:start}
+.tbot #tracts:not(:empty) ~ #trfb{order:-1;flex:none}
+.tbot #tracts:not(:empty) ~ #trfb .rec,.tbot #tracts:not(:empty) ~ #trfb .rech{display:none}
+.tbot #trnext{width:100%;min-height:46px;flex:none}
+.fbc{display:grid;gap:4px;padding:10px 12px;border-radius:16px;background:var(--empty)}
+.fbc h3{margin:0;font:700 20px "Noto Sans JP",sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fbc h3 small{font-weight:400;color:var(--mut);font-size:14px}
+.fbc h3 .rech{margin-left:auto}
+.fbc h3 small.rech{font-size:12px;font-weight:700}
+.fbc .ok{color:var(--pos)}.fbc .ng{color:var(--neg)}.fbc .mix{color:var(--limeink)}
+.rec{display:grid;gap:3px}
+.rr{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.4em auto;align-items:center;gap:10px;padding:4px 8px;min-height:32px;border-radius:12px;font-size:16px;opacity:.55}
+.rr.use{opacity:1}
+.rr.me{background:var(--empty);outline:2px solid var(--ink);outline-offset:-2px;opacity:1}
+.rr .rl{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;overflow:hidden}
+.rr .rl i{width:14px;height:14px;border-radius:4px;flex:none}
+.rr .rbar{height:12px;border-radius:999px;background:var(--empty);overflow:hidden}
+.rr .rbar span{display:block;height:100%;border-radius:999px}
+.rr b{font:700 20px "Space Grotesk",sans-serif;text-align:right}
+.rr small{font-size:13px;color:var(--mut);white-space:nowrap}
+@media(max-width:600px){.rr{grid-template-columns:minmax(0,7.4em) minmax(0,1fr) 3.2em auto;gap:8px;font-size:15px}.rr b{font-size:18px}}
+body.playing #viewer>header{display:none}
+body.playing .app{padding-top:8px;padding-bottom:8px}
+body.playing #trv{padding:8px;border-radius:16px}
+[hidden],.land[hidden],.app [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="landing" class="land">
+    <h1>PLO8 レンジ表</h1>
+    <p class="lead">ポットリミットオマハ・ハイロー（8 or better）の7max・100BBのプリフロップを、ソルバーで解いた結果です。4枚ハンドを「A2・AA・ペア」などの型とスートの形で分けたカテゴリ表で見られます。スタックを選ぶと、UTGの番から始まります。</p>
+    <div class="sgrid" id="lstacks" role="group" aria-label="スタック（BB）"><button data-s="100">100<small>BB</small></button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ltr">トレーナーで練習する</button></div>
+    <p class="lnote">表のマスをタップすると、そのマスに入るハンドの一覧が近くに開きます。ハンドをタップすると、アクションごとの頻度とEVが出ます。左上の ← でこの画面に戻れます。</p>
+  </section>
+
+  <div id="viewer" hidden>
+  <header>
+    <button class="backb" id="backb" aria-label="はじめの画面に戻る">←</button>
+    <h1>PLO8</h1>
+    <span class="chip">100BB</span>
+    <button class="gear" id="gear" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+    <div class="tag">7max · 100BB · ハイロー8 · ポットリミット · <b>ソルバー</b></div>
+    <div class="views" id="views" role="group" aria-label="画面"><button data-v="pre" aria-pressed="true">レンジ表</button><button data-v="tr" aria-pressed="false">トレーナー</button></div>
+  </header>
+
+  <section class="glass top" id="topsec" aria-label="アクション">
+    <div class="abar" id="abar" aria-label="アクションバー"></div>
+    <div class="info"><strong id="stitle"></strong><span id="spot-pot"></span></div>
+  </section>
+
+  <main id="mainsec">
+    <section class="glass board" id="boardsec" aria-label="カテゴリ表">
+      <div class="modes" role="group" aria-label="表示">
+        <button data-m="strat" aria-pressed="true">戦略</button>
+        <button data-m="ev" aria-pressed="false">EV</button>
+        <input class="srch" id="srch" type="search" placeholder="ハンドを探す（例 AA23）" aria-label="ハンドを探す" autocomplete="off">
+      </div>
+      <div class="ctab" id="ctab"><div class="loading">読み込み中…</div></div>
+    </section>
+
+    <aside class="side">
+      <section class="glass pane">
+        <h2 id="sumh">レンジ全体</h2>
+        <div class="bar" id="sumbar"></div>
+        <div class="acts" id="sumacts"></div>
+        <p class="hint">行はハンドの型（上から順に当てはめ）、列はスートの形です（ダブル＝2枚ずつ同じスート、シングル A付き＝Aと同じスートがもう1枚）。マスの色はそのマスの手の平均の頻度、数字はいまのレンジに占める割合です。ここのアクションをタップすると、そのアクションを含むマスだけを強調します。</p>
+      </section>
+      <section class="glass pane">
+        <p class="warn">プリフロップのみの近似です。フロップ以降は「ボードを最後まで配ったときの取り分（ハイ・ロー・クォーター込み）」に、ポジションの有利不利の補正をかけて評価しています。</p>
+        <p class="note" id="srcnote"></p>
+      </section>
+    </aside>
+  </main>
+
+  <section class="glass eqv" id="trv" hidden aria-label="トレーナー">
+    <div id="trset" class="trset">
+      <div class="eqh"><h2>プリフロップ・トレーナー</h2><p class="note">ほかの席はソルバーの頻度どおりに動きます。あなたの番が来たら行動を選ぶと、ソルバーと比べて採点します。出題するのは、ソルバーがその場面でフォールド以外を選ぶ手と、フォールドとのEVの差が小さい境目の手だけです。全員100BBです。</p></div>
+      <div class="tset"><span class="slab">あなたの席</span><div class="tchips" id="trseat"></div></div>
+      <div class="tscore" id="trscore"></div>
+      <div class="eqbtns"><button class="btn pri" id="trstart">開始する</button><button class="btn" id="trreset">成績をリセット</button></div>
+    </div>
+    <div id="trplay" class="trplay" hidden>
+      <div class="tbar"><button class="backb" id="trback" aria-label="設定に戻る">←</button><span id="trinfo"></span><span class="tsc" id="trscore2"></span></div>
+      <div class="tfelt" id="trtable"></div>
+      <div class="thand" id="trhand"></div>
+      <div class="tbot"><div class="tacts" id="tracts"></div><div id="trfb"></div><button class="btn pri" id="trnext" hidden>次のハンド</button></div>
+    </div>
+  </section>
+  </div>
+</div>
+
+<div class="ov" id="ov" hidden role="dialog" aria-label="ハンドの一覧"></div>
+<div class="pop" id="pop" hidden aria-live="polite"></div>
+
+<dialog id="settings" aria-label="設定">
+  <form method="dialog" class="sheet">
+    <h2>設定</h2>
+    <p class="slab">表の表示</p>
+    <div class="modes" id="dmodes" role="group" aria-label="表示">
+      <button type="button" data-m="strat">戦略</button>
+      <button type="button" data-m="ev">EV</button>
+    </div>
+    <p class="slab">テーマ</p>
+    <div class="modes" id="dtheme" role="group" aria-label="テーマ">
+      <button type="button" data-t="">端末に合わせる</button>
+      <button type="button" data-t="light">ライト</button>
+      <button type="button" data-t="dark">ダーク</button>
+    </div>
+    <div class="srow"><button type="button" class="btn" id="home">はじめの画面へ</button><button class="btn pri" value="close">閉じる</button></div>
+  </form>
+</dialog>
+
+<script src="categories.js"></script>
+<script src="cards.js"></script>
+<script>
+{
+const $ = (s) => document.getElementById(s);
+const POS = ['UTG', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+const SUITC = { s: ['♠', 's-s'], h: ['♥', 's-h'], d: ['♦', 's-d'], c: ['♣', 's-c'] };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtBB = (x) => (Math.round(x * 10) / 10).toString();
+let T = null, NC = 0, NAMES = [], CNT = null, CAT = null, BYID = new Map();
+const cache = new Map();
+let path = [0], picks = [], mode = 'strat', hl = null, selCell = null, selHand = null, ovMore = 0;
+
+function handHTML(name) {
+  return '<span class="hc">' + HandCat.pretty(name).map(([r, s]) => `<span>${r}<em class="${SUITC[s][1]}">${SUITC[s][0]}</em></span>`).join('') + '</span>';
+}
+function actInfo(node, ai) {
+  const lab = node.acts[ai];
+  if (lab === 'F') return { name: 'フォールド', col: 'var(--fold)', short: 'F' };
+  if (lab === 'X') return { name: 'チェック', col: 'var(--call)', short: 'X' };
+  if (lab === 'C') {
+    if (node.cur <= 1 && node.p === 5) return { name: 'コンプリート', col: 'var(--call)', short: 'C' };
+    return { name: 'コール', col: 'var(--call)', short: 'C' };
+  }
+  const to = parseFloat(lab.slice(1));
+  const nr = (node.h.match(/R/g) || []).length;
+  if (to >= T.stack) return { name: 'オールイン', col: 'var(--allin)', short: 'AI', amt: to };
+  const nm = nr === 0 ? (node.cur <= 1 && node.p !== 6 ? 'レイズ' : 'レイズ') : nr === 1 ? '3ベット' : nr === 2 ? '4ベット' : '5ベット';
+  const col = nr === 0 ? 'var(--raise)' : nr === 1 ? 'var(--b3)' : 'var(--allin)';
+  return { name: `${nm} ${fmtBB(to)}`, col, short: fmtBB(to), amt: to };
+}
+
+async function loadNode(id) {
+  if (cache.has(id)) return cache.get(id);
+  const node = BYID.get(id);
+  const na = node.acts.length;
+  const buf = await (await fetch(`n/${id}.bin`)).arrayBuffer();
+  const w = new Uint8Array(buf, 0, NC);
+  const f = new Uint8Array(buf, NC, NC * na);
+  const e = new Int16Array(buf.slice(NC + NC * na));
+  const d = { w, f, e, na };
+  // aggregate per category cell
+  const cells = [];
+  for (let r = 0; r < HandCat.ROWS.length; r++) { cells.push([]); for (let c = 0; c < 5; c++) cells[r].push({ mass: 0, tot: 0, fr: new Float64Array(na), ev: 0, evm: 0, n: 0 }); }
+  let all = 0; const allf = new Float64Array(na);
+  for (let i = 0; i < NC; i++) {
+    const [r, c] = CAT[i];
+    const cell = cells[r][c];
+    const m = CNT[i] * w[i] / 255;
+    cell.tot += CNT[i]; cell.n++;
+    if (m <= 0) continue;
+    cell.mass += m; all += m;
+    let ev = 0, evok = true;
+    for (let a = 0; a < na; a++) {
+      const fr = f[i * na + a] / 200;
+      cell.fr[a] += m * fr; allf[a] += m * fr;
+      const v = e[i * na + a];
+      if (v === -32768) evok = false; else ev += fr * v / 100;
+    }
+    if (evok) { cell.ev += m * ev; cell.evm += m; }
+  }
+  d.cells = cells; d.all = all; d.allf = allf;
+  cache.set(id, d);
+  return d;
+}
+
+function curNode() { return BYID.get(path[path.length - 1]); }
+
+function renderBar() {
+  const ab = $('abar');
+  let h = '';
+  path.forEach((id, k) => {
+    const n = BYID.get(id);
+    const isCur = k === path.length - 1;
+    h += `<div class="card${isCur ? ' cur' : ''}" data-k="${k}"><h3>${POS[n.p]}<small>${fmtBB(n.pot)}bb</small></h3>`;
+    n.acts.forEach((_, ai) => {
+      const a = actInfo(n, ai);
+      const cur = picks[k] === ai;
+      const dis = n.child[ai] === -1;
+      h += `<button class="ab" data-k="${k}" data-a="${ai}" aria-current="${cur}"${dis ? ' title="出現が少ないため省略"' : ''}><i style="background:${a.col}"></i>${esc(a.name)}<b>${Math.round(n.freq[ai] * 100)}%</b></button>`;
+    });
+    h += '</div>';
+  });
+  const last = curNode();
+  if (picks.length === path.length) {
+    const ch = last.child[picks[picks.length - 1]];
+    h += `<div class="endc">${ch === 0 ? 'ここでプリフロップが終わります' : 'この先は出現が少ないため省略しています'}</div>`;
+  }
+  ab.innerHTML = h;
+  ab.scrollLeft = ab.scrollWidth;
+}
+
+function describe(n) {
+  const parts = n.h.split('-').filter(Boolean).filter((x) => !/F$/.test(x)).map((x) => {
+    const m = x.match(/^([A-Z]+)(.*)$/); const p = m[1], a = m[2];
+    if (a === 'C') return p === 'SB' && !/R/.test(n.h.split(x)[0]) ? 'SBコンプリート' : `${p}コール`; if (a === 'X') return `${p}チェック`;
+    const to = parseFloat(a.slice(1));
+    return to >= T.stack ? `${p}オールイン` : `${p} ${fmtBB(to)}bb`;
+  });
+  return parts.length ? parts.join(' → ') : '誰も参加していない';
+}
+
+async function render() {
+  if (!T) return;
+  const n = curNode();
+  const d = await loadNode(n.id);
+  renderBar();
+  $('stitle').textContent = `${POS[n.p]} の番`;
+  $('spot-pot').textContent = `${describe(n)} · ポット ${fmtBB(n.pot)}bb`;
+  // summary
+  $('sumh').textContent = `${POS[n.p]} のレンジ全体`;
+  $('sumbar').innerHTML = n.acts.map((_, a) => `<i style="width:${(d.allf[a] / d.all * 100).toFixed(2)}%;background:${actInfo(n, a).col}"></i>`).join('');
+  $('sumacts').innerHTML = n.acts.map((_, a) => {
+    const ai = actInfo(n, a);
+    return `<button class="act" data-a="${a}" aria-pressed="${hl === a}"><span class="dot" style="background:${ai.col}"></span><span>${esc(ai.name)}</span><span class="p">${(d.allf[a] / d.all * 100).toFixed(1)}%</span><span class="n">${n.child[a] === -1 ? '省略' : ''}</span></button>`;
+  }).join('');
+  // table
+  let h = '<div class="hd"></div>' + HandCat.COLS.map((c) => `<div class="hd">${esc(c)}</div>`).join('');
+  HandCat.ROWS.forEach((rn, r) => {
+    const rowMass = d.cells[r].reduce((s, c) => s + c.mass, 0);
+    const [r1, r2] = rn.split('|');
+    h += `<div class="rl${rowMass / d.all < 0.002 ? ' dim' : ''}"><span>${esc(r1)}</span>${r2 ? `<small>${esc(r2)}</small>` : ''}</div>`;
+    for (let c = 0; c < 5; c++) {
+      const cell = d.cells[r][c];
+      if (cell.n === 0) { h += '<div class="cc na" aria-hidden="true"></div>'; continue; }
+      const share = cell.mass / d.all;
+      const inRange = cell.mass / cell.tot;
+      let inner = '';
+      if (mode === 'strat' && cell.mass > 0) {
+        inner = '<div class="st">' + n.acts.map((_, a) => `<i style="width:${(cell.fr[a] / cell.mass * 100).toFixed(2)}%;background:${actInfo(n, a).col}"></i>`).join('') + '</div>';
+      } else if (mode === 'ev' && cell.evm > 0) {
+        const ev = cell.ev / cell.evm;
+        const t = Math.max(-1, Math.min(1, ev / 6));
+        inner = `<div class="st"><i style="width:100%;background:${t >= 0 ? 'var(--pos)' : 'var(--neg)'};opacity:${0.25 + 0.75 * Math.abs(t)}"></i></div>`;
+      }
+      const lab = mode === 'ev' && cell.evm > 0 ? `${(cell.ev / cell.evm).toFixed(1)}` : share >= 0.0005 ? `${(share * 100).toFixed(share < 0.01 ? 1 : 0)}%` : '';
+      let dim = false;
+      if (hl !== null && cell.mass > 0) dim = cell.fr[hl] / cell.mass < 0.05;
+      const low = inRange < 0.03;
+      const sel = selCell && selCell[0] === r && selCell[1] === c;
+      h += `<button class="cc${low ? ' low' : ''}${dim ? ' dim' : ''}${sel ? ' sel' : ''}" data-r="${r}" data-c="${c}" aria-label="${esc(HandCat.rowText(r))} ${esc(HandCat.COLS[c])}">${inner}<em>${lab}</em></button>`;
+    }
+  });
+  $('ctab').innerHTML = h;
+  if (selCell || $('srch').value.trim()) openList(); else closeOv();
+}
+
+function matchSearch(q) {
+  q = q.toUpperCase().replace(/[^AKQJT2-9]/g, '');
+  if (!q) return null;
+  const need = {}; for (const ch of q) need[ch] = (need[ch] || 0) + 1;
+  return (name) => { const have = {}; for (let i = 0; i < 8; i += 2) have[name[i]] = (have[name[i]] || 0) + 1; return Object.keys(need).every((k) => (have[k] || 0) >= need[k]); };
+}
+
+function openList() {
+  const n = curNode(); const d = cache.get(n.id); if (!d) return;
+  const q = $('srch').value.trim();
+  const mf = matchSearch(q);
+  let ids = [];
+  for (let i = 0; i < NC; i++) {
+    if (mf) { if (!mf(NAMES[i])) continue; }
+    else if (!selCell || CAT[i][0] !== selCell[0] || CAT[i][1] !== selCell[1]) continue;
+    ids.push(i);
+  }
+  const evOf = (i) => { let v = 0; for (let a = 0; a < d.na; a++) { const e = d.e[i * d.na + a]; if (e === -32768) return -1e9; v += d.f[i * d.na + a] / 200 * e / 100; } return v; };
+  ids.sort((a, b) => (d.w[b] > 0) - (d.w[a] > 0) || evOf(b) - evOf(a));
+  const inR = ids.filter((i) => d.w[i] > 0).length;
+  const lim = 120 + ovMore;
+  let title, sub;
+  if (mf) { title = `「${esc(q)}」を含むハンド`; sub = `${ids.length}通り`; }
+  else { title = `${esc(HandCat.rowText(selCell[0]))} · ${esc(HandCat.COLS[selCell[1]])}`; sub = `${ids.length}通り（レンジ内 ${inR}）`; }
+  const cell = !mf && d.cells[selCell[0]][selCell[1]];
+  let h = `<div class="ovh"><strong>${title}<small>${sub}</small></strong><button class="ovx" id="ovx" aria-label="閉じる">×</button></div>`;
+  if (cell && cell.mass > 0) {
+    h += '<div class="ovs"><div class="bar">' + n.acts.map((_, a) => `<i style="width:${(cell.fr[a] / cell.mass * 100).toFixed(2)}%;background:${actInfo(n, a).col}"></i>`).join('') + '</div></div>';
+  }
+  h += '<div class="list" id="hlist">';
+  ids.slice(0, lim).forEach((i) => {
+    const out = d.w[i] === 0;
+    const bar = out ? '' : n.acts.map((_, a) => `<i style="width:${(d.f[i * d.na + a] / 2).toFixed(1)}%;background:${actInfo(n, a).col}"></i>`).join('');
+    const ev = evOf(i);
+    h += `<button class="hr${out ? ' out' : ''}" data-i="${i}" aria-pressed="${selHand === i}">${handHTML(NAMES[i])}<div class="bar">${bar}</div><span class="e">${out ? '圏外' : ev > -1e8 ? (ev >= 0 ? '+' : '') + ev.toFixed(2) : ''}</span></button>`;
+  });
+  if (ids.length > lim) h += `<button class="more" id="more">さらに表示（残り ${ids.length - lim}）</button>`;
+  if (!ids.length) h += '<p class="note" style="padding:8px">当てはまるハンドがありません。</p>';
+  h += '</div><p class="note" style="margin-top:6px">右の数字はEV（bb、フォールド＝0）。薄い行はこの場面までに降りている手です。</p>';
+  const ov = $('ov');
+  ov.innerHTML = h; ov.hidden = false;
+  // place near the table / tapped cell
+  const tab = $('ctab').getBoundingClientRect();
+  const left = Math.max(8, Math.min(tab.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - ov.offsetWidth - 8));
+  let top = tab.top + window.scrollY;
+  if (selCell && !mf) {
+    const el = document.querySelector(`.cc[data-r="${selCell[0]}"][data-c="${selCell[1]}"]`);
+    if (el) { const r = el.getBoundingClientRect(); top = r.bottom + window.scrollY + 6; if (r.bottom + ov.offsetHeight > window.innerHeight && r.top - ov.offsetHeight > 60) top = r.top + window.scrollY - ov.offsetHeight - 6; }
+  }
+  ov.style.left = left + 'px'; ov.style.top = top + 'px';
+}
+function closeOv() { $('ov').hidden = true; $('pop').hidden = true; }
+
+function openPop(i, anchor) {
+  const n = curNode(); const d = cache.get(n.id);
+  selHand = i;
+  document.querySelectorAll('.hr').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
+  const cat = CAT[i];
+  let h = `<button class="popx" id="popx" aria-label="閉じる">×</button><div class="hand">${handHTML(NAMES[i])}<small>${esc(HandCat.rowText(cat[0]))} · ${CNT[i]}コンボ${d.w[i] < 255 ? ` · 残り${Math.round(d.w[i] / 2.55)}%` : ''}</small></div>`;
+  h += '<div class="bar">' + n.acts.map((_, a) => `<i style="width:${(d.f[i * d.na + a] / 2).toFixed(1)}%;background:${actInfo(n, a).col}"></i>`).join('') + '</div><div class="acts">';
+  n.acts.forEach((_, a) => {
+    const ai = actInfo(n, a); const e = d.e[i * d.na + a];
+    h += `<div class="act"><span class="dot" style="background:${ai.col}"></span><span>${esc(ai.name)}</span><span class="p">${(d.f[i * d.na + a] / 2).toFixed(1)}%</span><span class="n">${e === -32768 ? '—' : (e >= 0 ? '+' : '') + (e / 100).toFixed(2) + 'bb'}</span></div>`;
+  });
+  h += '</div>';
+  if (d.w[i] === 0) h += '<p class="note" style="margin-top:6px">この手はこの場面までに降りています（数字は参考）。</p>';
+  const pop = $('pop'); pop.innerHTML = h; pop.hidden = false;
+  const r = anchor.getBoundingClientRect();
+  const cw = document.documentElement.clientWidth;
+  let left = Math.min(r.left + window.scrollX, window.scrollX + cw - pop.offsetWidth - 8);
+  let top = r.bottom + window.scrollY + 4;
+  if (r.bottom + pop.offsetHeight > window.innerHeight) top = r.top + window.scrollY - pop.offsetHeight - 4;
+  pop.style.left = Math.max(8, left) + 'px'; pop.style.top = Math.max(8, top) + 'px';
+}
+
+
+// ---------- トレーナー（プリフロップ、対戦形式） ----------
+const TR = { anim: 0, busy: false, acting: -1, fresh: -1, seat: 'rand', me: 0, cls: -1, cards: '', node: null, d: null, log: [], done: false, end: '', fb: '', n: 0, ok: 0, loss: 0 };
+try { const sv = JSON.parse(localStorage.getItem('plo8-trainer') || 'null'); if (sv) { TR.n = sv.n | 0; TR.ok = sv.ok | 0; TR.loss = +sv.loss || 0; TR.seat = sv.seat || 'rand'; } } catch (e) {}
+const trSave = () => { try { localStorage.setItem('plo8-trainer', JSON.stringify({ n: TR.n, ok: TR.ok, loss: TR.loss, seat: TR.seat })); } catch (e) {} };
+const pickW = (ws) => { const t = ws.reduce((a, b) => a + b, 0); let x = Math.random() * t; for (let i = 0; i < ws.length; i++) { x -= ws[i]; if (x <= 0) return i; } return ws.length - 1; };
+const trName = (n, a) => actInfo(n, a).name;
+// ほかの席を、その場面のレンジ全体の頻度で動かす。自分の番か、ハンドの終わりまでの行動を返す
+function trSim(id) {
+  const q = []; let n = BYID.get(id);
+  for (let g = 0; g < 40; g++) {
+    if (!n) return { q, cur: null, end: '' };
+    if (n.p === TR.me) return { q, cur: n, end: '' };
+    const a = pickW(n.freq);
+    q.push({ seat: n.p, node: n, a });
+    const ch = n.child[a];
+    if (ch > 0 && BYID.has(ch)) { n = BYID.get(ch); continue; }
+    return { q, cur: null, end: ch === 0 ? null : 'この先は出現が少ないため省略しています', omitted: ch !== 0 };
+  }
+  return { q, cur: null, end: '' };
+}
+function trState(log) {
+  const bet = [0, 0, 0, 0, 0, 0.5, 1], folded = new Set(), last = {};
+  log.forEach((x) => {
+    const lab = x.node.acts[x.a]; last[x.seat] = x;
+    if (lab === 'F') folded.add(x.seat);
+    else if (lab === 'C') bet[x.seat] = x.node.cur;
+    else if (lab[0] === 'R') bet[x.seat] = parseFloat(lab.slice(1));
+  });
+  return { bet, folded, last };
+}
+function trEndText(log) {
+  const { bet, folded } = trState(log);
+  const act = POS.map((_, i) => i).filter((i) => !folded.has(i));
+  if (act.length === 1) return `${POS[act[0]]} がポットを取ります`;
+  if (act.every((i) => bet[i] >= T.stack)) return `オールイン（${act.length}人）`;
+  return `フロップへ（${act.map((i) => POS[i]).join('・')}）`;
+}
+// 出題する手: フォールド以外を選ぶ手と、フォールドとのEV差が小さい境目の手
+function candidates(n, d) {
+  const fi = n.acts.indexOf('F'), na = d.na, out = [];
+  for (let i = 0; i < NC; i++) {
+    if (!d.w[i]) continue;
+    if (fi < 0 || d.f[i * na + fi] < 199) { out.push(i); continue; }
+    const ef = d.e[i * na + fi]; if (ef === -32768) continue;
+    let best = -1e9; for (let a = 0; a < na; a++) if (a !== fi && d.e[i * na + a] !== -32768) best = Math.max(best, d.e[i * na + a]);
+    if (best >= ef - 15) out.push(i);
+  }
+  return out;
+}
+function dealCards(name) {
+  const perm = ['s', 'h', 'd', 'c'].sort(() => Math.random() - 0.5), map = {}; let k = 0; let out = '';
+  for (let i = 0; i < 8; i += 2) { const su = name[i + 1]; if (!(su in map)) map[su] = perm[k++]; out += name[i] + map[su]; }
+  return out;
+}
+function trPlay(q, then) {
+  const tok = ++TR.anim; TR.busy = true;
+  const step = () => {
+    if (tok !== TR.anim) return;
+    if (!q.length) { TR.busy = false; TR.acting = -1; then(); trRender(); return; }
+    const x = q.shift();
+    TR.acting = x.seat; trRender();
+    setTimeout(() => {
+      if (tok !== TR.anim) return;
+      TR.log.push(x); TR.fresh = x.seat; trRender(); TR.fresh = -1;
+      setTimeout(step, 320);
+    }, 420);
+  };
+  step();
+}
+async function trDeal() {
+  const tok = ++TR.anim;
+  for (let tries = 0; tries < 80; tries++) {
+    TR.me = TR.seat === 'rand' ? Math.floor(Math.random() * 7) : POS.indexOf(TR.seat);
+    TR.log = []; TR.end = ''; TR.done = false; TR.fb = ''; TR.node = null;
+    const r = trSim(0);
+    if (!r.cur) continue;
+    let d; try { d = await loadNode(r.cur.id); } catch (e) { continue; }
+    if (tok !== TR.anim) return;
+    const cand = candidates(r.cur, d);
+    if (!cand.length) continue;
+    TR.cls = cand[pickW(cand.map((i) => CNT[i] * d.w[i]))];
+    TR.cards = dealCards(NAMES[TR.cls]);
+    trPlay(r.q, () => { TR.node = r.cur; TR.d = d; TR.acting = TR.me; });
+    return;
+  }
+  TR.done = true; TR.end = 'この席では出題できる場面が見つかりませんでした。席を変えてください。'; trRender();
+}
+const SP = [[50, 89], [13, 74], [12, 42], [30, 13], [70, 13], [88, 42], [87, 74]]; // PLOのページと同じ位置
+function trRender() {
+  $('trseat').innerHTML = ['rand', ...POS].map((x) => `<button data-seat="${x}" aria-pressed="${TR.seat === x}">${x === 'rand' ? 'ランダム' : x}</button>`).join('');
+  $('trscore').innerHTML = `<span>成績 <b>${TR.ok}/${TR.n}</b></span><span>正解率 <b>${TR.n ? Math.round((TR.ok / TR.n) * 100) : 0}%</b></span><span>EVの損 <b>${fmtBB(TR.loss)}bb</b></span>`;
+  $('trscore2').innerHTML = `<b>${TR.ok}/${TR.n}</b> 正解 · 損 <b>${fmtBB(TR.loss)}bb</b>`;
+  $('trinfo').innerHTML = TR.cards ? `<b>100BB</b> · ${POS[TR.me]}` : '';
+  if (!TR.cards) { $('trtable').innerHTML = ''; $('trhand').innerHTML = ''; $('tracts').innerHTML = ''; $('trfb').innerHTML = TR.end ? `<div class="fbc"><h3><small>${esc(TR.end)}</small></h3></div>` : ''; $('trnext').hidden = !TR.done; return; }
+  const { bet, folded, last } = trState(TR.log);
+  const pot = bet.reduce((a, b) => a + b, 0);
+  const posOfSeat = (i) => SP[(i - TR.me + 7) % 7];
+  const nowSeat = TR.acting >= 0 ? TR.acting : TR.node ? TR.node.p : -1;
+  let felt = '<div class="rail6"></div>';
+  POS.forEach((p, i) => {
+    const [x, y] = posOfSeat(i);
+    const cls = ['s6', i === TR.me ? 'me' : '', folded.has(i) ? 'fold' : '', folded.has(i) && TR.fresh === i ? 'folding' : '', i === nowSeat && !TR.done ? 'acting' : '', TR.fresh === i ? 'fresh' : ''].join(' ');
+    const l = last[i];
+    const lab = l ? `<span class="lab" style="background:${actInfo(l.node, l.a).col}">${esc(trName(l.node, l.a))}</span>` : i === nowSeat && !TR.done ? '<span class="lab" style="background:var(--mut)">考え中</span>' : '';
+    const left = T.stack - bet[i];
+    felt += `<div class="${cls}" style="left:${x}%;top:${y}%;--dx:${50 - x}%;--dy:${50 - y}%"><div class="plate"><span class="ps">${p}</span><span class="st">${left > 0 ? `${fmtBB(left)}<small>bb</small>` : 'オールイン'}</span></div>${i === TR.me ? '' : `<div class="backs">${('<img src="' + Cards.CARD_BACK + '" alt="">').repeat(4)}</div>`}${lab}</div>`;
+    if (bet[i] > 0) {
+      const side = x !== 50, bx = x + (50 - x) * (side ? 0.55 : 0.5), by = y + (50 - y) * (side ? 0.35 : 0.5);
+      felt += `<div class="b6${TR.fresh === i ? ' fresh' : ''}" style="left:${bx}%;top:${by}%"><span class="chip-dot"></span>${fmtBB(bet[i])}</div>`;
+    }
+    if (i === 4) { const sd = x !== 50, dx2 = sd ? x + (50 - x) * 0.32 : x + 13, dy2 = y + (50 - y) * (sd ? 0.55 : 0.3); felt += `<div class="d6" style="left:${dx2}%;top:${dy2}%">D</div>`; }
+  });
+  const lastLog = TR.log[TR.log.length - 1];
+  felt += `<div class="fc"><small>100BB · プリフロップ</small><span class="fp">${fmtBB(pot)}bb</span><span class="toast">${TR.end && !TR.busy ? esc(TR.end) : lastLog ? `<b>${POS[lastLog.seat]} ${esc(trName(lastLog.node, lastLog.a))}</b>` : 'ブラインド 0.5/1'}</span></div>`;
+  $('trtable').innerHTML = `<div class="felt6">${felt}</div>`;
+  $('trhand').innerHTML = `<div class="hcards">${Cards.cardsSVG(TR.cards)}</div><small>あなた（${POS[TR.me]}）· ${esc(HandCat.rowText(CAT[TR.cls][0]))} · ${esc(HandCat.COLS[CAT[TR.cls][1]])}</small>`;
+  $('tracts').innerHTML = TR.node && !TR.done && !TR.busy ? TR.node.acts.map((_, a) => `<button data-act="${a}" style="background:${actInfo(TR.node, a).col}">${esc(trName(TR.node, a))}</button>`).join('') : '';
+  $('trfb').innerHTML = TR.fb;
+  $('trnext').hidden = !(TR.done && !TR.busy) && !(TR.fb && !TR.node && !TR.busy);
+}
+async function trAct(a) {
+  const n = TR.node, d = TR.d, i = TR.cls, na = d.na;
+  const f = n.acts.map((_, k) => d.f[i * na + k] / 200);
+  const e = n.acts.map((_, k) => d.e[i * na + k]);
+  const evok = e.every((v) => v !== -32768);
+  const best = evok ? Math.max(...e) / 100 : null, loss = evok ? Math.max(0, best - e[a] / 100) : 0;
+  const top = f.indexOf(Math.max(...f));
+  const verdict = f[a] >= 0.9 || (a === top && f[a] >= 0.5) ? ['ok', '正解'] : f[a] >= 0.1 ? ['mix', '正解（混ぜる手）'] : ['ng', '不正解'];
+  TR.n++; if (f[a] >= 0.1) TR.ok++; TR.loss += loss; trSave();
+  const rows = n.acts.map((_, k) => { const ai = actInfo(n, k); return `<div class="rr${k === a ? ' me' : ''}${f[k] >= 0.005 ? ' use' : ''}"><span class="rl"><i style="background:${ai.col}"></i>${esc(ai.name)}</span><span class="rbar"><span style="width:${Math.round(f[k] * 100)}%;background:${ai.col}"></span></span><b>${Math.round(f[k] * 100)}%</b>${evok ? `<small>EV ${e[k] >= 0 ? '+' : ''}${(e[k] / 100).toFixed(2)}</small>` : ''}</div>`; }).join('');
+  TR.fb = `<div class="fbc"><h3><span class="${verdict[0]}">${verdict[1]}</span>${evok && loss > 0.005 ? `<small>最善とのEV差 ${loss.toFixed(2)}bb</small>` : ''}${d.w[i] === 0 ? '<small>ソルバーではこの手はここまで来ません</small>' : ''}<small class="rech">ソルバーの答え</small></h3><div class="rec">${rows}</div></div>`;
+  TR.log.push({ seat: TR.me, node: n, a }); TR.fresh = TR.me;
+  const ch = n.child[a];
+  TR.node = null;
+  if (ch > 0 && BYID.has(ch)) {
+    const r = trSim(ch);
+    trRender(); TR.fresh = -1;
+    let nd = null;
+    if (r.cur) { try { nd = await loadNode(r.cur.id); } catch (err) { r.cur = null; r.end = '読み込めませんでした'; } }
+    trPlay(r.q, () => {
+      TR.node = r.cur; TR.d = nd || TR.d; TR.done = !r.cur; TR.acting = r.cur ? TR.me : -1;
+      TR.end = r.cur ? '' : r.end === null ? trEndText(TR.log) : r.end;
+    });
+  } else {
+    TR.done = true; TR.end = ch === 0 ? trEndText(TR.log) : 'この先は出現が少ないため省略しています';
+    trRender(); TR.fresh = -1;
+  }
+}
+function trClick(t) {
+  if (t.dataset.seat) { TR.seat = t.dataset.seat; trSave(); trRender(); return true; }
+  if (t.dataset.act !== undefined) { if (TR.node && !TR.busy) trAct(+t.dataset.act); return true; }
+  if (t.id === 'trstart') { trShowPlay(); return true; }
+  if (t.id === 'trback') { trShowSet(); return true; }
+  if (t.id === 'trnext') { TR.busy = false; trDeal(); return true; }
+  if (t.id === 'trreset') { TR.n = 0; TR.ok = 0; TR.loss = 0; trSave(); trRender(); return true; }
+  return false;
+}
+function setView(v) {
+  document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  const tr = v === 'tr';
+  $('topsec').hidden = tr; $('mainsec').hidden = tr; $('trv').hidden = !tr;
+  closeOv();
+  if (tr) trShowSet(); else { TR.anim++; document.body.classList.remove('playing'); render(); }
+}
+function trShowSet() { TR.anim++; TR.busy = false; document.body.classList.remove('playing'); $('trset').hidden = false; $('trplay').hidden = true; trRender(); window.scrollTo(0, 0); }
+function trShowPlay() { document.body.classList.add('playing'); $('trset').hidden = true; $('trplay').hidden = false; window.scrollTo(0, 0); TR.cards = ''; trDeal(); }
+
+document.addEventListener('click', async (ev) => {
+  const t = ev.target.closest('button'); if (!t) {
+    if (!ev.target.closest('#ov,#pop')) { if (!$('pop').hidden) $('pop').hidden = true; }
+    return;
+  }
+  if (t.closest('#trv')) { trClick(t); return; }
+  if (t.closest('#views')) { setView(t.dataset.v); return; }
+  if (t.id === 'ltr') { showViewer(); setView('tr'); return; }
+  if (t.id === 'ovx') { selCell = null; selHand = null; $('srch').value = ''; ovMore = 0; render(); return; }
+  if (t.id === 'popx') { $('pop').hidden = true; selHand = null; document.querySelectorAll('.hr').forEach((b) => b.setAttribute('aria-pressed', 'false')); return; }
+  if (t.id === 'more') { ovMore += 300; openList(); return; }
+  if (t.classList.contains('hr')) { openPop(+t.dataset.i, t); return; }
+  if (t.classList.contains('cc') && !t.classList.contains('na')) {
+    const r = +t.dataset.r, c = +t.dataset.c;
+    selCell = selCell && selCell[0] === r && selCell[1] === c ? null : [r, c]; selHand = null; ovMore = 0; $('srch').value = ''; $('pop').hidden = true;
+    render(); return;
+  }
+  if (t.classList.contains('ab')) {
+    const k = +t.dataset.k, a = +t.dataset.a; const n = BYID.get(path[k]);
+    path = path.slice(0, k + 1); picks = picks.slice(0, k);
+    const ch = n.child[a];
+    picks.push(a);
+    if (ch > 0 && BYID.has(ch)) path.push(ch);
+    hl = null; selCell = null; selHand = null; $('srch').value = '';
+    render(); return;
+  }
+  if (t.classList.contains('act') && t.dataset.a !== undefined && t.closest('#sumacts')) { const a = +t.dataset.a; hl = hl === a ? null : a; render(); return; }
+  if (t.dataset.m) { mode = t.dataset.m; document.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === mode))); render(); return; }
+  if (t.dataset.t !== undefined) { const th = t.dataset.t; if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; try { localStorage.setItem('plo8-theme', th); } catch (e) {} syncTheme(); return; }
+  if (t.dataset.s) { showViewer(); return; }
+  if (t.id === 'backb' || t.id === 'home') { $('settings').close(); showLanding(); return; }
+  if (t.id === 'gear') { $('settings').showModal(); return; }
+});
+document.addEventListener('click', (ev) => { const card = ev.target.closest('.card'); if (card && !ev.target.closest('button')) { const k = +card.dataset.k; path = path.slice(0, k + 1); picks = picks.slice(0, k); hl = null; selCell = null; render(); } });
+$('srch').addEventListener('input', () => { selCell = null; ovMore = 0; selHand = null; $('pop').hidden = true; if ($('srch').value.trim()) openList(); else closeOv(); render(); });
+window.addEventListener('resize', () => { if (!$('ov').hidden) openList(); });
+function syncTheme() { const th = document.documentElement.dataset.theme || ''; document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === th))); }
+function showViewer() { $('landing').hidden = true; $('viewer').hidden = false; try { history.pushState({ v: 1 }, ''); } catch (e) {} window.scrollTo(0, 0); setView('pre'); }
+function showLanding() { TR.anim++; document.body.classList.remove('playing'); $('viewer').hidden = true; $('landing').hidden = false; closeOv(); window.scrollTo(0, 0); }
+window.addEventListener('popstate', () => { if (!$('viewer').hidden) showLanding(); });
+
+(async () => {
+  try { const th = localStorage.getItem('plo8-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+  syncTheme();
+  document.querySelectorAll('#dmodes [data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
+  T = await (await fetch('tree.json')).json();
+  NC = T.nclass; CNT = T.counts;
+  for (let i = 0; i < NC; i++) NAMES.push(T.names.slice(i * 8, i * 8 + 8));
+  CAT = NAMES.map((n) => HandCat.category(n));
+  T.nodes.forEach((n) => BYID.set(n.id, n));
+  $('srcnote').textContent = `7max（UTG・LJ・HJ・CO・BTN・SB・BB）、全員100BB、ブラインド0.5/1・アンティなし。オープンとレイズはポットサイズ、SBはコンプリートも可、5ベットはオールイン。フロップへ行けるのは最大3人、3ベットへのコールドコールはなし。スート同型の${NC.toLocaleString()}クラスで ${Math.round(T.iters / 1e6)}M ハンド学習。出現率${(T.thr * 100).toFixed(1)}%未満の場面は省略。`;
+})();
+}
+</script>
+<!-- 背景のアニメーション（MIXED Solver と同じ部品） -->
+<script>window.SCN_BASE="../"</script><script src="../shared.js?v=20261222c"></script><script src="../bg.js?v=20261222c" data-game="plo8" data-show="#landing"></script>
+</body>
+</html>

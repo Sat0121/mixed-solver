@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Razz ソルバー</title>
+<meta name="description" content="フィックスドリミットのRazz（A-5ロースタッド）を練習・検討するソルバー。7人卓でAI 6人と打ちながら毎回の判断をソルバーの頻度と比べたり、手札と場面を入れて最善を調べたり、迷う場面だけを出題するトレーナーで練習したりできる。明るいグレーのすりガラス調にライム色のアクセント。セブンスタッド、ローボール、ミックスゲーム、トレーニングツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn" id="back" aria-label="トップに戻る" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="title">Razz ソルバー</h1>
+  <button class="icon-btn" id="settingsBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+</header>
+<div class="sheet-bg" id="settingsBg" hidden>
+  <div class="glass sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">設定</h2>
+    <label class="switch-row"><span>アクションする前におすすめを表示する<small>オフにすると、自分が動いたあとに表示されます</small></span><input type="checkbox" id="showReco"></label>
+    <label class="switch-row"><span>AIの動きをゆっくりにする<small>配る動きとアクションを見やすくします</small></span><input type="checkbox" id="slowAi"></label>
+    <button class="primary" id="settingsClose">閉じる</button>
+  </div>
+</div>
+
+<main>
+  <section id="view-home" class="view land">
+    <h2 class="ltitle">Razz</h2>
+    <p class="lead">Razz（A-5のロースタッド）。練習か検討かを選んでください。</p>
+    <div class="choices">
+      <a class="choice glass" href="#play">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="12" rx="2"/><rect x="13" y="7" width="8" height="12" rx="2"/></svg>
+        <strong>対戦形式</strong>
+        <span>7人卓でAI 6人と打つ。毎回の判断をソルバーと比べる</span>
+      </a>
+      <a class="choice glass" href="#spot">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+        <strong>場面判断</strong>
+        <span>手札と場面を入れて、その場の最善を調べる</span>
+      </a>
+      <a class="choice glass" href="#trainer">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg>
+        <strong>トレーナー</strong>
+        <span>迷う場面だけを出題。答えるたびに正解とソルバーの頻度が出る</span>
+      </a>
+    </div>
+    <div class="glass stats" id="homeStats"></div>
+    <div class="glass rules">
+      <div><b>7人卓</b><small>フィックスドリミット</small></div>
+      <div><b>10 / 20</b><small>5thから大きいベット</small></div>
+      <div><b>アンテ 1</b><small>ブリングイン 3</small></div>
+      <div><b>5ベット</b><small>キャップ</small></div>
+    </div>
+    <p class="fine" id="genInfo"></p>
+  </section>
+
+  <section id="view-play" class="view playfull" hidden>
+    <div class="tbar"><span class="fine" id="playStats"></span><button class="ghost sm" id="histBtn">このハンドの流れ</button></div>
+    <div class="tfelt">
+      <div class="felt7" id="felt">
+        <div class="rail7"></div>
+        <div class="center">
+          <div class="street" id="streetLabel"></div>
+          <div class="pot" id="potLabel"></div>
+          <div class="toast" id="actLog"></div>
+        </div>
+        <div id="seats"></div>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="hand stud trhand" id="myHand"></div>
+    </div>
+    <div class="tbot" id="playBot"></div>
+  </section>
+  <div class="sheet-bg" id="histBg" hidden>
+    <div class="glass sheet" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+      <h2 id="histTitle">このハンドの流れ</h2>
+      <div id="histList"></div>
+      <button class="primary" id="histClose">閉じる</button>
+    </div>
+  </div>
+
+  <section id="view-trainer" class="view" hidden>
+    <div class="glass form" id="trSet">
+      <h2 class="trh">トレーナー</h2>
+      <p class="fine">7人卓でほかの6人はソルバーの頻度どおりに動きます。あなたの番のうち、ソルバーが迷う場面と、フォールドやチェック以外を選ぶ場面だけを出題します。いつもフォールド・いつもチェックの場面は、ソルバーの答えで自動で進めます。</p>
+      <div class="field"><span class="lab">出題するストリート</span><div class="seg" id="trStreets"></div></div>
+      <div class="tscore" id="trStats"></div>
+      <div class="row-btns"><button class="primary" id="trStart">開始する</button><button class="ghost" id="trReset">成績をリセット</button></div>
+    </div>
+    <div class="trplay" id="trPlay" hidden>
+      <div class="tbar"><button class="icon-btn" id="trBack" aria-label="設定に戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="trInfo"></span><span class="tsc" id="trScore"></span></div>
+      <div class="tfelt"><div class="felt7" id="trFelt"><div class="rail7"></div><div class="center"><div class="street" id="trStreet"></div><div class="pot" id="trPot"></div><div class="toast" id="trLog"></div></div><div id="trSeats"></div></div></div>
+      <div class="hand stud trhand" id="trHand"></div>
+      <div class="tbot" id="trBot"></div>
+    </div>
+  </section>
+
+  <section id="view-spot" class="view" hidden>
+    <div class="glass form">
+      <div class="field">
+        <span class="lab">ストリート</span>
+        <div class="seg" id="streetSeg"><button data-v="3">3rd</button><button data-v="4">4th</button><button data-v="5">5th</button><button data-v="6">6th</button><button data-v="7">7th</button></div>
+      </div>
+      <div class="field">
+        <span class="lab">自分のカード <small id="handCount"></small></span>
+        <div class="hand pick stud" id="spotHand"></div>
+        <div class="picker" id="picker"></div>
+      </div>
+      <div class="field" id="biField">
+        <span class="lab">自分がブリングインか</span>
+        <div class="seg" id="biSeg"><button data-v="0">いいえ</button><button data-v="1">はい</button></div>
+      </div>
+      <div class="field" id="lowField">
+        <span class="lab">自分のあとに動く人で、ドアの札が自分より低い人</span>
+        <div class="seg" id="lowSeg"><button data-v="0">いない</button><button data-v="1">1人</button><button data-v="2">2人以上</button></div>
+      </div>
+      <div class="field" id="opbField">
+        <span class="lab">相手のなかで一番低いボード（表の札）</span>
+        <div class="seg col" id="opbSeg"><button data-v="a">全部6以下でペアなし</button><button data-v="b">全部8以下でペアなし</button><button data-v="c">9以上かペアが1枚</button><button data-v="d">9以上かペアが2枚以上</button></div>
+      </div>
+      <div class="field" id="relField">
+        <span class="lab">自分のボードと比べると</span>
+        <div class="seg" id="relSeg"><button data-v="<">自分のほうが低い</button><button data-v=">">相手のほうが低い</button></div>
+      </div>
+      <div class="field">
+        <span class="lab">残っている相手</span>
+        <div class="seg" id="oppSeg"></div>
+      </div>
+      <div class="field">
+        <span class="lab">このラウンドで自分のあとに動く相手</span>
+        <div class="seg" id="afterSeg"></div>
+      </div>
+      <div class="field" id="agField">
+        <span class="lab">前のストリートで最後に攻めた人</span>
+        <div class="seg" id="agSeg"><button data-v="n">いない</button><button data-v="m">自分</button><button data-v="o">ほかの人</button></div>
+      </div>
+      <div class="field">
+        <span class="lab">このラウンドのここまで</span>
+        <div class="row3">
+          <label>ベット数<select id="betsSel"></select></label>
+          <label>自分が払う額<select id="oweSel"></select></label>
+          <label>コールした人<select id="callSel"><option value="0">0人</option><option value="1">1人以上</option></select></label>
+        </div>
+      </div>
+    </div>
+    <div class="glass reco" id="spotOut" hidden></div>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+<!-- 背景のアニメーション（MIXED Solver と同じ部品） -->
+<script>window.SCN_BASE="../"</script><script src="../shared.js?v=20261222c"></script><script src="../bg.js?v=20261222c" data-game="razz" data-show="#view-home"></script>
+</body>
+</html>

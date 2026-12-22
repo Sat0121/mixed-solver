@@ -8,6 +8,11 @@
     super: "super-holdem/",
     sd27: "sd27/",
     a5td: "a5td/",
+    plo: "plo/",
+    plo8: "plo8/",
+    stud: "stud/",
+    stud8: "stud8/",
+    razz: "razz/",
   };
 
   // ---- 自作アイコン（24×24の細い線） ----
@@ -51,7 +56,8 @@
           ...["Qh", "Jh", "Th"].map((c, i) => deal(c, xs[i], -0.45, 0, 0.3 + i * 0.07)),
           deal("3c", xs[3], -0.45, 0, 0.62), deal("7d", xs[4], -0.45, 0, 0.8)];
       } },
-    { id: "omaha", name: "オマハ", en: "Pot-Limit Omaha", icon: "omaha", url: null, solver: null,
+    { id: "omaha", name: "オマハ", en: "Pot-Limit Omaha", icon: "omaha", url: URL.plo, solver: "PLO",
+      more: [{ id: "plo8", icon: "omaha", url: URL.plo8, solver: "PLO8" }],
       desc: "手札4枚から2枚、場から3枚。ソルバーはこれから作ります。",
       fit: [6.0, 5.2],
       cards: () => {
@@ -81,7 +87,8 @@
         const order = [8, 9, 10, 11, 12, 3, 4, 5, 6, 7, 0, 1, 2]; // 下の段から置いていく
         return order.map((j, n) => deal(plan[j][0], plan[j][1], plan[j][2], 0, n * 0.065, 0.12));
       } },
-    { id: "stud", name: "スタッド", en: "Seven Card Stud", icon: "stud", url: null, solver: null,
+    { id: "stud", name: "スタッド", en: "Seven Card Stud", icon: "stud", url: URL.stud, solver: "Stud",
+      more: [{ id: "stud8", icon: "stud", url: URL.stud8, solver: "Stud8" }, { id: "razz", icon: "stud", url: URL.razz, solver: "Razz" }],
       desc: "伏せ札と表向きのカードが1枚ずつ増えていく。ソルバーはこれから作ります。",
       fit: [6.4, 5.0],
       cards: () => {
@@ -251,4 +258,5 @@
 (() => {
   const set = (id, g) => { const t = SCN.GAMES.find((x) => x.id === id); if (t) { t.cards = g.cards; t.fit = g.fit; } };
   set("omaha", MIX2.PLO); set("stud", MIX2.STUD);
+  SCN.EXTRA.plo8 = MIX2.PLO8; SCN.EXTRA.stud8 = MIX2.STUD8; SCN.EXTRA.razz = MIX2.RAZZ;
 })();
