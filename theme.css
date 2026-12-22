@@ -19,18 +19,18 @@
   --ms-m5:light-dark(rgba(168,146,226,.36),rgba(150,120,220,.26));
   --ms-chip:light-dark(rgba(28,30,35,.07),rgba(255,255,255,.08));
 }
-html body{background:linear-gradient(170deg,light-dark(#e3e5ea,#343840),light-dark(#d6d9df,#2a2d34) 70%) fixed;background-color:light-dark(#d6d9df,#2a2d34);transition:background-color .3s,color .3s}
+html body{isolation:isolate;background:linear-gradient(170deg,light-dark(#e3e5ea,#343840),light-dark(#d6d9df,#2a2d34) 70%) fixed;background-color:light-dark(#d6d9df,#2a2d34);transition:background-color .3s,color .3s}
 .glass{-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
 
 /* 背景のにじんだ色と、うっすらした粒 */
-.ms-mesh{position:fixed;inset:-10vh -10vw;z-index:-2;pointer-events:none;overflow:hidden}
+.ms-mesh{position:fixed;inset:-10vh -10vw;z-index:-3;pointer-events:none;overflow:hidden}
 .ms-mesh i{position:absolute;border-radius:50%;filter:blur(70px)}
 .ms-mesh i:nth-child(1){width:62vmax;height:62vmax;left:-14vmax;top:-18vmax;background:var(--ms-m1)}
 .ms-mesh i:nth-child(2){width:70vmax;height:70vmax;right:-26vmax;top:8vmax;background:var(--ms-m2)}
 .ms-mesh i:nth-child(3){width:56vmax;height:56vmax;left:-18vmax;top:46vmax;background:var(--ms-m3)}
 .ms-mesh i:nth-child(4){width:48vmax;height:48vmax;right:-8vmax;bottom:-16vmax;background:var(--ms-m4)}
 .ms-mesh i:nth-child(5){width:40vmax;height:40vmax;left:30vw;top:30vmax;background:var(--ms-m5)}
-.ms-grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+.ms-grain{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 
 /* 設定に足す「表示」 */
 .ms-row{margin:4px 0 14px}
@@ -39,3 +39,6 @@ html body{background:linear-gradient(170deg,light-dark(#e3e5ea,#343840),light-da
 .ms-seg button{height:44px;border:0;border-radius:12px;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0;box-shadow:none;width:auto;min-height:0}
 .ms-seg button svg{width:18px;height:18px}
 .ms-seg button[aria-pressed=true]{background:light-dark(#f7f8fa,rgba(255,255,255,.14));color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+/* 背景の配り（bg.js）は、にじみより上・中身より下に置き、3Dを自分の中だけで閉じる */
+.msbg{z-index:-1;isolation:isolate;contain:paint}
