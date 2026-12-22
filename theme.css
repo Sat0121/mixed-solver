@@ -1,0 +1,41 @@
+/* MIXED Solver 共通の見た目（案33「色のにじみ」）。各ソルバーの色をここで上書きする。
+   ライトは明るすぎない灰色、ダークは暗すぎない灰色。表示はトップと同じ設定（ms-theme）に従う */
+:root:root{
+  --bg:light-dark(#d6d9df,#2a2d34);--bg1:light-dark(#e3e5ea,#343840);--bg2:light-dark(#e3e5ea,#2a2d34);
+  --glass:light-dark(rgba(246,247,250,.50),rgba(255,255,255,.075));
+  --glass-strong:light-dark(rgba(246,247,250,.78),rgba(58,62,70,.94));
+  --glass-line:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.07));
+  --edge:light-dark(rgba(255,255,255,.70),rgba(255,255,255,.16));
+  --line:light-dark(rgba(28,30,35,.12),rgba(255,255,255,.12));
+  --ink:light-dark(#1c1e23,#eef0f4);
+  --mut:light-dark(#555a66,#a9aeb9);--mute:light-dark(#555a66,#a9aeb9);--sub:light-dark(#555a66,#a9aeb9);
+  --empty:light-dark(rgba(28,30,35,.07),rgba(255,255,255,.07));
+  --sh:light-dark(0 12px 32px rgba(32,38,56,.12),0 14px 34px rgba(0,0,0,.26));
+  --shadow:light-dark(0 12px 32px rgba(32,38,56,.12),0 14px 34px rgba(0,0,0,.26));
+  --ms-m1:light-dark(rgba(198,244,50,.42),rgba(198,244,50,.16));
+  --ms-m2:light-dark(rgba(110,160,230,.46),rgba(96,140,220,.30));
+  --ms-m3:light-dark(rgba(244,172,140,.40),rgba(220,140,110,.20));
+  --ms-m4:light-dark(rgba(100,206,186,.34),rgba(80,190,170,.20));
+  --ms-m5:light-dark(rgba(168,146,226,.36),rgba(150,120,220,.26));
+  --ms-chip:light-dark(rgba(28,30,35,.07),rgba(255,255,255,.08));
+}
+html body{background:linear-gradient(170deg,light-dark(#e3e5ea,#343840),light-dark(#d6d9df,#2a2d34) 70%) fixed;background-color:light-dark(#d6d9df,#2a2d34);transition:background-color .3s,color .3s}
+.glass{-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+
+/* 背景のにじんだ色と、うっすらした粒 */
+.ms-mesh{position:fixed;inset:-10vh -10vw;z-index:-2;pointer-events:none;overflow:hidden}
+.ms-mesh i{position:absolute;border-radius:50%;filter:blur(70px)}
+.ms-mesh i:nth-child(1){width:62vmax;height:62vmax;left:-14vmax;top:-18vmax;background:var(--ms-m1)}
+.ms-mesh i:nth-child(2){width:70vmax;height:70vmax;right:-26vmax;top:8vmax;background:var(--ms-m2)}
+.ms-mesh i:nth-child(3){width:56vmax;height:56vmax;left:-18vmax;top:46vmax;background:var(--ms-m3)}
+.ms-mesh i:nth-child(4){width:48vmax;height:48vmax;right:-8vmax;bottom:-16vmax;background:var(--ms-m4)}
+.ms-mesh i:nth-child(5){width:40vmax;height:40vmax;left:30vw;top:30vmax;background:var(--ms-m5)}
+.ms-grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+
+/* 設定に足す「表示」 */
+.ms-row{margin:4px 0 14px}
+.ms-row .ms-k{display:block;font-weight:700;font-size:15px;margin-bottom:10px}
+.ms-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--ms-chip)}
+.ms-seg button{height:44px;border:0;border-radius:12px;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0;box-shadow:none;width:auto;min-height:0}
+.ms-seg button svg{width:18px;height:18px}
+.ms-seg button[aria-pressed=true]{background:light-dark(#f7f8fa,rgba(255,255,255,.14));color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}

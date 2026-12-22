@@ -1,0 +1,97 @@
+/* 案33「色のにじみ」: すりガラス＋にじんだ色の背景。ライトは明るすぎない灰色、ダークは暗すぎない灰色。
+   shared.css の色をここで上書きする（data-theme は描く前に必ず付ける） */
+:root{
+  color-scheme:light;
+  --lime:#c6f432;--lime-ink:#1b1d21;--lime-line:#8fb300;
+  --bg1:#d6d9df;--bg2:#e3e5ea;
+  --glass:rgba(246,247,250,.50);--glass-strong:rgba(246,247,250,.72);--glass-line:rgba(255,255,255,.35);
+  --hi:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.18);
+  --shadow:0 12px 32px rgba(32,38,56,.12),0 2px 6px rgba(32,38,56,.06);
+  --ink:#1c1e23;--sub:#555a66;--mut:#7a7f8b;--line:rgba(28,30,35,.12);
+  --chip:rgba(28,30,35,.07);--card-sh:0 6px 16px rgba(30,34,48,.22);
+  --pill:#1c1e23;--pill-ink:#f4f5f7;
+  --rim1:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.5);
+  --s-l:#8fb300;
+  --m1:rgba(198,244,50,.42);--m2:rgba(110,160,230,.46);--m3:rgba(244,172,140,.40);--m4:rgba(100,206,186,.34);--m5:rgba(168,146,226,.36);
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --lime-line:#c6f432;
+  --bg1:#2a2d34;--bg2:#343840;
+  --glass:rgba(255,255,255,.075);--glass-strong:rgba(58,62,70,.92);--glass-line:rgba(255,255,255,.07);
+  --hi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.12);
+  --shadow:0 14px 34px rgba(0,0,0,.26),0 2px 6px rgba(0,0,0,.14);
+  --ink:#eef0f4;--sub:#a9aeb9;--mut:#8b909b;--line:rgba(255,255,255,.12);
+  --chip:rgba(255,255,255,.08);--card-sh:0 6px 16px rgba(0,0,0,.4);
+  --pill:#c6f432;--pill-ink:#1b1d21;
+  --rim1:rgba(255,255,255,.32);--rim2:rgba(255,255,255,.12);
+  --s-l:#d4f13c;
+  --m1:rgba(198,244,50,.16);--m2:rgba(96,140,220,.30);--m3:rgba(220,140,110,.20);--m4:rgba(80,190,170,.20);--m5:rgba(150,120,220,.26);
+}
+body{background:linear-gradient(170deg,var(--bg2),var(--bg1) 70%) fixed;background-color:var(--bg1);transition:background-color .3s,color .3s;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none}
+
+/* 背景のにじんだ色と、うっすらした粒 */
+.mesh{position:fixed;inset:-10vh -10vw;z-index:-2;pointer-events:none;overflow:hidden}
+.mesh i{position:absolute;border-radius:50%;filter:blur(70px)}
+.mesh i:nth-child(1){width:62vmax;height:62vmax;left:-14vmax;top:-18vmax;background:var(--m1)}
+.mesh i:nth-child(2){width:70vmax;height:70vmax;right:-26vmax;top:8vmax;background:var(--m2)}
+.mesh i:nth-child(3){width:56vmax;height:56vmax;left:-18vmax;top:46vmax;background:var(--m3)}
+.mesh i:nth-child(4){width:48vmax;height:48vmax;right:-8vmax;bottom:-16vmax;background:var(--m4)}
+.mesh i:nth-child(5){width:40vmax;height:40vmax;left:30vw;top:30vmax;background:var(--m5)}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+body.run-on .mesh,body.run-on .grain{display:none}
+
+/* すりガラス（ふちに光の筋） */
+.glass{position:relative;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--hi),var(--shadow);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+.glass.strong{background:var(--glass-strong)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,var(--rim1),transparent 38%,transparent 62%,var(--rim2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.sheet-bg .glass::before{display:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-strong)}}
+
+/* 上の帯と文字はそのまま、右上に設定 */
+.head .right{display:flex;align-items:center;gap:12px}
+.round{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink);cursor:pointer;padding:0;flex:none}
+.round svg{width:22px;height:22px}
+.sec{margin:26px 4px 10px;font:700 13px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+
+/* タイル: 上でアニメ、下に名前 */
+.grid{gap:12px;margin-top:0}
+.tile{display:flex;flex-direction:column;aspect-ratio:auto;min-height:176px;border-radius:22px}
+.tile .stage{position:relative;inset:auto;flex:1;min-height:118px}
+.tile .lab{position:static;padding:10px 12px 12px;gap:10px}
+.tile .t{width:32px;height:32px;border-radius:10px;color:var(--lime-ink)}
+.tile .t .ic{width:20px;height:20px}
+.tile b{flex:1;font-size:17px;line-height:1.15;letter-spacing:-.01em}
+.tile .ar{width:28px;height:28px;background:var(--chip);color:var(--ink)}
+.tile.cur{box-shadow:var(--hi),var(--shadow),0 0 0 2px var(--lime-line)}
+#grid>.tile:last-child{aspect-ratio:auto;min-height:200px}
+#grid>.tile:last-child .stage{inset:auto}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 種目の一覧: 2種目以上なら2列 */
+.chead{justify-content:space-between}
+.ctitle{margin:4px 2px 16px;font:700 clamp(48px,14vw,80px)/1 var(--disp);letter-spacing:-.03em}
+.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:0}
+.cgrid.one{grid-template-columns:1fr}
+.cgrid .tile{aspect-ratio:auto;min-height:0}
+.cgrid .tile .stage{inset:auto;flex:none;height:132px}
+.cgrid.one .tile .stage{height:190px}
+.cgrid .tile b{font-size:15px;line-height:1.2;white-space:normal}
+@media (min-width:640px){.cgrid:not(.one){grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 設定（下から出るシート） */
+.sheet-bg{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,12,16,.28);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{width:min(560px,100%);margin:0 10px calc(10px + env(safe-area-inset-bottom));border-radius:30px;padding:10px 18px 18px;transform:translateY(24px);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.sheet-bg.on .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{margin:0 0 14px;font:700 20px/1.2 var(--disp)}
+.srow .k{display:block;font-weight:700;font-size:15px;margin-bottom:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--chip)}
+.seg button{height:44px;border-radius:12px;font-weight:700;font-size:14px;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button svg{width:18px;height:18px}
+.seg button[aria-pressed=true]{background:var(--glass-strong);color:var(--ink);box-shadow:var(--hi),0 2px 8px rgba(0,0,0,.12)}
+:root[data-theme=light] .seg button[aria-pressed=true]{background:#f7f8fa}
+.done{width:100%;height:50px;margin-top:16px;border-radius:16px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{transition:none}}

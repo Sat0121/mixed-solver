@@ -2,16 +2,26 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#e6e7e4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6d9df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2a2d34" media="(prefers-color-scheme: dark)">
 <title>MIXED Solver</title>
-<meta name="description" content="自作したポーカー系ソルバーをまとめたトップページ「MIXED Solver」。上は大きなMIXEDとSolverの文字のあいだの帯で各種目の配りのアニメが自動で切り替わり、切り替わるたびに文字が6種類の動きを順番にして止まる。下のHold'em・Omaha・Draw・Stud・OFCのタイルから種目を選び、各ソルバーを開く。">
+<meta name="description" content="自作したポーカー系ソルバーをまとめたトップページ「MIXED Solver」。上は大きなMIXEDとSolverの文字のあいだの帯で各種目の配りのアニメが自動で切り替わり、切り替わるたびに文字が6種類の動きを順番にして止まる。すりガラス風で、背景に色がにじむ。右上の設定からライト・ダーク・端末に合わせるを切り替えられる。下のHold'em・Omaha・Draw・Stud・OFCのタイルから種目を選び、各ソルバーを開く。">
+<script>
+  // 保存した表示（ライト／ダーク／端末に合わせる）を、描く前に当てる
+  (() => {
+    let m = "auto";
+    try { m = localStorage.getItem("ms-theme") || "auto"; } catch (e) {}
+    const dark = m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.documentElement.dataset.mode = m;
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="shared.css?v=20261222e">
-<link rel="stylesheet" href="core.css?v=20261222e">
+<link rel="stylesheet" href="shared.css?v=20261222f">
+<link rel="stylesheet" href="core.css?v=20261222f">
 <style>
 :root{--disp:"Space Grotesk",sans-serif;--dw:700}
 h1,h2,h3,.disp{font-family:var(--disp)}
@@ -102,11 +112,13 @@ body.in-cat .home{display:none}
 .cgrid .tile .stage{inset:4% 0 24%}
 @media (prefers-reduced-motion:reduce){.catview{animation:none}}
 </style>
+<link rel="stylesheet" href="glass.css?v=20261222f">
 </head>
 <body>
+<div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div>
 <div class="home" id="top">
   <section class="hero">
-    <div class="head"><span class="logo" id="logo"></span><b id="cnt"></b></div>
+    <div class="head"><span class="logo" id="logo"></span><span class="right"><b id="cnt"></b><button class="round glass" data-set aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
     <h1 class="l1" aria-label="MIXED Solver">MIXED</h1>
     <div class="band">
       <div class="stage" id="stage" aria-hidden="true"></div>
@@ -114,13 +126,29 @@ body.in-cat .home{display:none}
     </div>
     <p class="l2" aria-hidden="true">Solver</p>
   </section>
+  <h2 class="sec">Games</h2>
   <div class="grid" id="grid"></div>
 </div>
 <section class="catview" id="cat" hidden></section>
 <header class="runbar"><a class="rb glass" href="#top" data-home aria-label="戻る"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><b id="run-title"></b><a class="rb glass" id="open-out" href="#" aria-label="別画面で開く"></a></header>
 <section class="run" id="run" hidden></section>
-<script src="shared.js?v=20261222e"></script>
-<script src="core.js?v=20261222e"></script>
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet glass strong" role="dialog" aria-modal="true" aria-labelledby="stitle">
+    <div class="grab"></div>
+    <h2 id="stitle">設定</h2>
+    <div class="srow">
+      <span class="k" id="themeLab">表示</span>
+      <div class="seg" role="group" aria-labelledby="themeLab">
+        <button data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>ライト</button>
+        <button data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>ダーク</button>
+        <button data-mode="auto" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>端末</button>
+      </div>
+    </div>
+    <button class="done" id="sheetClose">閉じる</button>
+  </div>
+</div>
+<script src="shared.js?v=20261222f"></script>
+<script src="core.js?v=20261222f"></script>
 <script>
 {
   const { ENTRIES, slideshow, loopOne, svg, ANIMS } = HUB;
@@ -167,9 +195,9 @@ body.in-cat .home{display:none}
   function build(c) {
     const el = document.createElement("div");
     el.innerHTML = `
-      <div class="chead"><a class="back glass" href="#top" aria-label="戻る"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a></div>
+      <div class="chead"><a class="back glass" href="#top" aria-label="戻る"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><button class="round glass" data-set aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
       <h2 class="ctitle">${c.name}</h2>
-      <div class="cgrid">${c.items.map((it) => {
+      <div class="cgrid${c.items.length === 1 ? " one" : ""}">${c.items.map((it) => {
         const e = E[it.e];
         return `<a class="tile glass" href="${e.url}" data-open="${e.key}"><div class="stage"></div><div class="lab"><span class="t">${svg(e.icon)}</span><b>${it.label}</b><span class="ar">${svg("chevron")}</span></div></a>`;
       }).join("")}</div>`;
@@ -226,6 +254,32 @@ body.in-cat .home{display:none}
   const go = () => { const m = ALL[k++ % ALL.length]; again(); before(m); [l1, l2].forEach((l) => { l.classList.remove(...ALL); void l.offsetWidth; l.classList.add(m); }); };
   go();
   new MutationObserver(go).observe(document.getElementById("name"), { childList: true, characterData: true, subtree: true });
+})();
+</script>
+<script>
+(() => {
+  // 設定: ライト／ダーク／端末に合わせる（保存して、どのページでも同じにする）
+  const root = document.documentElement;
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  function apply(mode) {
+    root.dataset.mode = mode;
+    root.dataset.theme = mode === "dark" || (mode === "auto" && mq.matches) ? "dark" : "light";
+    document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    try { localStorage.setItem("ms-theme", mode); } catch (e) {}
+  }
+  mq.addEventListener("change", () => { if (root.dataset.mode === "auto") apply("auto"); });
+  apply(root.dataset.mode || "auto");
+  document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => apply(b.dataset.mode)));
+  const bg = document.getElementById("sheetBg");
+  let opener = null;
+  const close = () => { bg.classList.remove("on"); if (opener) opener.focus(); };
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-set]");
+    if (b) { opener = b; bg.classList.add("on"); setTimeout(() => bg.querySelector("[aria-pressed=true]")?.focus(), 50); }
+  });
+  bg.addEventListener("click", (ev) => { if (ev.target === bg) close(); });
+  document.getElementById("sheetClose").addEventListener("click", close);
+  addEventListener("keydown", (ev) => { if (ev.key === "Escape" && bg.classList.contains("on")) close(); });
 })();
 </script>
 </body>
