@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#d6d9df" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#2a2d34" media="(prefers-color-scheme: dark)">
 <title>MIXED Solver</title>
-<meta name="description" content="自作したポーカー系ソルバーをまとめたトップページ「MIXED Solver」。上は大きなMIXEDとSolverの文字のあいだの帯で各種目の配りのアニメが自動で切り替わり、切り替わるたびに文字が6種類の動きを順番にして止まる。すりガラス風で、背景に色がにじむ。右上の設定からライト・ダーク・端末に合わせるを切り替えられる。下のHold'em・Omaha・Draw・Stud・OFCのタイルから種目を選び、各ソルバーを開く。">
+<meta name="description" content="自作したポーカー系ソルバーをまとめたトップページ「MIXED Solver」。上は大きなMIXEDとSolverの文字のあいだの帯でサイトにある全種目（13種目）の配りのアニメが順番に自動で切り替わり、切り替わるたびに文字が6種類の動きを順番にして止まる。すりガラス風で、背景に色がにじむ。右上の設定からライト・ダーク・端末に合わせるを切り替えられる。下のHold'em・Omaha・Draw・Stud・OFCのタイルから種目を選び、各ソルバーを開く。">
 <script>
   // 保存した表示（ライト／ダーク／端末に合わせる）を、描く前に当てる
   (() => {
@@ -147,8 +147,8 @@ body.in-cat .home{display:none}
     <button class="done" id="sheetClose">閉じる</button>
   </div>
 </div>
-<script src="shared.js?v=20261222f"></script>
-<script src="core.js?v=20261222f"></script>
+<script src="shared.js?v=20261222k"></script>
+<script src="core.js?v=20261222k"></script>
 <script>
 {
   const { ENTRIES, slideshow, loopOne, svg, ANIMS } = HUB;
@@ -179,13 +179,13 @@ body.in-cat .home{display:none}
   tiles.forEach((tile, i) => loopOne(tile.querySelector(".stage"), animOf(CATS[i]), { offset: i * 1.1 }));
 
   // 上のスライドに出ている種目のタイルを光らせる
-  const catOfAnim = (id) => (id === "super" ? "holdem" : id === "ofc" ? "chinese" : id);
   const name = $("name"), cnt = $("cnt");
-  const ORD = [...ANIMS.filter((g) => g.id !== "ofc"), ...ANIMS.filter((g) => g.id === "ofc")];
+  // サイトにある種目を、タイルと同じ順で全部流す（種目のアニメは種目ページと同じもの）
+  const ORD = CATS.flatMap((c) => c.items.map((it) => ({ ...A(it.a || it.e), en: it.label, cat: c.id })));
   slideshow($("stage"), { games: ORD, onChange: (i) => {
-    cnt.textContent = `0${i + 1} / 0${ORD.length}`;
+    cnt.textContent = `${String(i + 1).padStart(2, "0")} / ${String(ORD.length).padStart(2, "0")}`;
     name.textContent = ORD[i].en;
-    tiles.forEach((t) => t.classList.toggle("cur", t.dataset.c === catOfAnim(ORD[i].id)));
+    tiles.forEach((t) => t.classList.toggle("cur", t.dataset.c === ORD[i].cat));
   } });
 
   // ---- 種目の画面（画面ごと切り替える） ----

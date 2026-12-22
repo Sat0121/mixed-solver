@@ -68,7 +68,7 @@
     const still = reduce.matches;
     const sway = still ? 0 : Math.sin(time / 2600);
     const out = still ? 0 : Math.max(0, (t - T_DEAL - T_HOLD) / T_OUT);
-    sc.set(still ? 1 : Math.min(1, t / T_DEAL));
+    sc.set(still ? 1 : Math.min(1, t / (T_DEAL * (game.slow || 1))));
     slide.style.opacity = 1 - out;
     slide.style.transform = `translateZ(${out * 160}px)`;
     sc.scene.style.transform = `rotateX(${20 + sway * 3}deg) rotateY(${sway * 12}deg)`;

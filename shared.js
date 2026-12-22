@@ -345,6 +345,8 @@
     return {
       id: 'six-archie', name: '6 Card Archie', en: '6 Card Archie Single Draw', icon: 'draw',
       fit: [6.4, 5.4],
+      // 話の場面が多いので、配る時間をほかの種目の1.5倍にして、1枚ずつの動きの速さをそろえる
+      slow: 1.5,
       cards: () => {
         // a small deck stays on the table, backs up
         const deck = [0, 1, 2].map((i) => ({ c: 'back', up: false, k: [[0, { ...DECK, x: DECK.x + i * 0.04, y: DECK.y - i * 0.04, z: -0.02 * (3 - i) }]] }));

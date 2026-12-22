@@ -1,7 +1,7 @@
 import { makeRng, cardAsset, cardStr } from './src/cards.js';
 import { newHand, legal, apply, POS, RULES, tableStrategy, strategyForKey, sample, activeCount, potOf, actionAmount, bucketOf, bucketLabel, DRAW_OPTIONS, HAND } from './src/game.js';
 import { plan, preBucket, postBucket, describe } from './src/archie.js';
-import { startIntro } from './anim.js';
+import { startIntro } from './anim.js?v=20261222k';
 {
 const N = 6;
 const NAMES = POS;

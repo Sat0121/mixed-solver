@@ -63,7 +63,7 @@
       const tr = TRANS[idx % TRANS.length];
       slides.forEach((s, j) => {
         let st = null, p = 0;
-        if (j === idx) { st = inX ? tr[0](f) : { t: "none", o: 1 }; p = still ? 1 : Math.min(1, t / T_DEAL); }
+        if (j === idx) { st = inX ? tr[0](f) : { t: "none", o: 1 }; p = still ? 1 : Math.min(1, t / (T_DEAL * (games[j].slow || 1))); }
         else if (inX && j === nxt) st = tr[1](f);
         if (!st) { s.el.style.visibility = "hidden"; return; }
         s.el.style.visibility = "visible";
@@ -85,7 +85,8 @@
     loops.push((dt, time) => {
       if (reduce.matches) { sc.set(1); return; }
       t = (t + dt) % L;
-      const p = t < 3.4 ? t / 3.4 : t < 5.6 ? 1 : t < 6.4 ? 1 - (t - 5.6) / 0.8 : 0;
+      const D = 3.4 * (game.slow || 1); // 場面の多い種目は配る時間を長くする
+      const p = t < D ? t / D : t < 5.6 ? 1 : t < 6.4 ? 1 - (t - 5.6) / 0.8 : 0;
       sc.set(p);
       const sway = Math.sin(time / 2600 + offset);
       sc.scene.style.transform = `rotateX(${tilt + sway * 3}deg) rotateY(${sway * 10}deg)`;

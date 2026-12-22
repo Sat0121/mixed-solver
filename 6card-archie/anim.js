@@ -123,7 +123,7 @@ export function startIntro(stage) {
   started = true;
   const m = mount(stage, SIX_ARCHIE);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { m.set(0.999); return; }
-  const PLAY = 7600, HOLD = 1600;
+  const PLAY = 5100, HOLD = 1600; // まとめサイトと同じ速さ（ほかの種目の配り3.4秒の1.5倍）
   let t0 = performance.now();
   const tick = (now) => {
     requestAnimationFrame(tick);
