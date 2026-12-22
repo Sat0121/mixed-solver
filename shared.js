@@ -181,3 +181,74 @@
     } };
   window.SCN = { GAMES, EXTRA, URL, ICON, svg, mount, reduce, SUPER, A5 };
 })();
+
+// ---- PLO系・Stud系の専用の配り（games.js と同じ）。トップの Omaha と Stud は PLO と Stud の配りを使う ----
+// PLO系・Stud系の配り。裏向きで配ってから開き、最後に勝ち手の5枚を持ち上げて、使わないカードを薄くする
+(() => {
+  const DECK = { x: 0, y: -4.6, z: 0, rx: 0, ry: 180, rz: -24, o: 0 };
+  const row = (n, gap) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap);
+  // 配る（up=false なら裏向きのまま置く）
+  function deal(c, x, y, rz, t0, d = 0.12, up = true) {
+    const A = { x, y, z: 0, rx: 0, ry: 180, rz, o: 1 };
+    return { c, x, y, k: [[0, DECK], [t0, DECK], [t0 + d * 0.4, { x: x * 0.55, y: (y + DECK.y) / 2, z: 1.5, rx: -10, ry: 180, rz: rz / 2, o: 1 }],
+      [t0 + d * 0.72, A], [t0 + d, { ...A, ry: up ? 0 : 180 }]] };
+  }
+  const last = (cd) => cd.k[cd.k.length - 1][1];
+  const to = (cd, t0, t1, patch) => { cd.k.push([t0, last(cd)], [t1, { ...last(cd), ...patch }]); };
+  // 裏向きのカードを開く
+  const open = (cd, t0, d = 0.07) => to(cd, t0, t0 + d, { ry: 0, z: 0 });
+  // 勝ち手（names に入っているカード）を持ち上げ、ほかを薄くする
+  const show = (cards, names, t0, t1) => cards.forEach((cd) => to(cd, t0, t1,
+    names.includes(cd.c) ? { y: cd.y - 0.3, z: 0.3, o: 1 } : { y: cd.y, z: 0, o: 0.32 }));
+
+  // ---- オマハ（ハンド4枚から2枚、ボードから3枚） ----
+  function omaha(hand, board, t) {
+    const hx = row(4, 0.7), bx = row(5, 1.08);
+    const h = hand.map((c, i) => deal(c, hx[i], 1.5 + Math.abs(i - 1.5) * 0.08, (i - 1.5) * 7, i * 0.05, 0.12, false));
+    const b = board.map((c, i) => deal(c, bx[i], -0.55, 0, t.board[i]));
+    h.forEach((cd, i) => open(cd, t.open + i * 0.025));
+    return { all: [...h, ...b] };
+  }
+  const PLO = { id: "plo", name: "PLO", en: "Pot-Limit Omaha", fit: [6.0, 5.4],
+    // A♠Q♠ ＋ ボードの T♠9♠2♠ ＝ Aハイのフラッシュ（K♦J♦は使えない）
+    cards: () => { const g = omaha(["As", "Kd", "Qs", "Jd"], ["Ts", "9s", "4c", "2s", "7h"], { board: [0.26, 0.31, 0.36, 0.48, 0.6], open: 0.74 });
+      show(g.all, ["As", "Qs", "Ts", "9s", "2s"], 0.9, 0.97); return g.all; },
+    caps: [[0, "ハンド4枚から2枚、ボードから3枚"], [0.9, "ハイ：A♠Q♠でAハイのフラッシュ"]] };
+  const PLO8 = { id: "plo8", name: "PLO8", en: "PLO Hi-Lo", fit: [6.0, 5.4],
+    // ハイ：K♠Q♠ ＋ J♠T♠7♠ ＝ Kハイのフラッシュ ／ ロー：A♦2♣ ＋ 3♥4♦7♠ ＝ 7-4-3-2-A
+    cards: () => { const g = omaha(["Ad", "2c", "Ks", "Qs"], ["3h", "7s", "Js", "4d", "Ts"], { board: [0.24, 0.29, 0.34, 0.44, 0.54], open: 0.66 });
+      show(g.all, ["Ks", "Qs", "Js", "Ts", "7s"], 0.8, 0.85);
+      show(g.all, ["Ad", "2c", "3h", "4d", "7s"], 0.91, 0.96); return g.all; },
+    caps: [[0, "ハイとローを別々の2枚で作る"], [0.8, "ハイ：K♠Q♠でKハイのフラッシュ"], [0.91, "ロー：A♦2♣で7-4-3-2-A"]] };
+
+  // ---- スタッド（裏2枚・表4枚・裏1枚。表のカードは1枚ごとに上がる階段） ----
+  function stud(cards7, t) {
+    const xs = row(7, 0.8), down = [true, true, false, false, false, false, true];
+    let k = 0;
+    const all = cards7.map((c, i) => deal(c, xs[i], down[i] ? 0.75 : 0.75 - ++k * 0.3, 0, t.deal[i], 0.12, !down[i]));
+    [0, 1, 6].forEach((i, n) => open(all[i], t.open + n * 0.03));
+    return all;
+  }
+  const STUD = { id: "stud", name: "Stud", en: "Seven Card Stud", fit: [6.4, 5.0],
+    // 9♠9♦ ／ K♣ 9♥ 4♠ K♦ ／ 2♣ → 9のフルハウス
+    cards: () => { const a = stud(["9s", "9d", "Kc", "9h", "4s", "Kd", "2c"], { deal: [0, 0.06, 0.12, 0.28, 0.4, 0.52, 0.64], open: 0.78 });
+      show(a, ["9s", "9d", "9h", "Kc", "Kd"], 0.9, 0.96); return a; },
+    caps: [[0, "裏2枚・表4枚・裏1枚の7枚から5枚"], [0.9, "ハイ：9とKのフルハウス"]] };
+  const STUD8 = { id: "stud8", name: "Stud8", en: "Stud Hi-Lo", fit: [6.4, 5.0],
+    // A♠3♦ ／ 5♣ K♥ 4♥ K♠ ／ 8♦ → ハイ：Kのワンペア ／ ロー：8-5-4-3-A
+    cards: () => { const a = stud(["As", "3d", "5c", "Kh", "4h", "Ks", "8d"], { deal: [0, 0.05, 0.1, 0.24, 0.34, 0.44, 0.54], open: 0.68 });
+      show(a, ["Kh", "Ks", "As", "8d", "5c"], 0.8, 0.84);
+      show(a, ["As", "3d", "4h", "5c", "8d"], 0.9, 0.94); return a; },
+    caps: [[0, "ハイとローを同じ7枚から作る"], [0.8, "ハイ：Kのワンペア"], [0.9, "ロー：8-5-4-3-A"]] };
+  const RAZZ = { id: "razz", name: "Razz", en: "Razz", fit: [6.4, 5.0],
+    // K♦2♣ ／ 5♥ 7♠ 3♦ Q♣ ／ A♣ → 7-5-3-2-A（Aがいちばん低い）
+    cards: () => { const a = stud(["Kd", "2c", "5h", "7s", "3d", "Qc", "Ac"], { deal: [0, 0.06, 0.12, 0.28, 0.4, 0.52, 0.64], open: 0.78 });
+      show(a, ["Ac", "2c", "3d", "5h", "7s"], 0.9, 0.96); return a; },
+    caps: [[0, "いちばん低い5枚が勝ち"], [0.9, "ロー：7-5-3-2-A"]] };
+
+  window.MIX2 = { PLO, PLO8, STUD, STUD8, RAZZ };
+})();
+(() => {
+  const set = (id, g) => { const t = SCN.GAMES.find((x) => x.id === id); if (t) { t.cards = g.cards; t.fit = g.fit; } };
+  set("omaha", MIX2.PLO); set("stud", MIX2.STUD);
+})();
