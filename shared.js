@@ -13,6 +13,8 @@
     stud: "stud/",
     stud8: "stud8/",
     razz: "razz/",
+    archie: "archie/",
+    sixarchie: "6card-archie/",
   };
 
   // ---- 自作アイコン（24×24の細い線） ----
@@ -67,7 +69,7 @@
           deal("7c", bx[3], -0.55, 0, 0.66), deal("3s", bx[4], -0.55, 0, 0.84)];
       } },
     { id: "draw", name: "ドロー", en: "2-7 Triple Draw / Badugi", icon: "draw", url: URL.draw, solver: "2-7 / Badugi",
-      more: [{ id: "sd27", icon: "draw", url: URL.sd27, solver: "NL 2-7 Single Draw" }, { id: "a5td", icon: "draw", url: URL.a5td, solver: "A-5 Triple Draw" }],
+      more: [{ id: "sd27", icon: "draw", url: URL.sd27, solver: "NL 2-7 Single Draw" }, { id: "a5td", icon: "draw", url: URL.a5td, solver: "A-5 Triple Draw" }, { id: "archie", icon: "draw", url: URL.archie, solver: "Archie" }, { id: "sixarchie", icon: "draw", url: URL.sixarchie, solver: "6 Card Archie" }],
       desc: "5枚から要らないカードを捨てて引き直す。7人卓のリミット戦で、AI 6人と打つか、場面を入れて最善を調べる。",
       fit: [5.6, 4.8],
       cards: () => {
@@ -260,3 +262,115 @@
   set("omaha", MIX2.PLO); set("stud", MIX2.STUD);
   SCN.EXTRA.plo8 = MIX2.PLO8; SCN.EXTRA.stud8 = MIX2.STUD8; SCN.EXTRA.razz = MIX2.RAZZ;
 })();
+
+// Archie と 6 Card Archie の配り（draw-solver のアニメーションと同じ動き）
+(() => {
+  const DECK = { x: 0, y: -4.6, z: 0, rx: 0, ry: 180, rz: -24, o: 0 };
+  function deal(c, x, y, rz, t0, d = 0.13, up = true) {
+    const A = { x, y, z: 0, rx: 0, ry: 180, rz, o: 1 };
+    return { c, up, k: [[0, DECK], [t0, DECK], [t0 + d * 0.4, { x: x * 0.55, y: (y + DECK.y) / 2, z: 1.5, rx: -10, ry: 180, rz: rz / 2, o: 1 }],
+      [t0 + d * 0.72, A], [t0 + d, { ...A, ry: up ? 0 : 180 }]] };
+  }
+  function discard(card, t0, t1) {
+    const last = card.k[card.k.length - 1][1];
+    card.k.push([t0, last], [t0 + (t1 - t0) * 0.45, { ...last, y: last.y - 0.9, z: 1.2, ry: 180, rz: last.rz - 8 }], [t1, { x: 3.4, y: -2.6, z: 0.4, rx: 0, ry: 180, rz: 34, o: 0 }]);
+    return card;
+  }
+  // 手札の中で場所を入れ替える（いったん少し浮かせて横へ動かす）
+  function moveTo(card, pos, t0, t1) {
+    const last = card.k[card.k.length - 1][1];
+    const [x, y, rz] = pos;
+    card.k.push([t0, last], [(t0 + t1) / 2, { ...last, x: (last.x + x) / 2, y: Math.min(last.y, y) - 0.35, z: 0.9, rz: (last.rz + rz) / 2 }], [t1, { ...last, x, y, rz, z: 0 }]);
+    return card;
+  }
+  const row = (n, gap) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap);
+
+  // 伏せてあるカードを表に返す（少し持ち上げてから）
+  function flip(card, t0, t1) {
+    const last = card.k[card.k.length - 1][1];
+    card.k.push([t0, last], [(t0 + t1) / 2, { ...last, z: 0.8, ry: 90 }], [t1, { ...last, z: 0, ry: 0 }]);
+    card.up = true;
+    return card;
+  }
+  const ARCHIE = {
+    id: 'archie', name: 'Archie', en: 'Archie', icon: 'draw',
+    fit: [6.0, 5.4],
+    cards: () => {
+      const xs = row(5, 0.98);
+      const me = (i) => [xs[i], 1.25 + (i - 2) ** 2 * 0.05, (i - 2) * 4];
+      const op = (i) => [xs[i], -0.85 - (i - 2) ** 2 * 0.05, -(i - 2) * 4];
+      // 1枚ずつ交互に、全部裏向きで配る
+      const mine = ['Ac', '4d', '7s', 'Kh', '2h'], theirs = ['Ks', '9h', 'Kd', '3c', 'Qd'];
+      const A = [], B = [];
+      for (let i = 0; i < 5; i++) {
+        B.push(deal(theirs[i], ...op(i), i * 0.05, 0.11, false));
+        A.push(deal(mine[i], ...me(i), i * 0.05 + 0.025, 0.11, false));
+      }
+      // 自分の手だけ表にする
+      A.forEach((c, i) => flip(c, 0.34 + i * 0.015, 0.42 + i * 0.015));
+      // ドロー: 自分は K を捨てて 5 を引く、相手は K-K を残して3枚捨てて3枚引く（裏のまま）
+      discard(A[3], 0.5, 0.62);
+      [1, 3, 4].forEach((i, n) => discard(B[i], 0.48 + n * 0.02, 0.6 + n * 0.02));
+      const draw = [deal('5s', ...me(3), 0.64, 0.12, false)];
+      flip(draw[0], 0.76, 0.8);
+      const got = ['Kc', '8s', '6h'].map((c, n) => deal(c, ...op([1, 3, 4][n]), 0.66 + n * 0.035, 0.11, false));
+      // ショーダウン: 相手の手を表に返す
+      [B[0], got[0], B[2], got[1], got[2]].forEach((c, n) => flip(c, 0.84 + n * 0.015, 0.92 + n * 0.015));
+      return [...A, ...B, ...draw, ...got];
+    },
+  };
+
+  window.SCN.ARCHIE = ARCHIE;
+})();
+(() => {
+  const SIX_ARCHIE = (() => {
+    const DECK = { x: 2.45, y: -1.75, z: 0, rx: 0, ry: 180, rz: 8, o: 1 };   // the deck, top right
+    const MUCK = { x: -2.45, y: -1.75, z: 0, rx: 0, ry: 180, rz: -14, o: 1 }; // thrown cards, top left
+    const at = (card, t, patch) => { const last = card.k[card.k.length - 1][1]; card.k.push([t, { ...last, ...patch }]); return card; };
+    const hold = (card, t) => at(card, t, {});
+    // from the deck to (x, y), landing face down
+    function deal(c, x, y, rz, t0, d = 0.1) {
+      const A = { x, y, z: 0, rx: 0, ry: 180, rz, o: 1 };
+      return { c, up: true, k: [[0, { ...DECK, o: 0 }], [Math.max(0, t0 - 0.002), { ...DECK, o: 0 }], [t0, DECK], [t0 + d * 0.5, { x: (x + DECK.x) / 2, y: Math.min(y, DECK.y) - 0.5, z: 1.4, rx: -10, ry: 180, rz: rz / 2, o: 1 }], [t0 + d, A]] };
+    }
+    const flip = (card, t0, d = 0.05) => { hold(card, t0); at(card, t0 + d * 0.5, { z: 0.8 }); return at(card, t0 + d, { ry: 0, z: 0 }); };
+    function muck(card, t0, t1, i) {
+      hold(card, t0);
+      at(card, t0 + (t1 - t0) * 0.35, { y: card.k[card.k.length - 1][1].y - 0.6, z: 1.2, ry: 180 });
+      return at(card, t1, { ...MUCK, x: MUCK.x + i * 0.08, rz: MUCK.rz + i * 9 });
+    }
+    const row = (n, gap) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap);
+    const xs = row(6, 0.92);
+    const pos = (i) => [xs[i], 0.6 + (i - 2.5) ** 2 * 0.045, (i - 2.5) * 4];
+    return {
+      id: 'six-archie', name: '6 Card Archie', en: '6 Card Archie Single Draw', icon: 'draw',
+      fit: [6.4, 5.4],
+      cards: () => {
+        // a small deck stays on the table, backs up
+        const deck = [0, 1, 2].map((i) => ({ c: 'back', up: false, k: [[0, { ...DECK, x: DECK.x + i * 0.04, y: DECK.y - i * 0.04, z: -0.02 * (3 - i) }]] }));
+        const names = ['As', '2s', 'Kd', '4s', 'Qc', '6s'];
+        const hand = names.map((c, i) => deal(c, ...pos(i), i * 0.045));
+        hand.forEach((c, i) => flip(c, 0.33 + i * 0.012));
+        muck(hand[2], 0.44, 0.54, 0); muck(hand[4], 0.47, 0.57, 1);
+        const three = deal('3s', ...pos(2), 0.58), five = deal('5d', ...pos(4), 0.62);
+        flip(three, 0.71); flip(five, 0.73);
+        const fin = [hand[0], hand[1], three, hand[3], five, hand[5]]; // A 2 3 4 5 6 in order
+        const high = [0, 1, 2, 3, 5], low = [0, 1, 2, 3, 4];
+        const up = 0.32;
+        fin.forEach((c, i) => {
+          const base = c.k[c.k.length - 1][1];
+          hold(c, 0.78);
+          at(c, 0.81, high.includes(i) ? { y: base.y - up, z: 0.5 } : { o: 0.35 });
+          hold(c, 0.87);
+          at(c, 0.9, low.includes(i) ? { y: base.y - up, z: 0.5, o: 1 } : { y: base.y, z: 0, o: 0.35 });
+          hold(c, 0.94);
+          at(c, 0.97, { y: base.y, z: 0, o: 1 });
+        });
+        return [...deck, ...hand, three, five];
+      }
+    };
+  })();
+  
+  window.SCN.SIX_ARCHIE = SIX_ARCHIE;
+})();
+(() => { const E = (SCN.EXTRA = SCN.EXTRA || {}); E.archie = SCN.ARCHIE; E['six-archie'] = SCN.SIX_ARCHIE; })();

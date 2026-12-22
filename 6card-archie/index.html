@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 Card Archie シングルドロー ソルバー</title>
+<meta name="description" content="6枚配りのArchie（ハイロースプリットのドローポーカー）をノーリミット・ドロー1回で練習・検討するソルバー。6人卓・50BBでAI 5人と対戦しながら判断をソルバーの頻度と比べたり、6枚の手札と状況を入れて最善の判断や捨て方を調べたりできる。ハイは9のペア以上、ローは8以下。明るいグレーのすりガラス調にライム色のアクセント。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261222e">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn" id="back" aria-label="トップに戻る" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="title">6 Card Archie</h1>
+  <button class="icon-btn" id="settingsBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+</header>
+<div class="sheet-bg" id="settingsBg" hidden>
+  <div class="glass sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">設定</h2>
+    <label class="switch-row"><span>アクションする前におすすめを表示する<small>オフにすると、自分が動いたあとに表示されます</small></span><input type="checkbox" id="showReco"></label>
+    <button class="primary" id="settingsClose">閉じる</button>
+  </div>
+</div>
+
+<main>
+  <section id="view-home" class="view land">
+    <h2 class="ltitle">6 Card Archie</h2>
+    <div class="intro" id="intro" aria-hidden="true"></div>
+    <p class="lead">6 Card Archie シングルドロー<br><small>ノーリミット・6人卓・50BB／ハイは9のペア以上、ローは8以下で半分ずつ</small></p>
+    <div class="choices">
+      <a class="choice glass" href="#play">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="12" rx="2"/><rect x="13" y="7" width="8" height="12" rx="2"/></svg>
+        <strong>対戦形式</strong>
+        <span>6人卓でAI 5人と打つ</span>
+      </a>
+      <a class="choice glass" href="#spot">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+        <strong>場面判断</strong>
+        <span>手札と状況から最善を調べる</span>
+      </a>
+    </div>
+    <div class="glass stats" id="homeStats"></div>
+    <p class="fine" id="genInfo"></p>
+  </section>
+
+  <section id="view-play" class="view" hidden>
+    <div class="felt7" id="felt">
+      <div class="rail7"></div>
+      <div class="center">
+        <div class="street" id="streetLabel"></div>
+        <div class="pot" id="potLabel"></div>
+        <div class="toast" id="actLog"></div>
+      </div>
+      <div id="seats"></div>
+    </div>
+    <div class="hero">
+      <div class="hand" id="myHand"></div>
+      <div class="mystack" id="myStack"></div>
+    </div>
+    <div class="actions" id="actions"></div>
+    <div class="glass reco" id="reco" hidden></div>
+    <div class="reco-mini"><button id="recoOpen" hidden>おすすめを表示</button><button id="undoMini" hidden>この判断をやり直す</button></div>
+    <details class="glass history" id="histBox"><summary>このハンドの流れ</summary><div id="histList"></div></details>
+    <div class="row-between"><span class="fine" id="playStats"></span></div>
+  </section>
+
+  <section id="view-spot" class="view" hidden>
+    <div class="glass form">
+      <div class="field">
+        <span class="lab">場面</span>
+        <div class="seg" id="sitSeg"><button data-v="0">ドロー前</button><button data-v="1">ドロー</button><button data-v="2">ドロー後</button></div>
+      </div>
+      <div class="field" id="posField">
+        <span class="lab">自分のポジション</span>
+        <div class="seg" id="posSeg"></div>
+      </div>
+      <div class="field">
+        <span class="lab">自分の手札 <small id="handCount"></small></span>
+        <div class="hand pick" id="spotHand"></div>
+        <div class="picker" id="picker"></div>
+      </div>
+      <div class="field">
+        <span class="lab">残っている相手</span>
+        <div class="seg" id="oppSeg"><button data-v="1">1人</button><button data-v="2">2人</button><button data-v="3">3人以上</button></div>
+      </div>
+      <div class="field" id="afterField">
+        <span class="lab" id="afterLab">自分のあとに動く相手</span>
+        <div class="seg" id="afterSeg"><button data-v="0">いない</button><button data-v="1">1人</button><button data-v="2">2人以上</button></div>
+      </div>
+      <div class="field" id="raiseField">
+        <span class="lab">ここまでのレイズ</span>
+        <div class="seg" id="raiseSeg"><button data-v="0">なし</button><button data-v="1">オープン</button><button data-v="2">3ベット</button><button data-v="3">4ベット</button><button data-v="4">5ベット〜</button></div>
+      </div>
+      <div class="field" id="mineField">
+        <span class="lab">自分はこのラウンドで</span>
+        <div class="seg" id="mineSeg"><button data-v="-">まだ</button><button data-v="r">レイズした</button><button data-v="c">コールした</button></div>
+      </div>
+      <div class="field" id="thisField">
+        <span class="lab">先に引いた相手（一番少ない人）</span>
+        <div class="seg" id="thisSeg"><button data-v="-1">まだ誰も</button><button data-v="0">パット</button><button data-v="1">1枚</button><button data-v="2">2枚</button><button data-v="3">3枚〜</button></div>
+      </div>
+      <div class="field" id="oppDrawField">
+        <span class="lab">相手が引いた枚数（一番少ない人）</span>
+        <div class="seg" id="oppDrawSeg"><button data-v="0">パット</button><button data-v="1">1枚</button><button data-v="2">2枚</button><button data-v="3">3枚〜</button></div>
+      </div>
+      <div class="field" id="myDrawField">
+        <span class="lab">自分が引いた枚数</span>
+        <div class="seg" id="myDrawSeg"><button data-v="0">パット</button><button data-v="1">1枚</button><button data-v="2">2枚</button><button data-v="3">3枚〜</button></div>
+      </div>
+      <div class="field" id="aggrField">
+        <span class="lab">ドロー前に最後にレイズした人</span>
+        <div class="seg" id="aggrSeg"><button data-v="m">自分</button><button data-v="o">相手</button></div>
+      </div>
+      <div class="field" id="potField">
+        <span class="lab">ドロー前のポット</span>
+        <div class="seg" id="potSeg"><button data-v="1">オープン</button><button data-v="2">3ベット</button><button data-v="3">4ベット〜</button><button data-v="A">オールイン</button></div>
+      </div>
+      <div class="field" id="sprField">
+        <span class="lab">残りのスタック ÷ ポット</span>
+        <div class="seg" id="sprSeg"><button data-v="0">1未満</button><button data-v="1">1〜3</button><button data-v="2">3以上</button></div>
+      </div>
+      <div class="field" id="histField">
+        <span class="lab">ドロー後のここまで</span>
+        <select id="histSel">
+          <option value="-">まだ誰も賭けていない</option>
+          <option value="h">ポットの半分のベット</option>
+          <option value="p">ポットのベット</option>
+          <option value="a">オールイン</option>
+          <option value="hr">半分ベット → レイズ</option>
+          <option value="pr">ポットベット → レイズ</option>
+          <option value="ha">半分ベット → オールイン</option>
+          <option value="pa">ポットベット → オールイン</option>
+          <option value="ra">レイズ → オールイン</option>
+        </select>
+      </div>
+      <div class="field" id="callField">
+        <span class="lab">最後のベット・レイズにコールした人</span>
+        <div class="seg" id="callSeg"><button data-v="0">0人</button><button data-v="1">1人</button><button data-v="2">2人〜</button></div>
+      </div>
+      <button class="primary" id="calcBtn">計算する</button>
+    </div>
+    <div class="glass reco" id="spotOut" hidden></div>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+<!-- MIXED Solver のトップへ戻るボタン（配りはこのページの自前のものを使う） -->
+<script>window.SCN_BASE="../"</script><script src="../shared.js?v=20261222e"></script><script src="../bg.js?v=20261222e" data-game="draw" data-bg="off" data-show="#view-home"></script>
+</body>
+</html>

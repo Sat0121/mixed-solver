@@ -7,8 +7,9 @@
   const { GAMES, EXTRA, mount, reduce } = window.SCN || {};
   if (!mount) return;
   const id = me.dataset.game, sel = me.dataset.show;
-  const game = GAMES.find((g) => g.id === id) || EXTRA[id];
-  if (!game) return;
+  const noBg = me.dataset.bg === "off"; // そのページに自前の配りがあるときは、戻るボタンだけ出す
+  const game = GAMES.find((g) => g.id === id) || (EXTRA || {})[id];
+  if (!game && !noBg) return;
 
   const css = document.createElement("style");
   css.textContent = `
@@ -42,6 +43,14 @@
   document.head.append(hcss);
   document.body.append(home);
 
+  if (noBg) {
+    const tg = sel ? document.querySelector(sel) : null;
+    const chk = () => home.classList.toggle("on", !!tg && tg.getClientRects().length > 0);
+    if (tg) new MutationObserver(chk).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] });
+    addEventListener("hashchange", chk);
+    chk();
+    return;
+  }
   const bg = document.createElement("div");
   bg.className = "msbg";
   bg.setAttribute("aria-hidden", "true");

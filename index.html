@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="shared.css?v=20261222d">
-<link rel="stylesheet" href="core.css?v=20261222d">
+<link rel="stylesheet" href="shared.css?v=20261222e">
+<link rel="stylesheet" href="core.css?v=20261222e">
 <style>
 :root{--disp:"Space Grotesk",sans-serif;--dw:700}
 h1,h2,h3,.disp{font-family:var(--disp)}
@@ -119,21 +119,21 @@ body.in-cat .home{display:none}
 <section class="catview" id="cat" hidden></section>
 <header class="runbar"><a class="rb glass" href="#top" data-home aria-label="戻る"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><b id="run-title"></b><a class="rb glass" id="open-out" href="#" aria-label="別画面で開く"></a></header>
 <section class="run" id="run" hidden></section>
-<script src="shared.js?v=20261222d"></script>
-<script src="core.js?v=20261222d"></script>
+<script src="shared.js?v=20261222e"></script>
+<script src="core.js?v=20261222e"></script>
 <script>
 {
   const { ENTRIES, slideshow, loopOne, svg, ANIMS } = HUB;
   const $ = (id) => document.getElementById(id);
   const E = Object.fromEntries(ENTRIES.map((e) => [e.key, e]));
   // 見つからないときは Draw の配りで代わりに流す（古いファイルが残っていても止まらないように）
-  const A = (id) => ANIMS.find((g) => g.id === id) || (id === "a5td" && window.SCN && SCN.A5) || (window.MIX2 && Object.values(MIX2).find((g) => g.id === id)) || ANIMS.find((g) => g.id === "draw");
+  const A = (id) => ANIMS.find((g) => g.id === id) || (id === "a5td" && window.SCN && SCN.A5) || (window.MIX2 && Object.values(MIX2).find((g) => g.id === id)) || (window.SCN && SCN.EXTRA && SCN.EXTRA[id]) || ANIMS.find((g) => g.id === "draw");
 
   // 大きな種目と、その中の詳しい種目
   const CATS = [
     { id: "holdem", name: "Hold'em", icon: "holdem", items: [{ e: "holdem", label: "NLH" }, { e: "super", label: "NL Super Hold'em" }] },
     { id: "omaha", name: "Omaha", icon: "omaha", items: [{ e: "omaha", label: "PLO" }, { e: "plo8", label: "PLO8", a: "plo8" }] },
-    { id: "draw", name: "Draw", icon: "draw", items: [{ e: "draw", label: "2-7 / Badugi" }, { e: "sd27", label: "NL 2-7 Single Draw", a: "draw" }, { e: "a5td", label: "A-5 Triple Draw", a: "a5td" }] },
+    { id: "draw", name: "Draw", icon: "draw", items: [{ e: "draw", label: "2-7 / Badugi" }, { e: "sd27", label: "NL 2-7 Single Draw", a: "draw" }, { e: "a5td", label: "A-5 Triple Draw", a: "a5td" }, { e: "archie", label: "Archie", a: "archie" }, { e: "sixarchie", label: "6 Card Archie", a: "six-archie" }] },
     { id: "stud", name: "Stud", icon: "stud", items: [{ e: "stud", label: "Stud" }, { e: "stud8", label: "Stud8", a: "stud8" }, { e: "razz", label: "Razz", a: "razz" }] },
     { id: "chinese", name: "OFC", icon: "ofc", anim: "ofc", items: [{ e: "ofc", label: "Pineapple OFC" }] },
   ];
