@@ -19,9 +19,9 @@
 .msbg .slide{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform,opacity}
 .msbg .scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .msbg .cd{position:absolute;left:0;top:0;width:var(--u);height:calc(var(--u) * 1.4);transform-style:preserve-3d;will-change:transform}
-.msbg .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:9%;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.msbg .fc{position:absolute;inset:0;left:0;top:0;width:auto;transform:none;display:block;text-align:initial;gap:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:9%;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.3)}
 .msbg .fc img{width:100%;height:100%;display:block}
-.msbg .bk{transform:rotateY(180deg)}
+.msbg .fc.bk{transform:rotateY(180deg)}
 .msbg .dk{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .msbg .dk{display:block}:root:not([data-theme=light]) .msbg .lt{display:none}}
 :root[data-theme=dark] .msbg .dk{display:block}

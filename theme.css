@@ -42,7 +42,5 @@ html body{isolation:isolate;background:linear-gradient(170deg,light-dark(#e3e5ea
 
 /* 背景の配り（bg.js）は、にじみより上・中身より下に置き、3Dを自分の中だけで閉じる */
 .msbg{z-index:-1;isolation:isolate;contain:paint}
-/* 背景の配りは大きく、薄く。手前のボタンやパネルの裏ではぼかして、カードが切れて見えないようにする */
-:root{--msbg-o:.34}
-.msbg .stage{transform:scale(1.7);transform-origin:50% 42%}
+/* 手前のボタンやパネルの裏では、背景の配りをぼかす */
 .sgrid button,.btn,.lbtns button,.choice,.stats,.mode-card,.glass{-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
