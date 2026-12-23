@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Super Hold'em レンジ表</title>
-<meta name="description" content="ハンドが3枚になるホールデム（Super Hold'em）の6maxトーナメント・プリフロップをソルバーで解いた結果を見るページ。スタックを選び、上のアクションバーで各席のアクションを順にたどると、上位2枚で並べた13×13のグリッドがレイズ・コール・オールイン・フォールドの頻度で塗り分けられる。マスをタップすると3枚目のカードとスートの型ごとの内訳が出る。グレーのガラス調にライムのアクセントで、NLHのレンジ表と同じ見た目。">
+<meta name="claude:search" content="ハンドが3枚になるホールデム（Super Hold'em）の6maxトーナメント・プリフロップをソルバーで解いた結果を見るページ。スタックを選び、上のアクションバーで各席のアクションを順にたどると、上位2枚で並べた13×13のグリッドがレイズ・コール・オールイン・フォールドの頻度で塗り分けられる。マスをタップすると3枚目のカードとスートの型ごとの内訳が出る。一番強いカードの数字を選ぶと、その数字が一番上の手だけを残り2枚で並べた表に切り替わり、PCや横向きのタブレットでは数字ごとの表を横に並べてスクロールで見比べられる。グレーのガラス調にライムのアクセントで、NLHのレンジ表と同じ見た目。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:linear-gradient(165deg,var(--bg2),var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+body{background:linear-gradient(165deg,var(--bg2),var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button,select{font:inherit;color:inherit}
 .app{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 48px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px;position:relative;padding-right:52px}
@@ -49,7 +49,7 @@ h1{font:700 clamp(30px,6vw,44px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;
 .backb{border:0;border-radius:999px;width:44px;height:44px;background:var(--empty);font:700 20px/1 "Space Grotesk",sans-serif;cursor:pointer;align-self:center;flex:none}
 .chip{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--lime);color:#14180a;font:700 16px "Space Grotesk",sans-serif;cursor:pointer;align-self:center}
 .gear{position:absolute;right:0;top:0;width:44px;height:44px;border:0;border-radius:999px;background:var(--empty);display:grid;place-items:center;cursor:pointer}
-.land{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
+.land{min-height:92vh;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:720px;margin:0 auto}
 .land h1{font-size:clamp(40px,10vw,64px)}
 .lead{font-size:17px;margin:0}
 .lnote{font-size:13px;color:var(--mut);margin:0}
@@ -70,7 +70,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--mut)}
 .info strong{color:var(--ink);font-size:16px}
 main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.side{position:sticky;top:14px}}
+@media(min-width:900px) and (orientation:landscape){main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.side{position:sticky;top:14px}}
 .board{padding:8px}
 .modes{display:flex;gap:6px;margin-bottom:8px}
 .modes button{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--empty);font-weight:700;font-size:14px;cursor:pointer}
@@ -284,6 +284,76 @@ body.playing #viewer>header{display:none}
 body.playing .app{padding-top:8px;padding-bottom:8px}
 body.playing #trv{padding:8px;border-radius:16px}
 
+/* ===== 一番強いカード別の表 ===== */
+.tops{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 8px}
+.tops button{border:0;border-radius:10px;min-height:38px;background:var(--empty);font:700 17px/1 "Space Grotesk","Noto Sans JP",sans-serif;cursor:pointer;padding:0}
+.tops button.all{font-size:13px}
+.tops button[aria-pressed=true]{background:var(--ink);color:var(--bg2)}
+.tlab{font-size:12px;color:var(--mut);margin:0 2px 4px}
+/* 案2: 小さなトランプを横に並べる */
+.tops.v2{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.tops.v2 button{flex:none;width:38px;min-height:0;aspect-ratio:250/350;background:transparent;border-radius:6px;transition:transform .15s}
+.tops.v2 button.all{width:auto;aspect-ratio:auto;align-self:stretch;padding:0 12px;border-radius:10px;background:var(--empty);font-size:13px}
+.tops.v2 button[aria-pressed=true]{background:transparent;transform:translateY(-4px);box-shadow:0 0 0 2.5px var(--lime);color:inherit}
+.tops.v2 button.all[aria-pressed=true]{background:var(--ink);color:var(--bg2);box-shadow:none;transform:none}
+.mc{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25))}
+.mc .cf{fill:var(--cface)}.mc .ce{stroke:var(--cedge)}.mc .gl{fill:var(--ks)}
+/* 案3: タブ＋左右にめくる */
+.tops.v3{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--edge);margin-bottom:10px}
+.tops.v3 button{flex:1 0 auto;min-width:30px;min-height:38px;background:transparent;border-radius:8px 8px 0 0;position:relative;padding:0 6px}
+.tops.v3 button[aria-pressed=true]{background:transparent;color:var(--ink)}
+.tops.v3 button[aria-pressed=true]::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:3px;border-radius:3px;background:var(--lime)}
+.gw{position:relative}
+.gw.carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.gw.carousel::-webkit-scrollbar{display:none}
+.gw.carousel .tg{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+.tg{display:grid;gap:6px;align-content:start}
+.tgh{display:flex;align-items:baseline;gap:8px;font:700 16px/1.2 "Space Grotesk","Noto Sans JP",sans-serif;padding:0 2px;white-space:nowrap}
+.tgh b{font-size:20px;color:var(--limeink)}
+.tgh small{font:400 12px "Noto Sans JP",sans-serif;color:var(--mut)}
+.g13{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;aspect-ratio:1;width:min(100%,760px);margin:0 auto}
+.gw.single .g13.part{width:min(100%,760px,calc(var(--n) * 11.5%))}
+.c.na{background:transparent;box-shadow:inset 0 0 0 1px var(--empty);cursor:default}
+.c.na span{color:var(--mut);text-shadow:none;opacity:.45}
+.c.x{visibility:hidden}
+.c .f.h1{right:calc(50% + 1px)}.c .f.h2{left:calc(50% + 1px)}
+.c.split::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg2);opacity:.55}
+.gw.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;--cs:clamp(22px,calc((100dvh - 430px) / 13),44px)}
+.gw.strip .tg{flex:none;scroll-snap-align:start}
+.gw.strip .g13{width:calc(var(--n) * var(--cs) + (var(--n) - 1) * 2px);max-width:none;margin:0}
+.gw.strip .c span{font-size:calc(var(--cs) * .36);padding:2px 0 0 2px}
+.gw.strip .c em{font-size:calc(var(--cs) * .27);padding:0 0 2px 2px}
+.ov.ovl{width:min(400px,calc(100vw - 16px))}
+@media(max-width:600px){.g13{gap:1.5px}.gw .c{border-radius:3px}}
+.olg{font-size:12px;color:var(--mut);margin:8px 2px 4px}
+.ol{display:grid;grid-template-columns:auto minmax(0,1fr) 3.4em;align-items:center;gap:4px 10px;width:100%;border:0;background:transparent;border-radius:12px;padding:6px 8px;text-align:left;cursor:pointer}
+.ol:hover{background:var(--empty)}
+.ol[aria-pressed=true]{background:var(--empty);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ol.out{opacity:.4}
+.ol .hc{font-size:18px}
+.ol .bar{margin:0;height:12px}
+.ol b{font:700 15px "Space Grotesk",sans-serif;text-align:right}
+.ol small{grid-column:1/-1;font-size:12px;color:var(--mut);margin-top:-2px}
+
+/* ===== 端末ごとのレイアウト ===== */
+/* タブレット縦: スマホの画面をそのまま使い、横に広がりすぎないよう幅を抑える */
+@media(min-width:601px) and (orientation:portrait),(min-width:601px) and (max-width:899px){.app{max-width:780px}}
+/* PC・タブレット横: 横に広い画面 */
+@media(min-width:900px) and (orientation:landscape){
+  .app{padding-top:14px}
+  header{align-items:center}
+  .views{width:auto;flex:0 1 520px;margin-left:auto}
+  .tops{grid-template-columns:1.7fr repeat(13,minmax(0,1fr))}
+  .tops.v2,.tops.v3{display:flex}
+  .eqv:not(#trv){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:22px}
+  .eqv:not(#trv)>*{grid-column:1}
+  .eqv:not(#trv) .deck{grid-column:2;grid-row:1 / span 6;max-width:none;position:sticky;top:14px}
+  .eqv:not(#trv) .deck button{min-height:52px;font-size:17px}
+  /* トレーナー: 卓はスマホの縦向きのまま、画面の高さに合わせて大きくする */
+  #trv{max-width:min(100%,calc((100dvh - 30px) * .66));margin:0 auto}
+  .trset{max-width:none}
+}
+
 /* hidden 属性は必ず隠す（.land などの display 指定より強く、最後に置く） */
 [hidden],.land[hidden],.app [hidden]{display:none!important}
 </style>
@@ -323,7 +393,9 @@ body.playing #trv{padding:8px;border-radius:16px}
         <button data-m="strat" aria-pressed="true">戦略</button>
         <button data-m="ev" aria-pressed="false">EV</button>
       </div>
-      <div class="grid" id="grid"><div class="loading">読み込み中…</div></div>
+      <p class="tlab">一番強いカード</p>
+      <div class="tops" id="tops" role="group" aria-label="一番強いカード"></div>
+      <div class="gw" id="grid"><div class="loading">読み込み中…</div></div>
     </section>
 
     <aside class="side">
@@ -452,6 +524,26 @@ function setupClasses(names) {
   CELLS = HANDS.map(() => []);
   CLS.forEach((k) => CELLS[k.cell].push(k));
   CELLS.forEach((l) => l.sort((a, b) => a.rk[2] - b.rk[2] || a.name.localeCompare(b.name)));
+  // 一番強いカード（1枚目）ごと: 残り2枚を13×13に並べる。s＝2枚目と3枚目が同じスート
+  TOPC.length = 0; for (let t = 0; t < 13; t++) TOPC.push(HANDS.map(() => []));
+  CLS.forEach((k) => {
+    const [t, a, b] = k.rk, suf = k.name.slice(3);
+    const tp = t === a && a !== b;
+    k.ts = a === b ? suf === 's' : tp ? suf === 's' : suf === 's' || suf === '23';
+    const nm = a === b ? R[a] + R[b] : R[a] + R[b] + (k.ts ? 's' : 'o');
+    k.tcell = HANDS.indexOf(nm);
+    TOPC[t][k.tcell].push(k);
+  });
+  TOPC.forEach((row) => row.forEach((l) => l.sort((x, y) => x.combos - y.combos || x.name.localeCompare(y.name))));
+}
+const TOPC = [];
+// 手の説明（スートの型）
+function suitDesc(k) {
+  const [t, a, b] = k.rk, suf = k.name.slice(3);
+  if (t === a && a === b) return 'スリーカード（3枚とも同じ数字）';
+  if (t === a) return suf === 's' ? '3枚目がペアのどちらかと同じスート' : '3枚目はペアと別のスート';
+  if (a === b) return suf === 's' ? '1枚目がペアのどちらかと同じスート' : '1枚目はペアと別のスート';
+  return { s: '3枚とも同じスート', 12: '1枚目と2枚目が同じスート', 13: '1枚目と3枚目が同じスート', 23: '2枚目と3枚目が同じスート', r: '3枚とも別のスート' }[suf] || '';
 }
 
 const colorOf = (a) => COL[a.id] || '#e08a2c';
@@ -489,17 +581,20 @@ function evC(s, i) {
   return { node: acts.reduce((a, e, k) => a + e * f[k], 0), acts };
 }
 // マス（上位2枚）にまとめる: コンボ数×届く割合で重みづけ
-function cellAgg(s, ci) {
+function cellAgg(s, ci) { return aggOf(s, ci, CELLS[ci]); }
+const topAgg = (s, t, ci) => aggOf(s, `t${t}:${ci}`, TOPC[t][ci]);
+const halfAgg = (s, t, ci, side) => aggOf(s, `h${t}:${ci}:${side}`, TOPC[t][ci].filter((k) => k.ts === !side));
+function aggOf(s, key, list) {
   s._agg = s._agg || {};
-  if (s._agg[ci]) return s._agg[ci];
+  if (s._agg[key]) return s._agg[key];
   const f = s.actions.map(() => 0); let w = 0, all = 0, ew = 0; const ea = s.actions.map(() => 0); let en = 0;
-  for (const k of CELLS[ci]) {
+  for (const k of list) {
     const r = reachC(s, k.idx), c = k.combos * r; all += k.combos; if (c <= 0) continue;
     w += c; freqC(s, k.idx).forEach((v, a) => (f[a] += v * c));
     const e = evC(s, k.idx); if (e) { ew += c; en += e.node * c; e.acts.forEach((v, a) => (ea[a] += v * c)); }
   }
   const out = { reach: all ? w / all : 0, fr: f.map((v) => (w ? v / w : 0)), combos: w, all, ev: ew ? { node: en / ew, acts: ea.map((v) => v / ew) } : null };
-  return (s._agg[ci] = out);
+  return (s._agg[key] = out);
 }
 function gradient(s, f) {
   let at = 0; const parts = [];
@@ -573,21 +668,119 @@ function abar() {
   const cur = el.querySelector('.card.cur');
   if (cur) el.scrollLeft = endNote ? el.scrollWidth : Math.max(0, cur.offsetLeft - Math.max(8, (el.clientWidth - cur.offsetWidth) / 3));
 }
-function grid() {
-  let maxEv = 0.01;
-  if (mode === 'ev') HANDS.forEach((h, ci) => { const g = cellAgg(spot, ci); if (g.ev && g.reach > 0) maxEv = Math.max(maxEv, Math.abs(g.ev.node)); });
-  $('grid').innerHTML = HANDS.map((h, ci) => {
-    const g = cellAgg(spot, ci);
-    const dim = filter !== null && !(g.fr[filter] > 0 && g.reach > 0);
-    const cls = ['c', g.reach < 0.35 ? 'low' : '', dim ? 'dim' : '', h === cell ? 'sel' : ''].join(' ');
-    let bg = gradient(spot, g.fr), sub = '';
-    if (mode === 'ev') {
-      if (g.ev) { const t = Math.min(1, Math.abs(g.ev.node) / maxEv); bg = `color-mix(in srgb, ${g.ev.node >= 0 ? 'var(--pos)' : 'var(--neg)'} ${Math.round(20 + 80 * t)}%, transparent)`; sub = fmtN(g.ev.node); }
-      else bg = 'transparent';
-    }
-    return `<button class="${cls}" data-h="${h}" aria-label="${h}"><i class="f" style="height:${g.reach * 100}%;background:${bg}"></i><span>${h}</span><em>${sub}</em></button>`;
-  }).join('');
+// ---------- 表（全体＝上位2枚 / 一番強いカード別） ----------
+const WIDE = matchMedia('(min-width:900px) and (orientation:landscape)');
+let top = null, ctop = null;
+const VARIANTS = [1, 2, 3];
+const variant = 1; // 案1（チップ）に決定
+const shown = () => (WIDE.matches || variant === 3 ? [null, ...R.split('').map((_, t) => t)] : [top]);
+function fillOf(g, maxEv) {
+  if (mode !== 'ev') return { bg: gradient(spot, g.fr), sub: '' };
+  if (!g.ev) return { bg: 'transparent', sub: '' };
+  const t = Math.min(1, Math.abs(g.ev.node) / maxEv);
+  return { bg: `color-mix(in srgb, ${g.ev.node >= 0 ? 'var(--pos)' : 'var(--neg)'} ${Math.round(20 + 80 * t)}%, transparent)`, sub: fmtN(g.ev.node) };
 }
+const isSel = (t, h) => ctop === t && cell === h && !$('ov').hidden;
+function cellBtn(t, h, g, maxEv, label) {
+  const dim = filter !== null && !(g.fr[filter] > 0 && g.reach > 0);
+  const { bg, sub } = fillOf(g, maxEv);
+  return `<button class="c${g.reach < 0.35 ? ' low' : ''}${dim ? ' dim' : ''}${isSel(t, h) ? ' sel' : ''}" data-t="${t === null ? '' : t}" data-h="${h}" aria-label="${label}"><i class="f" style="height:${g.reach * 100}%;background:${bg}"></i><span>${label}</span><em>${sub}</em></button>`;
+}
+function tableHTML(t, maxEv) {
+  if (t === null) {
+    const cells = HANDS.map((h, ci) => cellBtn(null, h, cellAgg(spot, ci), maxEv, h)).join('');
+    return `<div class="tg" data-tg=""><div class="tgh">全体<small>上位2枚でまとめた表</small></div><div class="g13" style="--n:13">${cells}</div></div>`;
+  }
+  const lo = variant === 3 ? 0 : t, n = 13 - lo; let cells = '';
+  for (let i = lo; i < 13; i++) for (let j = lo; j < 13; j++) {
+    const ci = i * 13 + j, h = HANDS[ci];
+    if (i < t || j < t) { cells += `<span class="c na"><span>${h}</span></span>`; continue; }
+    if (variant === 2) {
+      if (j < i) { cells += '<span class="c x"></span>'; continue; }
+      const lab = R[i] + R[j];
+      if (i === t && j === t) { cells += cellBtn(t, h, topAgg(spot, t, ci), maxEv, lab); continue; }
+      const gs = i === j ? halfAgg(spot, t, ci, 0) : topAgg(spot, t, ci), gof = i === j ? halfAgg(spot, t, ci, 1) : topAgg(spot, t, j * 13 + i);
+      const fs = fillOf(gs, maxEv), fo = fillOf(gof, maxEv);
+      const g = i === j ? topAgg(spot, t, ci) : aggOf(spot, `p${t}:${ci}`, [...TOPC[t][ci], ...TOPC[t][j * 13 + i]]);
+      const dim = filter !== null && !(g.fr[filter] > 0 && g.reach > 0);
+      cells += `<button class="c split${g.reach < 0.35 ? ' low' : ''}${dim ? ' dim' : ''}${isSel(t, h) ? ' sel' : ''}" data-t="${t}" data-h="${h}" aria-label="${R[t]}＋${lab}"><i class="f h1" style="height:${gs.reach * 100}%;background:${fs.bg}"></i><i class="f h2" style="height:${gof.reach * 100}%;background:${fo.bg}"></i><span>${lab}</span><em>${mode === 'ev' && g.ev ? fmtN(g.ev.node) : ''}</em></button>`;
+      continue;
+    }
+    cells += cellBtn(t, h, topAgg(spot, t, ci), maxEv, h);
+  }
+  return `<div class="tg" data-tg="${t}"><div class="tgh"><b>${R[t]}</b>が一番強い手<small>残り2枚の表</small></div><div class="g13${variant === 3 ? '' : ' part'}" style="--n:${n}">${cells}</div></div>`;
+}
+function topsBar() {
+  const el = $('tops'); if (!el) return;
+  const cur = (t) => (t === top ? 'true' : 'false');
+  const all = `<button type="button" class="all" data-top="" aria-pressed="${cur(null)}">全体</button>`;
+  if (variant === 2) {
+    el.innerHTML = all + R.split('').map((r, t) => `<button type="button" data-top="${t}" aria-pressed="${cur(t)}" aria-label="${r}">${miniCard(r)}</button>`).join('');
+  } else el.innerHTML = all + R.split('').map((r, t) => `<button type="button" data-top="${t}" aria-pressed="${cur(t)}">${r}</button>`).join('');
+  el.className = `tops v${variant}`;
+}
+function markTop() {
+  $('tops').querySelectorAll('button[data-top]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.top === '' ? null : Number(b.dataset.top)) === top)));
+  const b = $('tops').querySelector('button[aria-pressed=true]');
+  if (b && $('tops').scrollWidth > $('tops').clientWidth) { const el = $('tops'); el.scrollLeft = Math.max(0, b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2); }
+}
+const GB = {"A":[2.2,73.9,84],"K":[7.9,74.6,84],"Q":[6,75.1,84],"J":[3.8,68.2,84],"T":[1.2,99,71.4],"9":[4.8,68.2,84],"8":[3.4,68.6,84],"7":[3.1,63.6,84],"6":[6,69.4,84],"5":[4.6,67.9,84],"4":[3.1,73.7,84],"3":[4.1,68.2,84],"2":[5,66.7,84]};
+function miniCard(r) {
+  const g = CARD_GLYPH[r], b = GB[r], sc = r === 'T' ? 1.55 : 1.9;
+  const x = 125 - sc * (b[0] + b[1]) / 2, y = 175 + sc * b[2] / 2;
+  return `<svg class="mc" viewBox="0 0 250 350" aria-hidden="true"><rect class="cf" x="0" y="0" width="250" height="350" rx="26"/><rect class="ce" x="1.5" y="1.5" width="247" height="347" rx="25" fill="none" stroke-width="3"/><path class="gl" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc})" d="${g.d}"/></svg>`;
+}
+let lastLayout = '';
+function grid() {
+  const el = $('grid'), list = shown();
+  let maxEv = 0.01;
+  if (mode === 'ev') {
+    const look = (g) => { if (g.ev && g.reach > 0) maxEv = Math.max(maxEv, Math.abs(g.ev.node)); };
+    HANDS.forEach((h, ci) => look(cellAgg(spot, ci)));
+    list.forEach((t) => { if (t !== null) TOPC[t].forEach((l, ci) => l.length && look(topAgg(spot, t, ci))); });
+  }
+  const layout = WIDE.matches ? 'strip' : variant === 3 ? 'carousel' : 'single';
+  const keep = layout === lastLayout && layout !== 'single' ? el.scrollLeft : null;
+  el.className = 'gw ' + layout;
+  el.innerHTML = list.map((t) => tableHTML(t, maxEv)).join('');
+  if (keep !== null) el.scrollLeft = keep; else if (layout !== 'single') scrollToTop(false);
+  lastLayout = layout;
+}
+function scrollToTop(smooth) {
+  const el = $('grid'), tg = el.querySelector(`.tg[data-tg="${top === null ? '' : top}"]`);
+  if (!tg || el.scrollWidth <= el.clientWidth) return;
+  const x = tg.offsetLeft - el.offsetLeft - (el.classList.contains('carousel') ? 0 : 2);
+  syncing = true; clearTimeout(syncT); syncT = setTimeout(() => (syncing = false), smooth ? 700 : 50);
+  el.scrollTo({ left: x, behavior: smooth ? 'smooth' : 'auto' });
+}
+let syncing = false, syncT = 0, scrollRaf = 0;
+function onGridScroll() {
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    const el = $('grid'); if (el.classList.contains('single')) return;
+    if (!syncing) {
+      // いちばん左（めくる表示では真ん中）に来ている表を「今の表」にする
+      const r0 = el.getBoundingClientRect(); let best = null, bd = 1e9;
+      el.querySelectorAll('.tg').forEach((tg) => { const r = tg.getBoundingClientRect(); const d = el.classList.contains('carousel') ? Math.abs(r.left + r.width / 2 - (r0.left + r0.width / 2)) : Math.abs(r.left - r0.left - 2); if (d < bd) { bd = d; best = tg; } });
+      if (best) { const t = best.dataset.tg === '' ? null : Number(best.dataset.tg); if (t !== top) { top = t; store.set('shs-top', t === null ? '' : t); markTop(); } }
+    }
+    if (!$('ov').hidden) reanchor();
+  });
+}
+// 表を横に動かしたら、開いている小窓もいっしょに動かす（見えなくなったら閉じる）
+function reanchor() {
+  placing = true; try { reanchor0(); } finally { placing = false; }
+}
+function reanchor0() {
+  const c = anchorCell(), el = $('grid');
+  if (!c) { closeOv(); return; }
+  const r = c.getBoundingClientRect(), r0 = el.getBoundingClientRect();
+  if (r.right < r0.left + 4 || r.left > r0.right - 4) { closeOv(); return; }
+  if (ctop === null) place($('ov'), c, 4, c.closest('.g13')); else place($('ov'), c, 4);
+  detail();
+}
+const anchorCell = () => $('grid').querySelector(`.c[data-t="${ctop === null ? '' : ctop}"][data-h="${cell}"]`);
 function bar(fr) { return fr.map((v, i) => (v > 0 ? `<i style="width:${v * 100}%;background:${colorOf(spot.actions[i])}"></i>` : '')).join(''); }
 function actRows(fr, cnt, clickable, evs) {
   return spot.actions.map((a, i) => {
@@ -609,7 +802,7 @@ function chipsHTML(fr, evs) {
 // 選んだ手の頻度を、タップしたマスの近くに出す
 function detail() {
   const pop = $('pop');
-  const anchor = pick !== null && !$('ov').hidden ? $('ov').querySelector(`.oc[data-k="${pick}"]`) : null;
+  const anchor = pick !== null && !$('ov').hidden ? $('ov').querySelector(`[data-k="${pick}"]`) : null;
   if (!anchor) { pop.hidden = true; return; }
   const k = CLS[pick], r = reachC(spot, pick), f = freqC(spot, pick), e = evC(spot, pick);
   pop.innerHTML = `<button class="popx" id="popx" aria-label="閉じる">×</button><div class="hand"><strong>${handHTML(k).replace('class="hc"', 'class="hc" style="font-size:26px"')}</strong><span>${k.combos} コンボ${r < 1 ? ` · 届く割合 ${pct(r)}` : ''}${e && r > 0 ? ` · EV ${sgn(e.node)}bb` : ''}</span></div>` +
@@ -620,6 +813,7 @@ function detail() {
 // el（body 直下、いちばん手前）を anchor のすぐ下に置く。下に入らなければ上、どちらも入らなければ広い方
 function place(el, anchor, gap = 6, wide = null) {
   const a = anchor.getBoundingClientRect();
+  if (!wide && el.id === 'ov') el.style.width = '';
   if (wide) { const w = wide.getBoundingClientRect(); el.style.width = Math.min(w.width - 8, innerWidth - 16) + 'px'; el.style.left = Math.max(8, w.left + 4) + scrollX + 'px'; }
   const w = el.offsetWidth, h = el.offsetHeight;
   if (!wide) { let left = a.left + a.width / 2 - w / 2; left = Math.max(8, Math.min(left, innerWidth - w - 8)); el.style.left = left + scrollX + 'px'; }
@@ -628,8 +822,9 @@ function place(el, anchor, gap = 6, wide = null) {
   el.style.top = (below ? a.bottom + gap : a.top - gap - h) + scrollY + 'px';
   // 画面からはみ出すときは、見えるところまでページを動かす
   const r = el.getBoundingClientRect();
-  if (r.bottom > innerHeight || r.top < 0) el.scrollIntoView({ block: 'nearest' });
+  if (!placing && (r.bottom > innerHeight || r.top < 0)) el.scrollIntoView({ block: 'nearest' });
 }
+let placing = false;
 // 3枚目の表: 列は3枚目のランク（A〜2）、行はスートの型
 function rowsOf(ci) {
   const h = HANDS[ci], a = h[0], b = h[1];
@@ -643,7 +838,35 @@ function placeOf(k) {
   if (h[2] === 's') return [suf === 's' && k.rk[1] !== k.rk[2] ? 0 : 1, col];
   return [suf === '13' ? 0 : suf === '23' ? 1 : 2, col];
 }
+function overlayTop() {
+  const t = ctop, ci = HANDS.indexOf(cell), i = Math.floor(ci / 13), j = ci % 13;
+  let groups, name;
+  if (variant === 2 && !(i === t && j === t)) {
+    const a = Math.min(i, j), b = Math.max(i, j), su = a * 13 + b, of = b * 13 + a;
+    name = R[t] + '＋' + R[a] + R[b];
+    groups = a === b
+      ? [['1枚目がペアと同じスートの手', TOPC[t][su].filter((k) => k.ts)], ['1枚目がペアと別スートの手', TOPC[t][su].filter((k) => !k.ts)]]
+      : [['左半分: 2枚目と3枚目が同じスート', TOPC[t][su]], ['右半分: 2枚目と3枚目が別スート', TOPC[t][of]]];
+  } else { name = R[t] + '＋' + cell; groups = [[null, TOPC[t][ci]]]; }
+  const ks = groups.flatMap((g) => g[1]);
+  const g = aggOf(spot, 'o' + t + ':' + ks.map((k) => k.idx).join(','), ks);
+  const row = (k) => {
+    const r = reachC(spot, k.idx), f = freqC(spot, k.idx), e = evC(spot, k.idx);
+    const main = f.indexOf(Math.max(...f));
+    const right = mode === 'ev' ? (e && r > 0 ? sgn(e.node) : '–') : r > 0 ? pct(f[main]) : '–';
+    return `<button class="ol${r <= 0 ? ' out' : ''}" data-k="${k.idx}" aria-pressed="${pick === k.idx}">${handHTML(k)}<div class="bar">${r > 0 ? bar(f) : ''}</div><b>${right}</b><small>${esc(suitDesc(k))} · ${k.combos}コンボ${r > 0 && r < 1 ? ` · 届く割合 ${pct(r)}` : r <= 0 ? ' · 前で降りている' : ''}</small></button>`;
+  };
+  const html = `<div class="ovh"><strong>${esc(name)}<small>${ks.length} 種類・${g.all} コンボ${g.ev && g.reach > 0 ? ` · EV ${sgn(g.ev.node)}bb` : ''}</small></strong><button class="ovx" id="ovx" aria-label="閉じる">×</button></div>` +
+    (g.reach > 0 ? `<div class="ovs"><div class="bar">${bar(g.fr)}</div>${chipsHTML(g.fr, g.ev && g.ev.acts)}</div>` : '<p class="hint" style="margin:0 0 8px">このマスの手は、前のアクションですべて降りています。</p>') +
+    groups.map(([lab, l]) => (lab ? `<p class="olg">${esc(lab)}</p>` : '') + l.map(row).join('')).join('') +
+    `<p class="ovn">右の数字は${mode === 'ev' ? 'EV（bb）' : 'いちばん多い行動の頻度'}。手をタップすると、頻度とEVがすぐ近くに出ます。</p>`;
+  const ov = $('ov');
+  ov.classList.add('ovl'); ov.innerHTML = html; ov.hidden = false;
+  const c = anchorCell(); if (c) place(ov, c, 4);
+}
 function overlay() {
+  if (ctop !== null) { overlayTop(); return; }
+  $('ov').classList.remove('ovl');
   const ci = HANDS.indexOf(cell), rows = rowsOf(ci);
   const at = {}; CELLS[ci].forEach((k) => { const [r, c] = placeOf(k); at[r + ':' + c] = k; });
   let maxEv = 0.01;
@@ -668,10 +891,10 @@ function overlay() {
   const ov = $('ov');
   ov.innerHTML = html;
   ov.hidden = false;
-  const c = $('grid').querySelector(`.c[data-h="${cell}"]`);
-  if (c) place(ov, c, 4, $('grid'));
+  const c = anchorCell();
+  if (c) place(ov, c, 4, c.closest('.g13'));
 }
-const closeOv = () => { $('ov').hidden = true; pick = null; detail(); };
+const closeOv = () => { $('ov').hidden = true; pick = null; detail(); const s0 = $('grid').querySelector('.c.sel'); if (s0) s0.classList.remove('sel'); };
 const closePop = () => { pick = null; detail(); };
 function boardsBar() {
   const el = $('boards');
@@ -692,7 +915,7 @@ function render() {
     $('stitle').textContent = spot.title || spot.id;
     $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
     $('stackchip').textContent = `${stack}BB`;
-    abar(); grid(); summary(); detail();
+    abar(); topsBar(); grid(); summary(); detail();
     return;
   }
   $('fmt').innerHTML = `6max · トーナメント · BBアンティ${esc(m.ante)}bb · オープン${esc(m.open)}bb · <b>ソルバー（chipEV）</b>`;
@@ -704,7 +927,7 @@ function render() {
   $('stitle').textContent = spot.title || spot.id;
   $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
   $('stackchip').textContent = `${stack}BB`;
-  abar(); grid(); summary(); detail();
+  abar(); topsBar(); grid(); summary(); detail();
 }
 function go(id, push = true) {
   $('ov').hidden = true; pick = null; $('pop').hidden = true;
@@ -1113,11 +1336,26 @@ $('views').addEventListener('click', (e) => {
 });
 $('boards').addEventListener('click', (e) => { const b = e.target.closest('button[data-b]'); if (b && b.dataset.b !== board) openFlop(stack, b.dataset.b, null); });
 $('home').addEventListener('click', () => { $('settings').close(); showLanding(); });
-$('grid').addEventListener('click', (e) => { const h = e.target.closest('.c')?.dataset.h; if (!h || !spot) return; cell = h; pick = null; grid(); detail(); overlay(); });
-$('ov').addEventListener('click', (e) => { if (e.target.closest('#ovx')) { closeOv(); return; } const b = e.target.closest('.oc[data-k]'); if (!b) { if (pick !== null) closePop(); return; } const k = Number(b.dataset.k); pick = pick === k ? null : k; overlay(); detail(); });
+$('grid').addEventListener('click', (e) => {
+  const c = e.target.closest('.c[data-h]'); if (!c || !spot) return;
+  const t = c.dataset.t === '' ? null : Number(c.dataset.t);
+  const was = $('grid').querySelector('.c.sel'); if (was) was.classList.remove('sel');
+  if (!$('ov').hidden && ctop === t && cell === c.dataset.h) { closeOv(); return; }
+  cell = c.dataset.h; ctop = t; pick = null; c.classList.add('sel'); detail(); overlay();
+});
+$('grid').addEventListener('scroll', onGridScroll, { passive: true });
+$('tops').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-top]'); if (!b || !spot) return;
+  top = b.dataset.top === '' ? null : Number(b.dataset.top); store.set('shs-top', b.dataset.top);
+  closeOv(); markTop();
+  if ($('grid').classList.contains('single')) grid(); else scrollToTop(true);
+});
+WIDE.addEventListener('change', () => { hideFloats(); if (spot && $('mainsec') && !$('mainsec').hidden) grid(); });
+$('ov').addEventListener('click', (e) => { if (e.target.closest('#ovx')) { closeOv(); return; } const b = e.target.closest('[data-k]'); if (!b) { if (pick !== null) closePop(); return; } const k = Number(b.dataset.k); pick = pick === k ? null : k; overlay(); detail(); });
 $('pop').addEventListener('click', (e) => { if (e.target.closest('#popx')) closePop(); });
 $('sumacts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.i); filter = filter === i ? null : i; grid(); summary(); });
 addEventListener('resize', () => { if (!$('ov').hidden) { overlay(); detail(); } });
+{ const t0 = store.get('shs-top'); if (t0 && /^\d+$/.test(t0) && Number(t0) < 13) top = Number(t0); }
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('pop').hidden) { closePop(); return; }
   if (e.key === 'Escape' && !$('ov').hidden) { closeOv(); return; }
