@@ -1,0 +1,82 @@
+/* ===== 共通（広い横長画面だけ。スマホ・タブレット縦は変えない） ===== */
+@media (min-width:1000px) and (min-aspect-ratio:5/4){
+  :root{--sw:clamp(320px,27vw,420px)}
+  /* 答えの欄（まだ答えがない間の案内） */
+  #trplay::after,#trPlay::after,.playfull::after,#view-play:has(> .felt7)::after{box-sizing:border-box;border-radius:20px;border:1.5px dashed color-mix(in srgb,currentColor 22%,transparent);color:var(--mut,var(--mute,#777));font-size:14px;line-height:1.7;padding:18px;display:grid;place-items:center;text-align:center;min-height:140px}
+
+  /* ---- ホールデム系（NLH / Super / PLO / PLO8）のトレーナー ---- */
+  body.playing .app{max-width:1560px}
+  body.playing #trv{max-width:none}
+  #trplay:not([hidden]){display:grid;column-gap:22px;row-gap:8px}
+  #trplay .tbar{grid-area:bar}
+  #trplay .tfelt{grid-area:felt;min-height:0}
+  #trplay .thand{grid-area:hand}
+  #trplay .tbot{display:contents}
+  #trplay .tbot #tracts,#trplay .tbot #trnext{grid-area:acts}
+  #trplay .tbot #trfb{grid-area:side;min-height:0;max-height:100%;overflow:auto;align-self:start}
+  #trplay .tbot #trfb .fbc{flex:none}
+  #trplay .tfelt .felt6{--far:1.75}
+  #trplay .tbot #tracts:not(:empty) ~ #trfb{order:0}
+  #trplay .tbot #tracts:not(:empty) ~ #trfb .rec,#trplay .tbot #tracts:not(:empty) ~ #trfb .rech{display:revert}
+  #trplay .tbot #trfb .fbc{overflow:visible}
+  #trplay::after{content:"行動を選ぶと、ここにソルバーの答えが出ます";grid-area:side;align-self:start}
+  #trplay:has(#trfb:not(:empty))::after{content:none}
+
+  /* ---- Stud系（Stud / Stud8 / Razz）の対戦とトレーナー ---- */
+  body.training main,body.fullplay main{max-width:1560px}
+  #trPlay:not([hidden]),#view-play.playfull:not([hidden]){display:grid;column-gap:22px;row-gap:8px}
+  #trPlay .tbar,.playfull .tbar{grid-area:bar}
+  #trPlay .tfelt,.playfull .tfelt{grid-area:felt;min-height:0}
+  #trPlay .trhand,.playfull .hero{grid-area:hand}
+  #trPlay .tbot,.playfull .tbot{display:contents}
+  #trPlay .tbot>.tacts,#trPlay .tbot>.primary,.playfull .tbot>.tacts,.playfull .tbot>.primary{grid-area:acts}
+  #trPlay .tbot>.tfb,.playfull .tbot>.tfb,#trPlay .tbot>.fbline,.playfull .tbot>.fbline{grid-area:side;min-height:0;max-height:100%;overflow:auto;align-self:start}
+  #trPlay .tbot>.fbline,.playfull .tbot>.fbline{align-self:start}
+  #trPlay .tbot>.fbline+.tfb,.playfull .tbot>.fbline+.tfb{margin-top:40px}
+  #trPlay .tbot .tacts{max-height:76px}
+  #trPlay .tfelt,.playfull .tfelt{padding:34px 74px 22px}
+  #trPlay .tfelt .felt7,.playfull .tfelt .felt7{--far:1.75}
+  #trPlay .trhand.stud,.playfull .trhand.stud{--cw:clamp(50px,calc(5.4dvh + 12px),72px)}
+  #trPlay .tbot>.tfb:not(:has(.fbc)),.playfull .tbot>.tfb:not(:has(.fbc)){grid-area:acts;align-self:center;text-align:center}
+  #trPlay::after,.playfull::after{grid-area:side;align-self:start}
+  #trPlay:not(:has(.tfb .fbc))::after,.playfull:not(:has(.tfb .fbc)):not(:has(.fbline))::after{content:"行動を選ぶと、ここにソルバーの答えが出ます"}
+
+  /* ---- ドロー系（2-7 / Badugi・NL 2-7 SD・A-5 TD・Archie・6 Card Archie）の対戦 ---- */
+  main:has(#view-play:not([hidden]) .felt7){max-width:1560px;padding-left:24px;padding-right:24px}
+  #view-play:not([hidden]):has(> .felt7){display:grid;column-gap:24px;align-items:start}
+  #view-play:not(.playfull) > .felt7{width:var(--t);max-width:none;justify-self:center}
+  #view-play:not(.playfull) > #reco{margin-top:8px}
+  #view-play:not(.playfull) > #histBox{margin-top:8px}
+  #view-play:has(> .felt7)::after{grid-area:auto}
+  #view-play:has(> .felt7):not(:has(#reco:not([hidden])))::after{content:"行動を選ぶと、ここにソルバーの答えが出ます"}
+}
+
+/* 案1 右に答え（Dec 23 決定）：左に卓・手札・ボタン、右の列にソルバーの答えと流れ */
+@media (min-width:1000px) and (min-aspect-ratio:5/4){
+  #trplay:not([hidden]),#trPlay:not([hidden]),#view-play.playfull:not([hidden]){grid-template-columns:minmax(0,1fr) var(--sw);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bar bar" "felt side" "hand side" "acts side"}
+  :root{--t:min(100vw - var(--sw) - 100px,(100svh - 290px) * 1.75,1180px)}
+  #view-play:not([hidden]):has(> .felt7){grid-template-columns:minmax(0,1fr) var(--sw);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+  #view-play:not(.playfull) > .felt7{grid-column:1;grid-row:1 / 6}
+  #view-play:not(.playfull) > .hero{grid-column:1;grid-row:6}
+  #view-play:not(.playfull) > .actions{grid-column:1;grid-row:7}
+  #view-play:not(.playfull) > #reco,#view-play:has(> .felt7)::after{grid-column:2;grid-row:1}
+  #view-play:not(.playfull) > .reco-mini{grid-column:2;grid-row:2}
+  #view-play:not(.playfull) > #histBox{grid-column:2;grid-row:3}
+  #view-play:not(.playfull) > .row-between{grid-column:2;grid-row:4}
+}
+/* 右の列（答え）は縦の真ん中に置く（Dec 23 の注文） */
+@media (min-width:1000px) and (min-aspect-ratio:5/4){
+  #trplay .tbot #trfb,#trplay::after,
+  #trPlay .tbot>.tfb,.playfull .tbot>.tfb,#trPlay .tbot>.fbline,.playfull .tbot>.fbline,#trPlay::after,.playfull::after{align-self:center}
+  #trPlay .tbot>.tfb:not(:has(.fbc)),.playfull .tbot>.tfb:not(:has(.fbc)){align-self:center}
+  #trPlay .tbot>.fbline+.tfb,.playfull .tbot>.fbline+.tfb{margin-top:0}
+  .playfull:has(.tbot>.tfb .fbc) .tbot>.fbline{align-self:start}
+  #view-play:not([hidden]):has(> .felt7){grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,1fr) auto auto}
+  #view-play:not(.playfull) > .felt7{grid-row:1 / 7}
+  #view-play:not(.playfull) > .hero{grid-row:7}
+  #view-play:not(.playfull) > .actions{grid-row:8}
+  #view-play:not(.playfull) > #reco,#view-play:has(> .felt7)::after{grid-row:2}
+  #view-play:not(.playfull) > .reco-mini{grid-row:3}
+  #view-play:not(.playfull) > #histBox{grid-row:4}
+  #view-play:not(.playfull) > .row-between{grid-row:5}
+}
