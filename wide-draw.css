@@ -9,7 +9,7 @@
   #view-play .s7{width:calc(var(--t) * .1503)}
   #view-play .s7 .plate{font-size:calc(var(--t) * .0164);padding:calc(var(--t) * .0027) calc(var(--t) * .0096)}
   #view-play .s7 .mini-hand{padding-left:calc(var(--t) * .0068)}
-  #view-play .s7 .mini-hand img{width:calc(var(--t) * .0164);margin-left:calc(var(--t) * -.0068)}
+  #view-play .s7 .mini-hand img{width:calc(var(--t) * .021);margin-left:calc(var(--t) * -.0075)}
   #view-play .s7 .mini-hand.shown img{width:var(--cw);margin-left:calc(var(--cw) * -0.38)}
   #view-play .s7 .mini-hand.shown img:first-child{margin-left:0}
   #view-play .s7 .stk{font-size:calc(var(--t) * .0164)}

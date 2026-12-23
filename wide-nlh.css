@@ -1,13 +1,13 @@
 /* PC・タブレット（幅700px以上）のトレーナー: 並びはスマホと同じ縦のまま。名札・札・チップの上限を上げて卓に合わせて大きくし、
    下のボタンは横に並べて幅を抑える。スマホ（699px以下）は何も変えない */
 @media (min-width:700px){
-  .trplay .s6 .plate{font-size:clamp(9px,2.8cqmin,20px)}
-  .trplay .s6 .backs{--bw:clamp(14px,5.4cqmin,42px)}
-  .trplay .s6 .lab{font-size:clamp(9px,3.1cqmin,18px)}
-  .trplay .b6{font-size:clamp(9px,2.9cqmin,18px)}
-  .trplay .b6 .chip-dot{--cd:clamp(9px,3cqmin,19px)}
-  .trplay .fc .fp{font-size:clamp(13px,4.4cqmin,30px)}
-  .trplay .fc small,.trplay .fc .toast{font-size:clamp(9px,2.4cqmin,16px)}
+  .trplay .s6 .plate{font-size:clamp(9px,3.7cqmin,20px)}
+  .trplay .s6 .backs{--bw:clamp(14px,7cqmin,42px)}
+  .trplay .s6 .lab{font-size:clamp(9px,4cqmin,18px)}
+  .trplay .b6{font-size:clamp(9px,3.7cqmin,18px)}
+  .trplay .b6 .chip-dot{--cd:clamp(9px,3.9cqmin,19px)}
+  .trplay .fc .fp{font-size:clamp(13px,5.6cqmin,30px)}
+  .trplay .fc small,.trplay .fc .toast{font-size:clamp(9px,3.1cqmin,16px)}
   .trplay .tbot{width:min(100%,760px);margin:0 auto}
   .trplay .tbot #tracts:not(.many){flex-direction:row;align-items:flex-end}
   .trplay .tbot #tracts:not(.many) button{flex:1 1 0;height:64px;max-height:none}
