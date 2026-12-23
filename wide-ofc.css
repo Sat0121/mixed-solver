@@ -1,0 +1,10 @@
+/* PC・タブレット（幅700px以上）のOFC。スマホ（699px以下）は何も変えない */
+@media (min-width:700px){
+  /* タブレット縦: 盤面の段を真ん中にそろえる（右半分が空かないように） */
+  #view-practice .board .slots,#view-turn .board .slots{justify-content:center}
+}
+@media (min-width:700px) and (min-aspect-ratio:5/4){
+  /* PC・タブレット横: 右の「成績と採点」を列いっぱいに、ひと言の欄は中身の高さに */
+  #view-practice .sheet.side,#view-practice .sheet.side[hidden]{width:auto;max-width:none;margin:0;justify-self:stretch;align-self:stretch}
+  #view-practice .latest{align-self:start}
+}

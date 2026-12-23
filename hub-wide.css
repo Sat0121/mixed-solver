@@ -1,0 +1,21 @@
+/* トップ: 案B（PC・タブレット横は左右2列、タブレット縦は1画面に収める）。スマホ（699px以下）は何も変えない */
+/* 案B: 広い画面（1000px以上）では左に「MIXED / 帯 / Solver」、右に種目のタイル。
+   文字の大きさは左の列の幅で決まり、最初の1画面に全部が入る。タブレット縦（700〜999px）は案Aと同じ */
+@media (min-width:700px) and (max-width:999px){
+  .hero{--band:min(26svh,330px);--hs:clamp(88px,min(29vw,calc((100svh - 260px - var(--band)) / 1.96)),300px)}
+  .l1,.l2{font-size:var(--hs)}
+  .l1 svg,.l2 svg{width:calc(var(--hs) * var(--w))}
+  .band{height:var(--band)}
+}
+@media (min-width:1000px){
+  .home{max-width:1440px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:clamp(24px,3vw,48px);padding:18px clamp(18px,2.5vw,36px) 24px;min-height:100svh;box-sizing:border-box}
+  .hero{grid-column:1;grid-row:1 / 3;align-self:start;position:sticky;top:18px;container-type:inline-size}
+  .hero{--hs:min(calc(100cqw / 2.76),calc((100svh - 330px) / 1.96),300px);--band:clamp(180px,calc(100svh - 136px - var(--hs) * 1.96),330px)}
+  .l1,.l2{font-size:var(--hs)}
+  .l1 svg,.l2 svg{width:calc(var(--hs) * var(--w))}
+  .band{height:var(--band)}
+  .sec{grid-column:2;grid-row:1;margin:70px 4px 12px}
+  .grid{grid-column:2;grid-row:2;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile{min-height:clamp(150px,calc((100svh - 190px) / 3.2),230px)}
+  #grid>.tile:last-child{grid-column:span 2;min-height:clamp(150px,calc((100svh - 190px) / 3.2),230px)}
+}

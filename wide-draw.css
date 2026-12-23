@@ -1,0 +1,25 @@
+/* PC・タブレット（幅700px以上）の対戦画面: 並びはスマホと同じ縦のまま、卓と部品を画面の高さに合わせて大きくする。
+   --t は卓の幅。今のPC表示（卓の幅およそ732px）の大きさを --t に比例させる。スマホ（699px以下）は何も変えない */
+@media (min-width:700px){
+  :root{--t:min(100vw - 48px,max(732px,(100svh - 360px) * 1.75),1160px)}
+  main:has(#view-play:not([hidden])){max-width:calc(var(--t) + 28px)}
+  #view-play .felt7{width:100%;max-width:none}
+  #view-play .felt7 .pot{font-size:calc(var(--t) * .0328)}
+  #view-play .felt7 .street,#view-play .felt7 .toast{font-size:calc(var(--t) * .0178)}
+  #view-play .s7{width:calc(var(--t) * .1503)}
+  #view-play .s7 .plate{font-size:calc(var(--t) * .0164);padding:calc(var(--t) * .0027) calc(var(--t) * .0096)}
+  #view-play .s7 .mini-hand{padding-left:calc(var(--t) * .0068)}
+  #view-play .s7 .mini-hand img{width:calc(var(--t) * .0164);margin-left:calc(var(--t) * -.0068)}
+  #view-play .s7 .mini-hand.shown img{width:var(--cw);margin-left:calc(var(--cw) * -0.38)}
+  #view-play .s7 .mini-hand.shown img:first-child{margin-left:0}
+  #view-play .s7 .stk{font-size:calc(var(--t) * .0164)}
+  #view-play .s7 .dh{font-size:calc(var(--t) * .015)}
+  #view-play .sd-hand{--cw:calc(var(--t) * .0765)}
+  #view-play .sd-tag b{font-size:calc(var(--t) * .0191)}
+  #view-play .sd-tag span,#view-play .sd-tag i{font-size:calc(var(--t) * .015)}
+  #view-play .b7{font-size:calc(var(--t) * .0232)}
+  #view-play .b7 .chip-dot{width:calc(var(--t) * .0232);height:calc(var(--t) * .0232)}
+  #view-play .d7{width:calc(var(--t) * .03);height:calc(var(--t) * .03);font-size:calc(var(--t) * .015)}
+  #view-play .hero .hand img{width:calc(var(--t) * .079)}
+  #view-play .actions button{min-width:120px}
+}
