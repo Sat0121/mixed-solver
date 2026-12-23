@@ -94,8 +94,9 @@ function route() {
   scrollTo(0, 0);
   if (view === 'home') renderHome();
   if (view === 'play') startPlay();
-  if (view === 'spot') initSpot();
-  if (view === 'trainer') initTrainer(); else trStop();
+  if (view !== 'spot' && view !== 'trainer') solveFrom = false;
+  if (view === 'spot') { $('backTr').hidden = !solveFrom; if (!solveFrom) spot.fixed = null; initSpot().then(() => { if (solvePending) { solvePending = false; $('spotOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); }
+  if (view === 'trainer') { if (solveFrom && tr && tr.st) { solveFrom = false; trResume(); } else initTrainer(); } else if (!(view === 'spot' && solveFrom)) trStop();
   document.body.classList.toggle('fullplay', view === 'play');
 }
 addEventListener('hashchange', route);
@@ -477,7 +478,7 @@ function trDeal() {
     tr.me = (tr.rng() * N) | 0;
     const r = trSim(st0);
     if (!r.strat) continue; // no question for me in this hand: deal again
-    Object.assign(tr, { st: st0, prevStreet: 0, lastStreet: 0, prevActive: null, acting: -1, quiz: null, fb: '', prevLine: '', done: false, logText: `${trName(st0.bringIn)}がブリングイン`, foldStreet: 0 });
+    Object.assign(tr, { st: st0, prevStreet: 0, lastStreet: 0, prevActive: null, acting: -1, quiz: null, fb: '', prevLine: '', done: false, ask: null, logText: `${trName(st0.bringIn)}がブリングイン`, foldStreet: 0 });
     trPlayQ(r.q, () => trAsk(r));
     return;
   }
@@ -518,6 +519,7 @@ function trAnswer(a) {
   const grade = p >= 0.9 ? 'ok' : p >= 0.1 ? 'mix' : 'ng';
   const head = { ok: '正解', mix: '正解（混ぜて使う手）', ng: '不正解' }[grade];
   TRS.n++; if (p >= 0.1) TRS.ok++; trSave();
+  tr.ask = strat.key ? { key: strat.key, L: strat.actions.slice(), street: st.street, hand: cardsOf(st, tr.me) } : null;
   const best = strat.actions[strat.probs.indexOf(Math.max(...strat.probs))];
   tr.fb = `<div class="fbc"><h3><span class="${grade}">${head}</span><small>${esc(STREET[st.street].replace('ストリート', ''))}・${esc(handName(handClass(cardsOf(st, tr.me))))}</small></h3>${recoRows(st, strat, a)}${missNote(strat)}</div>`;
   tr.prevLine = `<span class="${grade}">${head}</span>：${esc(actionLabel(st, a))}（ソルバー ${Math.round(p * 100)}%${grade === 'ok' ? '' : `、一番多いのは${esc(actionLabel(st, best))}`}）`;
@@ -554,9 +556,9 @@ function trRender() {
   const q = tr.quiz;
   let bot = '';
   if (q && !tr.busy) {
-    bot = `${tr.prevLine ? `<div class="fbline">${tr.prevLine}</div>` : ''}<div class="tacts">${q.strat.actions.map((a) => `<button data-a="${a}" style="background:${COLORS[a]};color:${TXT[a]}">${esc(actionLabel(q.st, a))}</button>`).join('')}</div>`;
+    bot = `${tr.prevLine ? `<div class="fbline">${tr.prevLine}${(tr.ask ? '<button class="ghost tr-solve" data-a="solve">ソルバーで見る</button>' : '')}</div>` : ''}<div class="tacts">${q.strat.actions.map((a) => `<button data-a="${a}" style="background:${COLORS[a]};color:${TXT[a]}">${esc(actionLabel(q.st, a))}</button>`).join('')}</div>`;
   } else if (tr.done && !tr.busy) {
-    bot = `<div class="tfb">${tr.fb || ''}${myResult(st, me)}</div><button class="primary" data-a="next">${st.done ? '次のハンド' : '次のハンドへ'}</button>`;
+    bot = `<div class="tfb">${tr.fb || ''}${myResult(st, me)}${(tr.ask ? '<button class="ghost tr-solve" data-a="solve">ソルバーで見る</button>' : '')}</div><button class="primary" data-a="next">${st.done ? '次のハンド' : '次のハンドへ'}</button>`;
   } else {
     bot = `<div class="tfb">${tr.fb || `<p class="fine">${esc(st.active[me] ? 'ほかの人の番です' : '')}</p>`}</div>`;
   }
@@ -568,6 +570,7 @@ $('trReset').addEventListener('click', () => { TRS.n = 0; TRS.ok = 0; trSave(); 
 $('trBack').addEventListener('click', trShowSet);
 $('trBot').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
+  if (b.dataset.a === 'solve') { if (tr?.ask) trOpenSolve(tr.ask); return; }
   if (b.dataset.a === 'next') trDeal(); else trAnswer(b.dataset.a);
 });
 
@@ -624,8 +627,8 @@ function calcSpot() {
     const r = lowRank(spot.hand[2]);
     Object.assign(k, { bi: !!spot.bi, door: r <= 5 ? 'L' : r <= 8 ? 'M' : 'H', lowAfter: spot.low });
   } else Object.assign(k, { rel: spot.rel, opB: spot.opb });
-  const L = spotLegal();
-  const key = fmtKey(k);
+  const L = spot.fixed ? spot.fixed.L : spotLegal();
+  const key = spot.fixed ? spot.fixed.key : fmtKey(k);
   const strat = strategyForKey(table, key, L);
   const sz = betSize(spot.street);
   const labelOf = (a) => ({ f: 'フォールド', k: 'チェック', c: 'コール', b: spot.street === 3 ? `ブリングイン ${RULES.bringIn}` : `ベット ${sz}`, r: spot.street === 3 && spot.bets === 0 ? `コンプリート ${sz}` : `レイズ ${(spot.bets + 1) * sz}` }[a]);
@@ -634,6 +637,31 @@ function calcSpot() {
   const items = strat.actions.map((a, i) => ({ a, p: strat.probs[i] }));
   out.innerHTML = recoHtml(items, null, `${STREET[spot.street]}・${handName(hand)}${spot.street >= 5 && hand[0] === 'M' ? '' : ''}`, labelOf) + missNote(strat);
 }
+// ---------------------------------------------------------- トレーナーの場面をソルバーで開く
+// トレーナーで答えた場面の手札と状況を「場面判断」にそのまま入れて計算する。
+// 学習データのキーもそのまま渡すので、トレーナーと同じ答えが出る（フォームを触ると通常の計算に戻る）。
+let solveFrom = false, solvePending = false;
+function trOpenSolve(sv) {
+  const f = sv.key.split('|'), s = +f[0], bt = f[f.length - 1];
+  spot.street = s; spot.hand = sv.hand.slice(0, s);
+  spot.opp = +f[3][0]; spot.after = +f[3][1];
+  spot.bets = bt[0] === 'C' ? 3 : +bt[0]; spot.owe = bt[1] === 'i' ? 'i' : +bt[1]; spot.call = +bt[2];
+  if (s === 3) { spot.bi = f[2][0] === 'B' ? 1 : 0; spot.low = +f[2][2]; }
+  else { spot.rel = f[2][0]; spot.opb = f[2][1]; spot.ag = f[4]; }
+  spot.fixed = { key: sv.key, L: sv.L };
+  solveFrom = true; solvePending = true;
+  location.hash = 'spot';
+}
+function trResume() {
+  document.body.classList.add('training');
+  $('trSet').hidden = true; $('trPlay').hidden = false;
+  scrollTo(0, 0); trRender();
+}
+$('backTr').addEventListener('click', () => { location.hash = 'trainer'; });
+const unfix = (e) => { if (e.target.closest('button,img,select,input') && !e.target.closest('#backTr,#calcBtn,#spotOut')) spot.fixed = null; };
+$('view-spot').addEventListener('click', unfix, true);
+$('view-spot').addEventListener('change', unfix, true);
+
 const segHandler = (id, field, num = true) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { spot[field] = num ? +b.dataset.v : b.dataset.v; renderSpot(); } });
 segHandler('biSeg', 'bi'); segHandler('lowSeg', 'low'); segHandler('opbSeg', 'opb', false); segHandler('relSeg', 'rel', false);
 segHandler('oppSeg', 'opp'); segHandler('afterSeg', 'after'); segHandler('agSeg', 'ag', false);

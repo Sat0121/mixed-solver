@@ -89,12 +89,13 @@ function route() {
   document.body.classList.toggle('at-home', view === 'home');
   $('title').textContent = view === 'play' ? '対戦形式（7人卓）' : view === 'spot' ? '場面判断（7人卓）' : view === 'trainer' ? 'トレーナー（7人卓）' : 'Stud ソルバー';
   scrollTo(0, 0);
-  if (view !== 'trainer') trStop();
+  if (view !== 'spot' && view !== 'trainer') solveFrom = false;
+  if (view !== 'trainer' && !(view === 'spot' && solveFrom)) trStop();
   document.body.classList.toggle('fullplay', view === 'play');
-  if (view === 'trainer') trShowSettings();
+  if (view === 'trainer') { if (solveFrom && TR) { solveFrom = false; trResume(); } else trShowSettings(); }
   if (view === 'home') renderHome();
   if (view === 'play') startPlay();
-  if (view === 'spot') initSpot();
+  if (view === 'spot') { $('backTr').hidden = !solveFrom; if (!solveFrom) spot.fixed = null; initSpot(); if (solvePending) { solvePending = false; $('calcBtn').click(); } }
 }
 addEventListener('hashchange', route);
 $('back').addEventListener('click', () => { location.hash = ''; });
@@ -424,7 +425,7 @@ function trNextHand() {
   TR.me = (TR.me + 1) % N;
   TR.hand++;
   TR.st = newHand(TR.rng, N);
-  TR.prevActive = null; TR.newStreet = 3; TR.phase = 'run'; TR.fb = ''; TR.prevLine = ''; TR.note = ''; TR.asked = false;
+  TR.prevActive = null; TR.newStreet = 3; TR.phase = 'run'; TR.fb = ''; TR.prevLine = ''; TR.note = ''; TR.asked = false; TR.ask = null;
   TR.logText = `${trName(TR.st.bringIn)}がブリングイン`;
   trRender();
   trAfter(500, trLoop);
@@ -467,6 +468,7 @@ function trAnswer(a) {
   TRS.n++; if (g.ok) TRS.ok++; if (g.cls === 'mix') TRS.mix++;
   const b = (TRS.by[st.street] ||= [0, 0]); b[0]++; if (g.ok) b[1]++;
   trSave();
+  TR.ask = strat.key ? { key: strat.key, L: strat.actions.slice(), street: st.street, hand: dealOrder(st, TR.me).slice(0, st.street) } : null;
   const best = strat.actions[strat.probs.indexOf(Math.max(...strat.probs))];
   TR.fb = `<div class="fbc"><h3><span class="${g.cls}">${g.word}</span><small>${esc(handCtx(st, TR.me))}</small></h3>${fbRows(strat, a, st)}${srcNote(strat)}</div>`;
   TR.prevLine = `<span class="${g.cls}">${g.word}</span>：${esc(actionLabel(st, a))}（ソルバー ${Math.round(p * 100)}%${g.ok ? '' : `、おすすめは${esc(actionLabel(st, best))}`}）`;
@@ -490,9 +492,9 @@ function trRender() {
   $('trScore2').textContent = TRS.n ? `${TRS.n}問・正解 ${Math.round((TRS.ok / TRS.n) * 100)}%` : 'まだ0問';
   let bot = '';
   if (TR.phase === 'ask') {
-    bot = `${TR.prevLine ? `<div class="fbline">${TR.prevLine}</div>` : ''}<div class="tacts">${actBtns(st, 'data-a')}</div>`;
+    bot = `${TR.prevLine ? `<div class="fbline">${TR.prevLine}${(TR.ask ? '<button class="ghost tr-solve" data-a="solve">ソルバーで見る</button>' : '')}</div>` : ''}<div class="tacts">${actBtns(st, 'data-a')}</div>`;
   } else if (TR.phase === 'end') {
-    bot = `<div class="tfb">${TR.fb || ''}${TR.note ? `<p class="fine">${esc(TR.note)}</p>` : ''}${myResult(st, me)}</div>${TR.asked ? '<button class="primary" data-a="next">次のハンド</button>' : ''}`;
+    bot = `<div class="tfb">${TR.fb || ''}${TR.note ? `<p class="fine">${esc(TR.note)}</p>` : ''}${myResult(st, me)}${(TR.ask ? '<button class="ghost tr-solve" data-a="solve">ソルバーで見る</button>' : '')}</div>${TR.asked ? '<button class="primary" data-a="next">次のハンド</button>' : ''}`;
   } else {
     bot = `<div class="tfb">${TR.fb || `<p class="fine">${st.active[me] ? 'ほかの人の番です' : ''}</p>`}</div>`;
   }
@@ -500,6 +502,7 @@ function trRender() {
 }
 $('trBot').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
+  if (b.dataset.a === 'solve') { if (TR?.ask) trOpenSolve(TR.ask); return; }
   if (b.dataset.a === 'next') trNextHand(); else trAnswer(b.dataset.a);
 });
 
@@ -605,7 +608,8 @@ $('calcBtn').addEventListener('click', async () => {
   }
   if (third && spot.sit === 'bi') f.callers = spot.call;
   const key = keyOf(f);
-  const strat = strategyForKey(t, key, L);
+  const fx = spot.fixed;
+  const strat = strategyForKey(t, fx ? fx.key : key, fx ? fx.L : L);
   const sz = betSize(spot.street);
   const labelOf = (a) => ({ i: `ブリングイン ${fmt(RULES.bringIn)}`, b: third ? `コンプリート ${sz}` : `ベット ${sz}`, r: third && f.bets === 0 ? `コンプリート ${sz}` : `レイズ ${(f.bets + 1) * sz}`, c: f.owe === 'q' ? `コール ${fmt(RULES.bringIn)}` : 'コール', k: 'チェック', f: 'フォールド' }[a]);
   const ctx = `${STREET[spot.street]}・相手${spot.opp >= 3 ? '3人以上' : spot.opp + '人'}・${classLabel(cls)}`;
@@ -617,6 +621,43 @@ $('calcBtn').addEventListener('click', async () => {
   out.innerHTML = html;
   out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
+// ---------------------------------------------------------- トレーナーの場面をソルバーで開く
+// トレーナーで答えた場面の手札と状況を「場面判断」にそのまま入れて計算する。
+// 学習データのキーもそのまま渡すので、トレーナーと同じ答えが出る（フォームを触ると通常の計算に戻る）。
+let solveFrom = false, solvePending = false;
+function trOpenSolve(sv) {
+  const f = sv.key.split('|'), s = +f[0];
+  spot.street = s; spot.hand = sv.hand.slice(0, s);
+  spot.opp = Math.min(+f[2][0], 3);
+  if (s === 3 && f[4] === 'X') { spot.sit = 'open'; spot.live = f[3] === '-' ? '0' : f[3]; }
+  else {
+    spot.after = Math.min(+f[2][1], 2);
+    const [b, o, c] = f[f.length - 1];
+    spot.call = Math.min(+c, 2);
+    if (s === 3) {
+      spot.hi = +f[3][0]; spot.live = f[3][1] === '-' ? '0' : f[3][1]; spot.bi = f[3].endsWith('B');
+      if (b === '0') spot.sit = 'bi'; else { spot.sit = 'bet'; spot.bets = +b; spot.owe = o === 'q' ? 0 : +o; }
+    } else {
+      const t = f[3].slice(0, -1), lv = f[3].slice(-1);
+      spot.sit = 'bet'; spot.threat = t[0]; spot.draw = t.endsWith('d'); spot.live = lv === '-' ? '0' : lv;
+      spot.aggr = f[4][0]; if (spot.aggr !== 'n') spot.pb = Math.min(Math.max(+f[4][1], 1), 2);
+      spot.bets = +b; spot.owe = o === 'q' ? 0 : +o;
+    }
+  }
+  spot.fixed = { key: sv.key, L: sv.L };
+  solveFrom = true; solvePending = true;
+  location.hash = 'spot';
+}
+function trResume() {
+  document.body.classList.add('training');
+  $('trSet').hidden = true; $('trPlay').hidden = false;
+  scrollTo(0, 0); trRender();
+}
+$('backTr').addEventListener('click', () => { location.hash = 'trainer'; });
+const unfix = (e) => { if (e.target.closest('button,img,select,input') && !e.target.closest('#backTr,#calcBtn,#spotOut')) spot.fixed = null; };
+$('view-spot').addEventListener('click', unfix, true);
+$('view-spot').addEventListener('change', unfix, true);
+
 
 // keep the spot form when the page is reloaded by a new version
 const hot = self.claude?.hot;

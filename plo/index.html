@@ -230,6 +230,10 @@ body.playing #viewer>header{display:none}
 body.playing .app{padding-top:8px;padding-bottom:8px}
 body.playing #trv{padding:8px;border-radius:16px}
 [hidden],.land[hidden],.app [hidden]{display:none!important}
+/* トレーナーの場面をソルバーで開く */
+.tbar .trsolve{min-height:36px;padding:0 14px;font-size:14px;flex:none;background:var(--lime);color:#14180a}
+.tbar .trsolve[hidden],.trret[hidden]{display:none}
+.trret{margin:0 0 10px}
 </style>
 <link rel="stylesheet" href="../theme.css?v=20261222j">
 <link rel="stylesheet" href="../wide-nlh.css?v=20261223b">
@@ -257,6 +261,7 @@ body.playing #trv{padding:8px;border-radius:16px}
     <div class="views" id="views" role="group" aria-label="画面"><button data-v="pre" aria-pressed="true">レンジ表</button><button data-v="tr" aria-pressed="false">トレーナー</button></div>
   </header>
 
+  <button class="btn trret" id="trret" hidden>← トレーナーに戻る</button>
   <section class="glass top" id="topsec" aria-label="アクション">
     <div class="seats" id="seats"><span>オープンする席</span></div>
     <div class="abar" id="abar" aria-label="アクションバー"></div>
@@ -300,7 +305,7 @@ body.playing #trv{padding:8px;border-radius:16px}
       <div class="eqbtns"><button class="btn pri" id="trstart">開始する</button><button class="btn" id="trreset">成績をリセット</button></div>
     </div>
     <div id="trplay" class="trplay" hidden>
-      <div class="tbar"><button class="backb" id="trback" aria-label="設定に戻る">←</button><span id="trinfo"></span><span class="tsc" id="trscore2"></span></div>
+      <div class="tbar"><button class="backb" id="trback" aria-label="設定に戻る">←</button><span id="trinfo"></span><span class="tsc" id="trscore2"></span><button class="btn trsolve" id="trsolve" hidden>ソルバーで見る</button></div>
       <div class="tfelt" id="trtable"></div>
       <div class="thand" id="trhand"></div>
       <div class="tbot"><div class="tacts" id="tracts"></div><div id="trfb"></div><button class="btn pri" id="trnext" hidden>次のハンド</button></div>
@@ -734,7 +739,7 @@ async function trDeal() {
     for (let tries = 0; tries < 60; tries++) {
       TR.M = M; TR.st = stk;
       TR.me = TR.seat === 'rand' ? Math.floor(Math.random() * 7) : SEATS.indexOf(TR.seat);
-      TR.log = []; TR.end = ''; TR.done = false; TR.fb = ''; TR.cur = null;
+      TR.log = []; TR.end = ''; TR.done = false; TR.fb = ''; TR.cur = null; TR.ask = null;
       const r = trSim(M.byId[M.root]);
       if (!r.cur) continue; // 自分の番が来なかった（全員フォールドでBBの勝ちなど）
       const d = await loadSpot(r.cur.id, stk);
@@ -793,10 +798,12 @@ function trRender() {
   $('trhand').innerHTML = `<div class="hcards">${cardsSVG(TR.cards)}</div><small>あなた（${SEATS[TR.me]}）· ${esc(ROWS[row].replace('\n', ' '))}・${esc(COLS[col])}${TR.cur && !TR.busy && !TR.done ? ` · ${esc(TR.cur.title)}` : ''}</small>`;
   $('tracts').innerHTML = TR.cur && !TR.done && !TR.busy ? TR.cur.actions.map((a, i) => `<button data-a="${i}" style="background:${COL[a.id]}">${esc(trLabel(a))}</button>`).join('') : '';
   $('trfb').innerHTML = TR.fb;
+  $('trsolve').hidden = !TR.ask || TR.busy;
   $('trnext').hidden = !(TR.done && !TR.busy) && !(TR.fb && !TR.cur && !TR.busy);
 }
 async function trAct(a) {
   const s = TR.cur, d = TR.d, c = TR.cls;
+  TR.ask = { st: TR.st, id: s.id, cls: c };
   const f = freqOf(s, d, c), e = evOf(s, d, c), r = reachOf(d, c);
   const hasEv = e.every((x) => x !== null);
   const best = hasEv ? Math.max(...e) : null, loss = hasEv ? Math.max(0, best - e[a]) : 0;
@@ -823,6 +830,38 @@ $('trnext').addEventListener('click', () => { TR.busy = false; trDeal(); });
 $('trstart').addEventListener('click', trShowPlay);
 $('trback').addEventListener('click', trShowSet);
 $('trreset').addEventListener('click', () => { TR.n = 0; TR.ok = 0; TR.loss = 0; trSave(); trRender(); });
+
+// ---------- トレーナーの場面をソルバーで開く ----------
+$('trsolve').addEventListener('click', () => { if (TR.ask) trOpenSolve(TR.ask); });
+$('trret').addEventListener('click', trResume);
+function trResume() {
+  $('trret').hidden = true;
+  setView('tr');
+  document.body.classList.add('playing'); $('trset').hidden = true; $('trplay').hidden = false; trRender(); scrollTo(0, 0);
+}
+function pathTo(target) {
+  const seen = new Set();
+  const dfs = (id) => {
+    if (id === target) return [{ id, pick: -1 }];
+    if (seen.has(id) || !st.byId[id]) return null; seen.add(id);
+    const nx = st.byId[id].next || [];
+    for (let a = 0; a < nx.length; a++) { if (!nx[a] || !st.byId[nx[a]]) continue; const r = dfs(nx[a]); if (r) return [{ id, pick: a }, ...r]; }
+    return null;
+  };
+  return dfs(st.meta.root) || [{ id: st.meta.root, pick: -1 }];
+}
+async function trOpenSolve(a) {
+  TR.anim++; TR.busy = false;
+  try { await ensureClasses(); await loadStack(a.st); } catch (e) { return; }
+  st.path = pathTo(a.id); st.hl = -1;
+  setView('pre'); await render();
+  $('trret').hidden = false; scrollTo(0, 0);
+  const n = NAMES[a.cls], col = CAT[2 * a.cls + 1];
+  const q = [n[0], n[2], n[4], n[6]].join('') + (col === 0 ? ' DS' : col === 3 ? ' R' : col === 1 || col === 2 ? ' SS' : '');
+  $('q').value = q; search(q);
+  const row = $('ov').querySelector(`.row[data-c="${a.cls}"]`); if (row) { row.scrollIntoView({ block: 'nearest' }); row.click(); }
+}
+$('trstart').addEventListener('click', () => { $('trret').hidden = true; });
 function trShowSet() { TR.anim++; TR.busy = false; document.body.classList.remove('playing'); $('trset').hidden = false; $('trplay').hidden = true; trRender(); scrollTo(0, 0); }
 function trShowPlay() { document.body.classList.add('playing'); $('trset').hidden = true; $('trplay').hidden = false; scrollTo(0, 0); trDeal(); }
 function setView(v) {

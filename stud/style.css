@@ -270,3 +270,9 @@ html,body{overflow-x:clip}
 .land .lead{margin:0;font-size:17px;color:var(--ink)}
 .land .stats{margin-top:0}
 .land .fine{margin:0}
+
+/* トレーナーの場面をソルバーで開く */
+.tr-solve{display:flex;margin:10px auto 0;padding:8px 16px;min-height:38px;font-size:14px}
+.fbline .tr-solve{display:inline-flex;margin:6px 0 0 8px;padding:4px 12px;min-height:30px;font-size:13px;vertical-align:middle}
+.back-tr{margin:0 0 12px}
+.back-tr[hidden]{display:none}

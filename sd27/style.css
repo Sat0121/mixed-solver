@@ -197,3 +197,8 @@ table.sim tr.best td{font-weight:700}
 .land .lead{margin:0;font-size:17px;color:var(--ink)}
 .land .stats{margin-top:0}
 .land .fine{margin:0}
+
+/* 場面判断に来たときの「対戦に戻る」 */
+.back-play{border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:10px 16px;min-height:42px;cursor:pointer;font-weight:600;margin:4px 0 12px;color:inherit}
+.back-play[hidden]{display:none}
+.field[hidden]{display:none!important}

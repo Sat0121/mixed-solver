@@ -88,7 +88,8 @@ function route() {
   scrollTo(0, 0);
   if (view === 'home') renderHome();
   if (view === 'play') startPlay();
-  if (view === 'spot') initSpot();
+  if (view === 'spot') { initSpot(); $('backPlay').hidden = !(play && solveFrom); if (solvePending) { solvePending = false; $('calcBtn').click(); setTimeout(() => $('spotOut').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); } }
+  if (view !== 'spot') solveFrom = false;
 }
 addEventListener('hashchange', route);
 $('back').addEventListener('click', () => { location.hash = ''; });
@@ -170,6 +171,7 @@ function myAct(a, discard) {
     if (!same) extra = `<div class="fine">ソルバーが捨てるのは <span class="mini">${sol.map((c) => cardImg(c)).join('')}</span></div>`;
   }
   play.undo.push({ st, marked: new Set(play.marked), logText: play.logText, lastReco: play.lastReco, good: p >= 0.25 });
+  play.lastSpot = { key: strat.key, hand: st.hands[play.me].slice() };
   play.lastReco = { html: `${stateReco(st, strat, key, 'さっきの判断：' + spotCtx(st, play.me))}${verdict(p)}${extra}${strat.missing ? '<div class="fine">学習データが少ない形なので、手書きのAIの答えです</div>' : strat.near ? '<div class="fine">学習中に少なかった形なので、近い場面の答えです</div>' : ''}` };
   play.recoHidden = false;
   const s = stats(); s.dec++; if (p >= 0.25) s.good++; store.set('stats', s);
@@ -307,10 +309,11 @@ function renderPlay() {
   } else act = legal(st).map((a) => `<button data-act="${a}" class="${'hpra'.includes(a) ? 'main' : ''}">${esc(actionLabel(st, a))}</button>`).join('');
   $('actions').innerHTML = act;
   let reco = '';
-  if (!st.done && st.toAct === me && showReco) reco = stateReco(st, tableStrategy(table, st), null, spotCtx(st, me));
-  else if (play.lastReco) reco = play.lastReco.html;
+  play.solveSpot = null;
+  if (!st.done && st.toAct === me && showReco) { const ls = tableStrategy(table, st); reco = stateReco(st, ls, null, spotCtx(st, me)); play.solveSpot = { key: ls.key, hand: st.hands[me].slice() }; }
+  else if (play.lastReco) { reco = play.lastReco.html; play.solveSpot = play.lastSpot || null; }
   const canUndo = play.undo.length > 0;
-  const tools = `<div class="reco-tools">${canUndo ? '<button data-ui="undo">この判断をやり直す</button>' : ''}<button data-ui="close">閉じる</button></div>`;
+  const tools = `<div class="reco-tools">${play.solveSpot ? '<button data-ui="solve">この場面をソルバーで開く</button>' : ''}${canUndo ? '<button data-ui="undo">この判断をやり直す</button>' : ''}<button data-ui="close">閉じる</button></div>`;
   $('reco').hidden = !reco || play.recoHidden;
   $('reco').innerHTML = reco ? reco + tools : '';
   $('recoOpen').hidden = !reco || !play.recoHidden;
@@ -319,6 +322,7 @@ function renderPlay() {
 $('reco').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-ui]'); if (!b) return;
   if (b.dataset.ui === 'undo') undoLast();
+  if (b.dataset.ui === 'solve' && play.solveSpot) openSolve(play.solveSpot);
   if (b.dataset.ui === 'close') { play.recoHidden = true; renderPlay(); }
 });
 $('recoOpen').addEventListener('click', () => { play.recoHidden = false; renderPlay(); });
@@ -410,7 +414,7 @@ function spotKeyAndActions() {
   const spr = spot.pot === 'A' ? '0' : spot.spr;
   const cl = spot.hist === '-' ? 0 : spot.call;
   let L;
-  if (spot.pot === 'A') L = ['k'];
+  if (spot.pot === 'A' && spot.hist === '-') L = ['k'];
   else if (spot.hist === '-') L = spr === '0' ? ['k', 'a'] : ['k', 'h', 'p', 'a'];
   else if (spot.hist.endsWith('a')) L = ['f', 'c'];
   else L = spr === '0' ? ['f', 'c', 'a'] : ['f', 'c', 'r', 'a'];
@@ -448,6 +452,20 @@ function renderSim(r) {
   </tbody></table>
   <p class="fine">ベットなしで1回引いたときの数字（各600回）。取り分はポットのうち平均でもらえる割合。相手は「残すと一番得な枚数」を引くモデル。ロー成立は8以下、ハイ成立は9のペア以上ができる確率。</p>`;
 }
+
+// ---------------------------------------------------------- 対戦の場面を場面判断で開く
+const unDk = (c) => (c === '-' ? -1 : +c);
+let solvePending = false, solveFrom = false;
+function openSolve(sv) {
+  const k = sv.key.split('|'), f = k[0][0];
+  spot.hand = sv.hand.slice();
+  if (f === 'p') { spot.sit = 0; spot.pos = Math.max(0, NAMES.indexOf(k[2])); spot.opp = +k[3][0]; spot.after = +k[3][1]; spot.raises = +k[4][0]; spot.call = +k[4][1]; spot.mine = k[4][2] || '-'; }
+  else if (f === 'd') { spot.sit = 1; spot.opp = +k[2][0]; spot.after = +k[2][1]; spot.thisD = unDk(k[3]); spot.aggr = k[4][0] === 'm' ? 'm' : 'o'; spot.pot = k[4][1]; }
+  else { spot.sit = 2; spot.opp = +k[2][0]; spot.after = +k[2][1]; spot.oppDraw = unDk(k[3][0]); spot.myDraw = unDk(k[3][1]); spot.aggr = k[4][0] === 'm' ? 'm' : 'o'; spot.pot = k[4][1]; spot.spr = k[4][2] || '2'; const m = k[5].match(/^(.*?)(\d)m?$/); if (m) { spot.hist = m[1] || '-'; spot.call = +m[2]; } }
+  solvePending = true; solveFrom = true;
+  location.hash = 'spot';
+}
+$('backPlay').addEventListener('click', () => { location.hash = 'play'; });
 
 const hot = self.claude?.hot;
 hot?.snapshot?.(() => ({ spot: { ...spot } }));

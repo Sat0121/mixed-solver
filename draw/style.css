@@ -194,3 +194,8 @@ table.sim tr.best td{font-weight:700}
 .home-seg .seg button{min-height:56px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font:700 20px "Space Grotesk","Noto Sans JP",sans-serif;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .home-seg .seg button.on{background:var(--lime);color:var(--lime-ink);border-color:transparent}
 #back{display:none!important}
+
+/* 場面判断に来たときの「対戦に戻る」 */
+.back-play{border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:10px 16px;min-height:42px;cursor:pointer;font-weight:600;margin:4px 0 12px;color:inherit}
+.back-play[hidden]{display:none}
+.field[hidden]{display:none!important}

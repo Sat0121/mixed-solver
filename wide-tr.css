@@ -38,8 +38,9 @@
   #trPlay .tfelt .felt7,.playfull .tfelt .felt7{--far:1.75}
   #trPlay .trhand.stud,.playfull .trhand.stud{--cw:clamp(50px,calc(5.4dvh + 12px),72px)}
   #trPlay .tbot>.tfb:not(:has(.fbc)),.playfull .tbot>.tfb:not(:has(.fbc)){grid-area:acts;align-self:center;text-align:center}
-  #trPlay::after,.playfull::after{grid-area:side;align-self:start}
-  #trPlay:not(:has(.tfb .fbc))::after,.playfull:not(:has(.tfb .fbc)):not(:has(.fbline))::after{content:"行動を選ぶと、ここにソルバーの答えが出ます"}
+  #trPlay::after,.playfull::after{grid-area:side;align-self:start;pointer-events:none}
+  #trPlay .tbot>.fbline,.playfull .tbot>.fbline,#trPlay .tbot>.tfb,.playfull .tbot>.tfb{position:relative;z-index:1}
+  #trPlay:not(:has(.tfb .fbc)):not(:has(.fbline))::after,.playfull:not(:has(.tfb .fbc)):not(:has(.fbline))::after{content:"行動を選ぶと、ここにソルバーの答えが出ます"}
 
   /* ---- ドロー系（2-7 / Badugi・NL 2-7 SD・A-5 TD・Archie・6 Card Archie）の対戦 ---- */
   main:has(#view-play:not([hidden]) .felt7){max-width:1560px;padding-left:24px;padding-right:24px}

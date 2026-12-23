@@ -80,12 +80,13 @@ function route() {
   document.body.classList.toggle('at-home', view === 'home');
   $('title').textContent = { play: '対戦形式（7人卓）', spot: '場面判断（7人卓）', train: 'トレーナー（7人卓）' }[view] || 'Stud Hi-Lo ソルバー';
   scrollTo(0, 0);
-  if (view !== 'train') trStop();
+  if (view !== 'spot' && view !== 'train') solveFrom = false;
+  if (view !== 'train' && !(view === 'spot' && solveFrom)) trStop();
   document.body.classList.toggle('fullplay', view === 'play');
   if (view === 'home') renderHome();
   if (view === 'play') startPlay();
-  if (view === 'spot') initSpot();
-  if (view === 'train') trOpen();
+  if (view === 'spot') { $('backTr').hidden = !solveFrom; if (!solveFrom) spot.fixed = null; initSpot(); if (solvePending) { solvePending = false; $('calcBtn').click(); setTimeout(() => $('spotOut').scrollIntoView({ behavior: 'smooth', block: 'start' }), 400); } }
+  if (view === 'train') { if (solveFrom && tr.st) { solveFrom = false; trResume(); } else trOpen(); }
 }
 addEventListener('hashchange', route);
 $('back').addEventListener('click', () => { location.hash = ''; });
@@ -440,7 +441,7 @@ function trDeal() {
   const seed = trFindSeed();
   tr.deal = makeRng(seed); tr.ai = makeRng(seed ^ 0x9e3779b9);
   tr.st = newHand(tr.deal, N);
-  tr.prevActive = null; tr.newStreet = 3; tr.phase = 'wait'; tr.fb = ''; tr.prevLine = ''; tr.note = '';
+  tr.prevActive = null; tr.newStreet = 3; tr.phase = 'wait'; tr.fb = ''; tr.prevLine = ''; tr.note = ''; tr.ask = null;
   tr.logText = `${seatName(tr.st.bringIn)}がブリングイン`;
   trRender();
   tr.timer = setTimeout(trStep, 500);
@@ -496,6 +497,7 @@ function trAnswer(a) {
   b.q++; if (grade === 'ok') b.ok++;
   store.set('trStats', s);
   const head = { ok: '正解', mix: 'たまに混ぜる手', ng: '不正解' }[grade];
+  tr.ask = strat.key ? { key: strat.key, L: strat.actions.slice(), street: st.street, hand: st.D.cards[0].slice(0, st.street) } : null;
   const best = strat.actions[strat.probs.indexOf(Math.max(...strat.probs))];
   tr.fb = `<div class="fbc"><h3><span class="${grade}">${head}</span><small>${esc(STREET(st.street).replace('ストリート', ''))}・${esc(classText(st.D.cards[0].slice(0, st.street)))}</small></h3>${fbRows(strat, a, st)}${srcNote(strat)}</div>`;
   tr.prevLine = `<span class="${grade}">${head}</span>：${esc(actionLabel(st, a))}（ソルバー ${Math.round(p * 100)}%${grade === 'ok' ? '' : `、おすすめは${esc(actionLabel(st, best))}`}）`;
@@ -525,10 +527,10 @@ function trRender() {
   $('trScore').textContent = trScoreText();
   let bot = '';
   if (tr.phase === 'ask') {
-    bot = `${tr.prevLine ? `<div class="fbline">${tr.prevLine}</div>` : ''}<div class="tacts">${legal(st).map((a) => `<button data-a="${a}" style="background:${BTN_COL[a]};color:${BTN_INK[a]}">${esc(actionLabel(st, a))}</button>`).join('')}</div>`;
+    bot = `${tr.prevLine ? `<div class="fbline">${tr.prevLine}${(tr.ask ? '<button class="ghost tr-solve" data-a="solve">ソルバーで見る</button>' : '')}</div>` : ''}<div class="tacts">${legal(st).map((a) => `<button data-a="${a}" style="background:${BTN_COL[a]};color:${BTN_INK[a]}">${esc(actionLabel(st, a))}</button>`).join('')}</div>`;
   } else if (tr.phase === 'done') {
     const myRes = st.result.showdown && st.active[0] ? `<div class="result-line"><span class="${st.result.hiW.includes(0) ? 'win' : ''}">${esc(describeHi(st.D.cards[0]))}</span><span class="${st.result.loW.includes(0) ? 'win' : ''}">${esc(describeLo(st.D.cards[0]))}</span></div>` : '';
-    bot = `<div class="tfb">${tr.fb || ''}${tr.note ? `<p class="fine">${esc(tr.note)}</p>` : ''}${myRes}</div><button class="primary" data-a="next">次のハンド</button>`;
+    bot = `<div class="tfb">${tr.fb || ''}${tr.note ? `<p class="fine">${esc(tr.note)}</p>` : ''}${myRes}${(tr.ask ? '<button class="ghost tr-solve" data-a="solve">ソルバーで見る</button>' : '')}</div><button class="primary" data-a="next">次のハンド</button>`;
   } else {
     bot = `<div class="tfb">${tr.fb || `<p class="fine">${esc(st.active[0] ? 'ほかの人の番です' : '')}</p>`}</div>`;
   }
@@ -536,6 +538,7 @@ function trRender() {
 }
 $('trBot').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
+  if (b.dataset.a === 'solve') { if (tr.ask) trOpenSolve(tr.ask); return; }
   if (b.dataset.a === 'next') trDeal(); else trAnswer(b.dataset.a);
 });
 
@@ -631,7 +634,8 @@ $('calcBtn').addEventListener('click', async () => {
   if (spot.hand.length !== n) { out.innerHTML = `<p>${STREET(spot.street)}は自分のカードを${n}枚選んでください。</p>`; return; }
   const t = await loadTable();
   const code = `${lowClass(spot.hand)}${highClass(spot.hand)}${hasDraw(spot.hand) && highClass(spot.hand) < 6 ? '+' : ''}`;
-  const { key, ckey, L } = spotKeys(code);
+  let { key, ckey, L } = spotKeys(code);
+  if (spot.fixed) { key = spot.fixed.key; L = spot.fixed.L; const k = key.split('|'); ckey = `${k[0]}|${k[1]}|${Math.min(+k[2][0], 2)}|${k[5] === 'B' ? 'B' : Math.min(+k[5][0], 2) + k[5][1]}`; }
   const strat = strategyFor(t, key, ckey, L);
   const ctx = `${STREET(spot.street)}・相手${spot.opp >= 3 ? '3人以上' : spot.opp + '人'}・${classText(spot.hand)}`;
   let html = strat
@@ -644,6 +648,31 @@ $('calcBtn').addEventListener('click', async () => {
   worker.onmessage = (ev) => renderSim(ev.data);
   worker.postMessage({ hand: spot.hand, nOpp: Math.min(spot.opp, 3), sims: 4000, seed: Date.now() >>> 0 });
 });
+// ---------------------------------------------------------- トレーナーの場面をソルバーで開く
+// トレーナーで答えた場面の手札と状況を「場面判断」にそのまま入れて計算する。
+// 学習データのキーもそのまま渡すので、トレーナーと同じ答えが出る（フォームを触ると通常の計算に戻る）。
+let solveFrom = false, solvePending = false;
+function trOpenSolve(sv) {
+  const f = sv.key.split('|'), s = +f[0], t = f[5];
+  spot.street = s; spot.hand = sv.hand.slice(0, s);
+  spot.opp = Math.min(+f[2][0], 3); spot.ht = +f[2][1]; spot.lt = +f[2][2]; spot.after = Math.min(+f[3], 2); spot.aggr = f[4];
+  if (t === 'B') spot.sit = 'bi';
+  else if (t[1] === 'i') { spot.sit = 'bo'; spot.bets = 0; spot.owe = 'i'; spot.call = +t[2]; }
+  else { spot.sit = 'cx'; spot.bets = +t[0]; spot.owe = +t[1]; spot.call = +t[2]; }
+  spot.fixed = { key: sv.key, L: sv.L };
+  solveFrom = true; solvePending = true;
+  location.hash = 'spot';
+}
+function trResume() {
+  $('trSet').hidden = true; $('trPlay').hidden = false;
+  document.body.classList.add('training');
+  scrollTo(0, 0); trRender();
+}
+$('backTr').addEventListener('click', () => { location.hash = 'train'; });
+const unfix = (e) => { if (e.target.closest('button,img,select,input') && !e.target.closest('#backTr,#calcBtn,#spotOut')) spot.fixed = null; };
+$('view-spot').addEventListener('click', unfix, true);
+$('view-spot').addEventListener('change', unfix, true);
+
 function renderSim(r) {
   const box = $('simBox'); if (!box) return;
   const pc = (x) => `${Math.round(x * 1000) / 10}%`;

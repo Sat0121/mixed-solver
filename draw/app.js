@@ -87,7 +87,8 @@ function route() {
   $('title').textContent = view === 'play' ? '対戦形式（7人卓）' : view === 'spot' ? '場面判断（7人卓）' : '2-7 / Badugi ソルバー';
   if (view === 'home') renderHome();
   if (view === 'play') startPlay();
-  if (view === 'spot') initSpot();
+  if (view === 'spot') { initSpot(); $('backPlay').hidden = !(play && solveFrom); if (solvePending) { solvePending = false; $('calcBtn').click(); setTimeout(() => $('spotOut').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); } }
+  if (view !== 'spot') solveFrom = false;
 }
 addEventListener('hashchange', route);
 $('back').addEventListener('click', () => { location.hash = ''; });
@@ -177,6 +178,7 @@ function myAct(a, discard) {
     if (!same) extra = `<div class="fine">枚数は同じでも、ソルバーが捨てるのは <span class="mini">${sol.map((c) => cardImg(c)).join('')}</span></div>`;
   }
   play.undo.push({ st, marked: new Set(play.marked), logText: play.logText, lastReco: play.lastReco, good: p >= 0.25 });
+  play.lastSpot = { key: strat.key, hand: st.hands[play.me].slice() };
   play.lastReco = { html: `${stateReco(st, strat, key, 'さっきの判断：' + spotCtx(st, play.me))}${verdict(p)}${extra}${strat.missing ? '<div class="fine">この形は学習データが少ないので手書きのAIの答えです</div>' : strat.near ? '<div class="fine">学習中に少なかった形なので、近い場面の答えです</div>' : ''}` };
   play.recoHidden = false;
   const s = statsFor(game); s.dec++; if (p >= 0.25) s.good++; store.set('stats7:' + game, s);
@@ -303,10 +305,11 @@ function renderPlay() {
   } else act = legal(st).map((a) => `<button data-act="${a}" class="${a === 'b' || a === 'r' ? 'main' : ''}">${esc(actionLabel(st, a))}</button>`).join('');
   $('actions').innerHTML = act;
   let reco = '';
-  if (!st.done && st.toAct === me && showReco) reco = stateReco(st, tableStrategy(tables[game], st), null, spotCtx(st, me));
-  else if (play.lastReco) reco = play.lastReco.html;
+  play.solveSpot = null;
+  if (!st.done && st.toAct === me && showReco) { const ls = tableStrategy(tables[game], st); reco = stateReco(st, ls, null, spotCtx(st, me)); play.solveSpot = { key: ls.key, hand: st.hands[me].slice() }; }
+  else if (play.lastReco) { reco = play.lastReco.html; play.solveSpot = play.lastSpot || null; }
   const canUndo = play.undo.length > 0;
-  const tools = `<div class="reco-tools">${canUndo ? '<button data-ui="undo">この判断をやり直す</button>' : ''}<button data-ui="close">閉じる</button></div>`;
+  const tools = `<div class="reco-tools">${play.solveSpot ? '<button data-ui="solve">この場面をソルバーで開く</button>' : ''}${canUndo ? '<button data-ui="undo">この判断をやり直す</button>' : ''}<button data-ui="close">閉じる</button></div>`;
   $('reco').hidden = !reco || play.recoHidden;
   $('reco').innerHTML = reco ? reco + tools : '';
   $('recoOpen').hidden = !reco || !play.recoHidden;
@@ -315,6 +318,7 @@ function renderPlay() {
 $('reco').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-ui]'); if (!b) return;
   if (b.dataset.ui === 'undo') undoLast();
+  if (b.dataset.ui === 'solve' && play.solveSpot) openSolve(play.solveSpot);
   if (b.dataset.ui === 'close') { play.recoHidden = true; renderPlay(); }
 });
 $('recoOpen').addEventListener('click', () => { play.recoHidden = false; renderPlay(); });
@@ -409,7 +413,8 @@ function spotKey(V, sit) {
   const dl = sit.phase === 'draw' ? 4 - sit.street : 3 - sit.street;
   const o = String(Math.min(spot.opp, 3)), af = String(Math.min(spot.after, 2));
   const ag = sit.phase === 'bet' && sit.street === 0 ? 'n' : spot.aggr;
-  const pb = spot.aggr === 'n' ? '0' : String(spot.pb);
+  // 前のベットラウンドがドロー前なら、誰もレイズしていなくてもブラインドの1ベットがある（対戦の infoKey と同じ）
+  const pb = spot.aggr === 'n' ? (sit.street === 1 ? '1' : '0') : String(spot.pb);
   const last = sit.street === 1 && sit.phase === 'draw' ? -1 : sit.phase === 'bet' && sit.street === 0 ? -1 : spot.last;
   if (sit.phase === 'draw') return `d${sit.street}|${V.drawBucket(spot.hand, dl, 2)}|${o}${af}|${dk(spot.thisD)}${dk(last)}|${ag}${pb}`;
   const where = sit.street === 0 ? NAMES[spot.pos] : af;
@@ -455,6 +460,26 @@ function renderSim(r) {
 }
 
 // keep the spot form when the page is reloaded by a new version
+// ---------------------------------------------------------- 対戦の場面を場面判断で開く
+const unDk = (c) => (c === '-' ? -1 : +c);
+let solvePending = false, solveFrom = false;
+function openSolve(sv) {
+  const k = sv.key.split('|'), f = k[0][0];
+  spot.hand = sv.hand.slice();
+  const street = +k[0].slice(1), phase = f === 'd' ? 'draw' : 'bet';
+  const si = SITS.findIndex((x) => x.phase === phase && x.street === street); if (si >= 0) spot.sit = si;
+  if (f === 'd') { spot.opp = +k[2][0]; spot.after = +k[2][1]; spot.thisD = unDk(k[3][0]); spot.last = unDk(k[3][1]); spot.aggr = k[4][0]; spot.pb = +k[4][1] || 0; }
+  else {
+    spot.opp = +k[2][0]; const where = k[2].slice(1);
+    if (street === 0) { const i = NAMES.indexOf(where); if (i >= 0) spot.pos = i; } else spot.after = +where;
+    spot.last = unDk(k[3]); spot.aggr = k[4][0]; if (street) spot.pb = +k[4][1] || 0;
+    spot.bets = +k[5][0]; spot.owe = +k[5][1]; spot.call = +k[5][2];
+  }
+  solvePending = true; solveFrom = true;
+  location.hash = 'spot';
+}
+$('backPlay').addEventListener('click', () => { location.hash = 'play'; });
+
 const hot = self.claude?.hot;
 hot?.snapshot?.(() => ({ spot: { ...spot } }));
 const boot = (d) => { if (d?.spot) Object.assign(spot, d.spot); renderGameSeg(); route(); };

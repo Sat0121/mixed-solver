@@ -330,7 +330,7 @@ export function strategyForKey(table, key, L, drawOptions) {
   }
   if (!rows) return null;
   let probs = L.map(() => 0);
-  for (const row of rows) L.forEach((a, i) => { probs[i] += (typeof a === 'number' ? row[drawOptions.indexOf(a)] : row[i]) || 0; });
+  for (const row of rows) L.forEach((a, i) => { probs[i] += (drawOptions && drawOptions.includes(a) ? row[drawOptions.indexOf(a)] : row[i]) || 0; });
   const sum = probs.reduce((a, b) => a + b, 0);
   probs = sum > 0 ? probs.map((x) => x / sum) : probs.map(() => 1 / L.length);
   return { actions: L, probs, key, near };
