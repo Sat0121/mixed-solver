@@ -53,7 +53,8 @@ h1{font:700 clamp(30px,6vw,44px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;
 .land h1{font-size:clamp(40px,10vw,64px)}
 .lead{font-size:17px;margin:0}
 .lnote{font-size:13px;color:var(--mut);margin:0}
-.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.modes.mdl{margin:0 0 10px}
 .sgrid button{border-radius:16px;min-height:56px;background:var(--glass);box-shadow:var(--sh);font:700 22px "Space Grotesk",sans-serif;cursor:pointer;border:1px solid var(--edge)}
 .sgrid button small{font-size:13px;font-weight:500;color:var(--mut);margin-left:2px}
 .sgrid button[aria-pressed=true]{background:var(--lime);color:#14180a}
@@ -252,6 +253,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--limeink);outli
 .tbot #tracts{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
 .tbot #tracts:empty,.tbot #trfb:empty{display:none}
 .tbot #tracts button{flex:1 1 0;max-height:68px;min-height:44px}
+.tbot #tracts.many{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(38px,56px);align-content:end}
+.tbot #tracts.many button{max-height:none;min-height:38px}
 .tbot #trfb{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .tbot #trfb .fbc{flex:1 1 auto;min-height:0;overflow:auto;align-content:start}
 /* 2回目の判断中は前の答えを1行だけ上に残す（枠の高さは変えない） */
@@ -371,7 +374,8 @@ body.playing #trv{padding:8px;border-radius:16px}
 <div class="app">
   <section id="landing" class="land">
     <h1>Super Hold'em レンジ表</h1>
-    <p class="lead">ハンドが3枚で、ボードと合わせて好きな枚数（0〜3枚）を使えるホールデムです。トーナメント向け・6maxのプリフロップをソルバーで解いた結果を、上位2枚の13×13で見られます。全員同じスタック、BBアンティ1bb、オープンは3bb。スタックを選ぶと、UTGの番から始まります。</p>
+    <p class="lead">ハンドが3枚で、ボードと合わせて好きな枚数（0〜3枚）を使えるホールデムです。トーナメント向け・6maxのプリフロップをソルバーで解いた結果を、上位2枚の13×13で見られます。全員同じスタック、BBアンティ1bb、オープンは2bb。リンプを使う「リンプあり」と、使わない「リンプなし」の2つのモデルから選べます。スタックを選ぶと、UTGの番から始まります。</p>
+    <div class="modes mdl" id="lmodel" role="group" aria-label="モデル"></div>
     <div class="sgrid" id="lstacks" role="group" aria-label="スタック（BB）"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="leq">勝率計算機を開く</button><button class="btn" id="ltr">トレーナーで練習する</button></div>
     <p class="lnote">あとから右上の設定でいつでも変えられます。左上の ← でこの画面に戻れます。マスをタップすると、3枚目のカードとスートの型ごとの小さな表がグリッドの上に出ます。上の「フロップ」に切り替えると、代表的なフロップの戦略も見られます。</p>
@@ -422,6 +426,7 @@ body.playing #trv{padding:8px;border-radius:16px}
   <section class="glass eqv" id="trv" hidden aria-label="トレーナー">
     <div id="trset" class="trset">
       <div class="eqh"><h2>プリフロップ・トレーナー</h2><p class="note">ほかの席はソルバーの頻度どおりに動きます。あなたの番が来たら行動を選ぶと、ソルバーと比べて採点します。出題するのは、ソルバーがその場面でフォールド以外を選ぶ手と、フォールドとの差が小さい境目の手だけです。</p></div>
+      <div class="tset"><span class="slab">モデル</span><div class="tchips" id="trmodel"></div></div>
       <div class="tset"><span class="slab">スタック</span><div class="tchips" id="trstack"></div></div>
       <div class="tset"><span class="slab">あなたの席</span><div class="tchips" id="trseat"></div></div>
       <div class="tscore" id="trscore"></div>
@@ -452,6 +457,8 @@ body.playing #trv{padding:8px;border-radius:16px}
 <dialog id="settings" aria-label="設定">
   <form method="dialog" class="sheet">
     <h2>設定</h2>
+    <p class="slab">モデル</p>
+    <div class="modes mdl" id="dmodel" role="group" aria-label="モデル"></div>
     <p class="slab">スタック（BB）</p>
     <div class="sgrid" id="dstacks" role="group" aria-label="スタック（BB）"></div>
     <p class="slab">グリッドの表示</p>
@@ -489,7 +496,11 @@ function cardSVG(rs) {
     + `<path class="${k}" transform="translate(${g.s}) scale(0.5)" d="${sp}" stroke-width="6" stroke-linejoin="round"/></svg>`;
 }
 const cardsSVG = (b) => (b.match(/../g) || []).map(cardSVG).join('');
-const STACKS = [30, 15, 10, 8, 5, 3];
+const STACKS = [40, 30, 15, 10, 8, 5, 3];
+// モデル: リンプあり（limp）／リンプなし（nolimp）。レンジ表とトレーナーで別々に選べる
+let MODEL = (() => { try { return localStorage.getItem('shs-model') === 'nolimp' ? 'nolimp' : 'limp'; } catch (e) { return 'limp'; } })();
+const rangeUrl = (st, m) => (m === 'nolimp' ? `nolimp/ranges-${st}.json` : `ranges-${st}.json`);
+const modelBtns = (cur) => [['limp', 'リンプあり'], ['nolimp', 'リンプなし']].map(([k, l]) => `<button type="button" data-model="${k}" aria-pressed="${k === cur}">${l}</button>`).join('');
 const PROVISIONAL = 'これは試作です。フロップ以降の値はまだ仮の近似で、学習も1回目の結果です。ポストフロップを解いた結果で置き換えて学習し直すと、数字は変わります。';
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -553,7 +564,13 @@ function suitDesc(k) {
   return { s: '3枚とも同じスート', 12: '1枚目と2枚目が同じスート', 13: '1枚目と3枚目が同じスート', 23: '2枚目と3枚目が同じスート', r: '3枚とも別のスート' }[suf] || '';
 }
 
-const colorOf = (a) => COL[a.id] || '#e08a2c';
+const RAISE_COL = { 2: '#f2bd55', 2.5: '#efa04c', 3: '#e98446', 3.5: '#e2604b', 4: '#cc4838' };
+const colorOf = (a) => {
+  if (a.id === 'raise' && a.size in RAISE_COL) return RAISE_COL[a.size];
+  if (a.id === '3bet') return /大/.test(a.label || '') ? '#a92f58' : COL['3bet'];
+  if (a.id === 'limp') return '#3fa9a0';
+  return COL[a.id] || '#e08a2c';
+};
 const fmtN = (x) => (Math.round(x * 10) / 10).toString();
 const sgn = (x) => (x >= 0 ? '+' : '') + fmtN(x);
 const pct = (x) => (x * 100 >= 10 ? Math.round(x * 100) : Math.round(x * 1000) / 10) + '%';
@@ -576,6 +593,7 @@ function reachC(s, i) {
 function freqC(s, i) {
   const f = s.actions.map(() => 0); const p = posOf(s, i);
   if (p < 0) { f[0] = 1; return f; }
+  if (s.q) { const na = f.length; for (let a = 0; a < na; a++) f[a] = (s.q.charCodeAt(p * na + a) - 97) / 10; return f; }
   const x = s.s.charCodeAt(2 * p) - 97, y = s.s.charCodeAt(2 * p + 1) - 97;
   if (x < 0 || x >= f.length) { f[0] = 1; return f; }
   f[x] += 0.5; f[y] += 0.5; return f;
@@ -616,7 +634,7 @@ function totals(s) {
 
 // ---------- データ ----------
 function load(st, url) {
-  url = url || `ranges-${st}.json`;
+  url = url || rangeUrl(st, MODEL);
   if (cache[url]) return Promise.resolve(cache[url]);
   $('grid').innerHTML = '<div class="loading">読み込み中…</div>';
   return fetch(url).then((r) => {
@@ -921,19 +939,19 @@ function render() {
     $('srcnote').textContent = `ボード ${m.board}、フロップ開始時のポット ${m.pot}bb・残りスタック ${m.stack}bb。レンジは今のプリフロップの結果（BTNの3bbオープンとBBのコール）。3枚ハンドはコンボ数がNLHの約17倍あるので、ベットはフロップ ${(m.bets || []).join('/')}%、ターン ${(m.turnBets || []).join('/')}%、リバー ${(m.riverBets || []).join('/')}%（それぞれ＋オールイン）で、レイズはオールインのみの木で解いています（${m.iterations}回、誤差はポットの約${m.exploitability}%）。戦略は各ハンドで1つの行動か2つを50%ずつに簡略化しています。EVはフロップ開始時からのチップ増減（bb）。ターン以降の表示はまだありません。`;
     $('stitle').textContent = spot.title || spot.id;
     $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
-    $('stackchip').textContent = `${stack}BB`;
+    $('stackchip').textContent = `${stack}BB${MODEL === 'nolimp' ? '・リンプなし' : ''}`;
     abar(); topsBar(); grid(); summary(); detail();
     return;
   }
-  $('fmt').innerHTML = `6max · トーナメント · BBアンティ${esc(m.ante)}bb · オープン${esc(m.open)}bb · <b>ソルバー（chipEV）</b>`;
+  $('fmt').innerHTML = `6max · トーナメント · BBアンティ${esc(m.ante)}bb · ${m.opens ? (m.limp === false ? (m.opens.length ? `オープン ${esc(m.opens.join('/'))}bb・リンプなし` : 'オールインのみ・リンプなし') : (m.opens.length ? `オープン ${esc(m.opens.join('/'))}bb・リンプあり` : 'リンプかオールイン')) : `オープン${esc(m.open)}bb`} · <b>ソルバー（chipEV）</b>`;
   const last = (m.deltas || []).slice(-1)[0];
   const solved = /postflop-solved/.test(m.model || '');
   $('prov').hidden = solved;
   $('prov').textContent = PROVISIONAL;
-  $('srcnote').textContent = `${stack}BB・全員同スタック。約${Math.round(m.iterations / 1e6)}00万ハンドの自己対戦（MCCFR）で学習${last ? `し、最後の世代での戦略の変化は平均 ${(last * 100).toFixed(1)}%` : ''}。ハンドは3枚をスートの型でまとめた1755種類で解いています。フラットの後ろの席はフォールドかオールインのみ（ポストフロップは必ず2人）。戦略は簡略化していて、各ハンドは1つの行動か、2つの行動を50%ずつのどちらかです。${solved ? 'フロップ以降の値は「勝率×実現率」で、実現率は15BBの代表フロップ5つ（K72r・A94r・T96ss・853r・QQ4）をポストフロップソルバーで解いた結果（手ごとの実現率）から作った表です。ほかのスタックはSPRで補間しています。' : 'フロップ以降の値は近似で計算しています。'}EVはハンド開始時からのチップ増減（bb）。`;
+  $('srcnote').textContent = `${stack}BB・全員同スタック。約${Math.round(m.iterations / 1e6)}00万ハンドの自己対戦（MCCFR）で学習${last ? `し、最後の世代での戦略の変化は平均 ${(last * 100).toFixed(1)}%` : ''}。ハンドは3枚をスートの型でまとめた1755種類で解いています。${m.opens ? `最初に入る人は、${m.limp === false ? '' : 'リンプ（SBはコンプリート）、'}${m.opens.length ? `オープン ${m.opens.join('/')}bb、` : ''}オールインから選べます。${m.limp === false ? 'リンプはなしのモデルです。' : `リンプのあとの席はフォールド、レイズ ${(m.iso || []).join('/')}bb、オールインのどれかで、オーバーリンプはなし（BBはチェックも可）。`}3ベットはオープンの${(m.threebet || []).join('倍・')}倍とオールイン。` : ''}フラットやリンプの後ろの席はフォールドかオールインのみ（ポストフロップは必ず2人）。${/round10/.test(m.model || '') ? '頻度は10%単位に丸めています。' : '戦略は簡略化していて、各ハンドは1つの行動か、2つの行動を50%ずつのどちらかです。'}${solved ? 'フロップ以降の値は「勝率×実現率」で、実現率は15BBの代表フロップ5つ（K72r・A94r・T96ss・853r・QQ4）をポストフロップソルバーで解いた結果（手ごとの実現率）から作った表です。ほかのスタックはSPRで補間しています。' : 'フロップ以降の値は近似で計算しています。'}EVはハンド開始時からのチップ増減（bb）。`;
   $('stitle').textContent = spot.title || spot.id;
   $('spot-pot').textContent = spot.pot ? `ポット ${spot.pot}bb` : '';
-  $('stackchip').textContent = `${stack}BB`;
+  $('stackchip').textContent = `${stack}BB${MODEL === 'nolimp' ? '・リンプなし' : ''}`;
   abar(); topsBar(); grid(); summary(); detail();
 }
 function go(id, push = true) {
@@ -1138,6 +1156,7 @@ function trResume() {
 function trOpenSolve(a) {
   top = null; try { store.set('shs-top', ''); } catch (e) {}
   TR.anim++; TR.busy = false;
+  if (a.model && a.model !== MODEL) setModel(a.model); // トレーナーと同じモデル（リンプあり／なし）で開く
   setStack(a.st, a.id).then(() => {
     document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === 'pre')));
     $('trret').hidden = false; scrollTo(0, 0);
@@ -1165,9 +1184,9 @@ function openEq() {
 
 // ---------- トレーナー（プリフロップ、対戦形式） ----------
 const SEATS = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
-const TR = { anim: 0, busy: false, acting: -1, fresh: -1, stack: 'rand', seat: 'rand', D: null, st: 30, me: null, cls: null, cards: null, cur: null, log: [], done: false, fb: '', n: 0, ok: 0, loss: 0, tries: 0 };
-try { const sv = JSON.parse(store.get('shs-trainer') || 'null'); if (sv) { TR.n = sv.n | 0; TR.ok = sv.ok | 0; TR.loss = +sv.loss || 0; TR.stack = sv.stack || 'rand'; TR.seat = sv.seat || 'rand'; } } catch (e) {}
-const trSave = () => store.set('shs-trainer', JSON.stringify({ n: TR.n, ok: TR.ok, loss: TR.loss, stack: TR.stack, seat: TR.seat }));
+const TR = { model: 'limp', anim: 0, busy: false, acting: -1, fresh: -1, stack: 'rand', seat: 'rand', D: null, st: 30, me: null, cls: null, cards: null, cur: null, log: [], done: false, fb: '', n: 0, ok: 0, loss: 0, tries: 0 };
+try { const sv = JSON.parse(store.get('shs-trainer') || 'null'); if (sv) { TR.n = sv.n | 0; TR.ok = sv.ok | 0; TR.loss = +sv.loss || 0; TR.stack = sv.stack || 'rand'; TR.seat = sv.seat || 'rand'; TR.model = sv.model === 'nolimp' ? 'nolimp' : 'limp'; } } catch (e) {}
+const trSave = () => store.set('shs-trainer', JSON.stringify({ n: TR.n, ok: TR.ok, loss: TR.loss, stack: TR.stack, seat: TR.seat, model: TR.model }));
 const pickW = (ws) => { let t = ws.reduce((a, b) => a + b, 0), x = Math.random() * t; for (let i = 0; i < ws.length; i++) { x -= ws[i]; if (x <= 0) return i; } return ws.length - 1; };
 const actorOf = (s) => SEATS.indexOf(s.hero);
 // 出題する手: フォールド以外を選ぶ手と、フォールドとのEV差が小さい境目の手
@@ -1223,7 +1242,7 @@ function trPlay(q, then) {
 }
 function trDeal() {
   const st = TR.stack === 'rand' ? STACKS[Math.floor(Math.random() * STACKS.length)] : TR.stack;
-  return ensureClasses().then(() => load(st)).then((d) => {
+  return ensureClasses().then(() => load(st, rangeUrl(st, TR.model))).then((d) => {
     if (!d._by) { d._by = {}; for (const x of d.spots) d._by[x.id] = x; }
     for (let tries = 0; tries < 60; tries++) {
       TR.D = { BY: d._by, root: d.root, meta: d.meta }; TR.st = st;
@@ -1243,6 +1262,7 @@ function trDeal() {
   });
 }
 function trRender() {
+  $('trmodel').innerHTML = [['limp', 'リンプあり'], ['nolimp', 'リンプなし']].map(([k, l]) => `<button data-v="${k}" aria-pressed="${TR.model === k}">${l}</button>`).join('');
   $('trstack').innerHTML = ['rand', ...STACKS].map((x) => `<button data-v="${x}" aria-pressed="${String(TR.stack) === String(x)}">${x === 'rand' ? 'ランダム' : x + 'BB'}</button>`).join('');
   $('trseat').innerHTML = ['rand', ...SEATS].map((x) => `<button data-v="${x}" aria-pressed="${TR.seat === x}">${x === 'rand' ? 'ランダム' : x}</button>`).join('');
   $('trscore').innerHTML = `<span>成績 <b>${TR.ok}/${TR.n}</b></span><span>正解率 <b>${TR.n ? Math.round((TR.ok / TR.n) * 100) : 0}%</b></span><span>EVの損 <b>${fmtN(TR.loss)}bb</b></span>`;
@@ -1257,7 +1277,7 @@ function trRender() {
     last[x.seat] = x.a;
     const i = x.seat, id = x.a.id;
     if (id === 'fold') folded.add(i);
-    else if (id === 'call') bet[i] = Math.min(Math.max(...bet), cap[i]);
+    else if (id === 'call' || id === 'limp') bet[i] = Math.min(Math.max(...bet), cap[i]);
     else if (x.a.size) bet[i] = Math.min(x.a.size, cap[i]);
   });
   const pot = bet.reduce((a, b) => a + b, 0) + Math.min(1, TR.st);
@@ -1282,6 +1302,7 @@ function trRender() {
   felt += `<div class="fc"><small>${TR.st}BB · プリフロップ</small><span class="fp">${fmtN(pot)}bb</span><span class="toast">${TR.end && !TR.busy ? esc(TR.end) : lastLog ? `<b>${SEATS[lastLog.seat]} ${esc(trLabel(lastLog.a))}</b>` : 'アンティ1bb'}</span></div>`;
   $('trtable').innerHTML = `<div class="felt6">${felt}</div>`;
   $('trhand').innerHTML = `<div class="hcards">${cardsSVG(TR.cards)}</div><small>あなた（${SEATS[TR.me]}）· ${esc(TR.cls.name)}${TR.cur && !TR.busy && !TR.done ? ` · ${esc(TR.cur.title)}` : ''}</small>`;
+  $('tracts').classList.toggle('many', !!(TR.cur && TR.cur.actions.length > 4));
   $('tracts').innerHTML = TR.cur && !TR.done && !TR.busy ? TR.cur.actions.map((a, i) => `<button data-a="${i}" style="background:${colorOf(a)}">${esc(trLabel(a))}</button>`).join('') : '';
   $('trfb').innerHTML = TR.fb;
   $('trsolve').hidden = !TR.ask || TR.busy;
@@ -1289,9 +1310,9 @@ function trRender() {
 }
 function trAct(a) {
   const s = TR.cur, i = TR.cls.idx, f = freqC(s, i), e = evC(s, i), r = reachC(s, i);
-  TR.ask = { st: TR.st, id: s.id, hand: HANDS[TR.cls.cell] };
+  TR.ask = { st: TR.st, id: s.id, hand: HANDS[TR.cls.cell], model: TR.model };
   const best = e ? Math.max(...e.acts) : null, loss = e ? Math.max(0, best - e.acts[a]) : 0;
-  const verdict = f[a] >= 0.99 ? ['ok', '正解'] : f[a] > 0 ? ['mix', '正解（半々で使う手）'] : ['ng', '不正解'];
+  const verdict = f[a] >= 0.99 ? ['ok', '正解'] : f[a] > 0 ? ['mix', `正解（混ぜて使う手、この行動は${pct(f[a])}）`] : ['ng', '不正解'];
   TR.n++; if (f[a] > 0) TR.ok++; TR.loss += loss; trSave();
   const chips = `<div class="rec">${s.actions.map((x, k) => `<div class="rr${k === a ? ' me' : ''}${f[k] >= 0.005 ? ' use' : ''}"><span class="rl"><i style="background:${colorOf(x)}"></i>${esc(trLabel(x))}</span><span class="rbar"><span style="width:${Math.round(f[k] * 100)}%;background:${colorOf(x)}"></span></span><b>${pct(f[k])}</b>${e ? `<small>EV ${sgn(e.acts[k])}</small>` : ''}</div>`).join('')}</div>`;
   TR.fb = `<div class="fbc"><h3><span class="${verdict[0]}">${verdict[1]}</span>${e && loss > 0.005 ? `<small>最善とのEV差 ${fmtN(loss)}bb</small>` : ''}${r <= 0 ? '<small>ソルバーではこの手はここまで来ません</small>' : ''}<small class="rech">ソルバーの答え</small></h3>${chips}</div>`;
@@ -1305,6 +1326,7 @@ function trAct(a) {
   } else { TR.done = true; TR.end = s.end[a] || ''; trRender(); TR.fresh = -1; }
 }
 $('trv').addEventListener('click', (e) => {
+  const mb = e.target.closest('#trmodel button'); if (mb) { TR.model = mb.dataset.v; trSave(); trRender(); return; }
   const sb = e.target.closest('#trstack button'); if (sb) { TR.stack = sb.dataset.v === 'rand' ? 'rand' : Number(sb.dataset.v); trSave(); trRender(); return; }
   const pb = e.target.closest('#trseat button'); if (pb) { TR.seat = pb.dataset.v; trSave(); trRender(); return; }
   const ab = e.target.closest('#tracts button'); if (ab && TR.cur && !TR.busy) { trAct(Number(ab.dataset.a)); return; }
@@ -1341,7 +1363,7 @@ const stackBtns = () => STACKS.map((s) => `<button type="button" data-s="${s}" a
 const hideFloats = () => { $('ov').hidden = true; $('pop').hidden = true; pick = null; };
 const showViewer = () => { const was = $('viewer').hidden; $('landing').hidden = true; $('viewer').hidden = false; if (was) scrollTo(0, 0); };
 const showLanding = () => {
-  hideFloats(); $('viewer').hidden = true; $('landing').hidden = false; showSolver(); if (view === 'eq' || view === 'tr') view = 'pre'; $('lstacks').innerHTML = stackBtns(); scrollTo(0, 0);
+  hideFloats(); $('viewer').hidden = true; $('landing').hidden = false; showSolver(); if (view === 'eq' || view === 'tr') view = 'pre'; $('lstacks').innerHTML = stackBtns(); $('lmodel').innerHTML = modelBtns(MODEL); scrollTo(0, 0);
   if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {} }
 };
 $('lstacks').addEventListener('click', (e) => {
@@ -1352,9 +1374,15 @@ $('lstacks').addEventListener('click', (e) => {
   view = 'pre'; showSolver(); showViewer(); setStack(st, 'rfi-UTG');
 });
 $('backb').addEventListener('click', showLanding);
+const setModel = (m) => {
+  MODEL = m; try { localStorage.setItem('shs-model', m); } catch (e) {}
+  $('lmodel').innerHTML = modelBtns(MODEL); $('dmodel').innerHTML = modelBtns(MODEL);
+  if (!$('viewer').hidden && view === 'pre' && spot) setStack(stack, spot.id);
+};
+['lmodel', 'dmodel'].forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button[data-model]'); if (b) setModel(b.dataset.model); }));
 $('ltr').addEventListener('click', () => { try { history.pushState(null, '', '#tr'); } catch (err) {} showViewer(); openTr(); });
 $('leq').addEventListener('click', () => { try { history.pushState(null, '', '#eq'); } catch (err) {} showViewer(); openEq(); });
-const openSettings = () => { $('dstacks').innerHTML = stackBtns(); setMode(mode); try { $('settings').showModal(); } catch (err) { $('settings').setAttribute('open', ''); } };
+const openSettings = () => { $('dstacks').innerHTML = stackBtns(); $('dmodel').innerHTML = modelBtns(MODEL); setMode(mode); try { $('settings').showModal(); } catch (err) { $('settings').setAttribute('open', ''); } };
 $('gear').addEventListener('click', openSettings);
 $('stackchip').addEventListener('click', openSettings);
 $('dstacks').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; setStack(Number(b.dataset.s), spot && spot.id); $('dstacks').innerHTML = stackBtns(); $('settings').close(); });
@@ -1428,7 +1456,7 @@ const f0 = location.hash.match(/^#f(\d+)-([2-9TJQKAcdhs]{6})-(.+)$/);
 if (location.hash === '#eq' || location.hash === '#tr') {}
 else if (f0 && STACKS.includes(Number(f0[1]))) { showViewer(); openFlop(Number(f0[1]), f0[2], f0[3]); }
 else if (m0 && STACKS.includes(Number(m0[1]))) { showViewer(); setStack(Number(m0[1]), m0[2]); }
-else $('lstacks').innerHTML = stackBtns();
+else { $('lstacks').innerHTML = stackBtns(); $('lmodel').innerHTML = modelBtns(MODEL); }
 }
 </script>
 <!-- 背景のアニメーション（MIXED Solver と同じ部品） -->
